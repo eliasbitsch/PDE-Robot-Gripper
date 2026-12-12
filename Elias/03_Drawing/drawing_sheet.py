@@ -382,7 +382,7 @@ def sheet1(pdf):
     balloons(sh, "A-A", oA, posA, boxA)
     balloons(sh, "top", oT, rest, boxT)
     # fits and notes
-    x0, y0 = W - 10 - 180, 55
+    x0, y0 = W - 10 - 180, 62
     notes = ["Passungen", "Lager 608-2Z: Gehäusebohrung 22 H7, Welle 8 k5 (oben Fest-, unten Loslager)",
              "Backe auf Halter: Zylinderstifte ISO 8734 4 m6 im Halter (4 H7), Backe Rundloch + Langloch 4 F7; Rändelschraube DIN 653 M5x20",
              "Roboterflansch ISO 9409-1-40-4-M6: Zentrierbund 25 h7, Passstift 6 H7",
