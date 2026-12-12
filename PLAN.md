@@ -376,6 +376,9 @@ Feedback Probst, interim presentation (noted 12 Dec 2026):
 20. **Housing printed or milled.** Probst: a printed housing would be fine and cheaper; milled is also OK. Give the
     reason for the choice.
 21. **Centre lines in the assembly drawing**, especially on all screws, pins and shafts.
+22. **Calculation notebooks as a hand calculation.** Today they are long and overloaded. Rewrite them as a story that
+    reads like a typed hand calculation (Mathcad style): given, formula, numbers in, result, check - one step after the
+    other, with every value taken from Roloff/Matek or the lecture slides cited and marked in the source.
 
 ---
 
