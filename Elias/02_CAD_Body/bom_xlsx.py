@@ -46,7 +46,10 @@ LINKS = [
     ("DIN 653 M5x20", "https://www.ehorst.de/en/Raendelschraube-flach-DIN-653-M5-20-Stahl-brueniert-5-8-1210868.html",
      "ehorst (Ganter), steel blackened 5.8, pack of 25"),
     ("Mink", shop_search("Mink Leistenbürste"), "shopping search, Mink strip brush"),
-    ("Maedler", shop_search("Zahnstange Modul 1 10x12 C45 Mädler"), "shopping search, rack m = 1 10 x 12"),
+    ("Maedler", "https://www.maedler.de/Article/22460800",
+     "Maedler 22460800, C45K m = 1, 10 x 10 x 1000 (cut to length); Maedler lists no 10 x 12, check the height"),
+    ("Pad plate", "https://de.rs-online.com/web/p/gummimatten/2035139",
+     "NBR 70 Shore A sheet 3 mm, oil resistant (RS PRO); vulcanised onto the steel plate by a rubber-metal supplier"),
 ]
 
 
