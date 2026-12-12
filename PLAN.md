@@ -355,6 +355,10 @@ These need clearing early, because they get expensive later:
     gripper (motor, brake and encoder cables, cable gland, dress pack along the arm) in the gripper and cell models.
 12. **Part drawings (added 12 Dec 2026, later).** Detail drawings of the own parts (BOM "own part" positions, plus the
     rework of the bought bevel gears), German, with tolerances, fits and surface finish, next to the assembly drawing.
+13. **Screws at least M5 (added 12 Dec 2026, later).** Prefer M5 or larger for every screw; M3/M4 look like household
+    appliances, not industrial equipment. Today the BOM has many M3 and M4 (cover, window plate, rail, carriages,
+    racks, bracket, pad plates, gearbox, hood, jaw holders, adapter into the housing). Check each joint for space and wall
+    thickness (rule: >= 1.5 mm material around every hole) and resize; where M5 does not fit, give the reason.
 
 ---
 
