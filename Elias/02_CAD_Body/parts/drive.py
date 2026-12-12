@@ -5,7 +5,7 @@ import Part
 from FreeCAD import Vector as V
 
 import gripper_params as P
-from parts.core import box, cylz, cylx, cut_all, rounded_box, chamfer_z_edges
+from parts.core import box, cylz, cylx, cut_all, rounded_box, chamfer_z_edges, fillet_concave, chamfer_end_faces
 
 XP, ZA = P.PINION_X, P.DRIVE_Z
 
@@ -32,7 +32,7 @@ def bearing(x, y, z0, axis="z"):
 
 def pinion_shaft(gear_shape):
     """Pinion and shaft in one piece (own part), teeth below the plate, shaft up to the bevel wheel."""
-    s = gear_shape.copy()
+    s = chamfer_end_faces(gear_shape.copy(), P.TOOTH_CHAMFER)               # tooth ends broken (feedback Probst)
     s.translate(V(XP, 0, P.PINION_Z0 - s.BoundBox.ZMin))
     top = P.SHAFT_TOP if P.DRIVE == "electric" else P.BOSS_TOP - 0.5        # pneumatic: only the synchronising pinion
     s = s.fuse(cylz(P.BEARING[0] / 2, P.PINION_Z0 + P.PINION_B - 0.1, top, XP, 0))
@@ -134,8 +134,16 @@ def bracket():
     hw = P.BRACKET_FOOT_W / 2
     s = box(w0, w1, -P.BRACKET_FOOT_Y - hw, P.BRACKET_FOOT_Y + hw, P.PLATE_T, ZA + 22)
     for sg in (-1, 1):
-        s = s.fuse(box(-45, 0, sg * (P.BRACKET_FOOT_Y - hw), sg * (P.BRACKET_FOOT_Y + hw), P.PLATE_T, P.PLATE_T + 6))
+        s = s.fuse(box(-45, 0, sg * (P.BRACKET_FOOT_Y - hw), sg * (P.BRACKET_FOOT_Y + hw), P.PLATE_T, P.PLATE_T + P.BRACKET_FOOT_H))
+        # rib from the wall down onto each foot, beside the gearbox (feedback Probst: motor mount too thin)
+        rib = Part.makePolygon([V(w1 - 0.1, 0, P.PLATE_T + P.BRACKET_FOOT_H - 0.1), V(w1 - 0.1, 0, P.BRACKET_RIB_TOP),
+                                V(w1 + P.BRACKET_RIB_L, 0, P.PLATE_T + P.BRACKET_FOOT_H - 0.1),
+                                V(w1 - 0.1, 0, P.PLATE_T + P.BRACKET_FOOT_H - 0.1)])
+        rib = Part.Face(rib).extrude(V(0, P.BRACKET_FOOT_W, 0))
+        rib.translate(V(0, sg * P.BRACKET_FOOT_Y - P.BRACKET_FOOT_W / 2, 0))
+        s = s.fuse(rib)
     s = s.removeSplitter()
+    s = fillet_concave(s, P.FILLET_R)                                      # wall to feet and ribs
     tools = [cylx(8.0, w0 - 1, w1 + 1, 0, ZA)]                                         # shaft + seal ring
     for y, dz in gearbox_screws():
         tools += [cylx(2.25, w0 - 1, w1 + 1, y, ZA + dz), cylx(3.75, w0 - 1, w0 + 4, y, ZA + dz)]
@@ -145,6 +153,19 @@ def bracket():
 
 def hood_screws():
     return [(sx * P.HOOD_SCREW_X, y) for sx in (-1, 1) for y in P.HOOD_SCREW_Y]
+
+
+def lube_port():
+    """Grease port in the hood top straight above the bevel mesh (wheel on the shaft at XP, pinion towards +X)."""
+    return XP + P.BEVEL_Z * P.BEVEL_M / 2 * 0.75, 0.0
+
+
+def lube_plug():
+    """DIN 908 M8x1 screw plug with sealing ring: grease for the bevel pair goes in here (feedback Probst)."""
+    m, dk, k, l = P.LUBE_PLUG
+    lx, ly = lube_port()
+    top = P.HOOD_TOP
+    return cylz(m / 2, top - l, top, lx, ly).fuse(cylz(dk / 2, top, top + k, lx, ly)).removeSplitter()
 
 
 WIN_X, WIN_Z = (30.0, 60.0), (30.0, 48.0)
@@ -165,6 +186,8 @@ def hood():
                           P.PLATE_T - 1, top - P.HOOD_TOP_T, P.HOOD_R - P.HOOD_WALL))
     for x, y in hood_screws():
         s = s.fuse(cylz(4.5, P.PLATE_T, P.PLATE_T + 13.5, x, y))   # 2.5 mm above the blind thread
+    lx, ly = lube_port()
+    s = s.fuse(cylz(P.LUBE_PLUG[1] / 2, top - P.LUBE_PLUG[3], top - P.HOOD_TOP_T + 0.1, lx, ly))   # boss: full thread length
     c = P.CABLE_SIDE
     for x, z in window_screws():                                   # 2 mm bosses: M3 gets 5 mm thread instead of 3
         s = s.fuse(Part.makeCylinder(3.5, 2.5, V(x, c * (hy - P.HOOD_WALL - 2.0), z), V(0, c, 0)))
@@ -174,6 +197,7 @@ def hood():
     r = P.ADAPTER_SCREW_PCD / 2
     tools += [cylz(2.1, seat - 6.5, seat + 1, r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]   # HELICOIL M4 x 1.5 d (STI drill 4.2)
     tools += [cylz(1.65, P.PLATE_T - 1, P.PLATE_T + 11, x, y) for x, y in hood_screws()]          # M4 tapped from below
+    tools.append(cylz(3.5, top - P.LUBE_PLUG[3] - 1, top + 1, lx, ly))                             # M8x1 (drill 7) grease port
     tools.append(box(WIN_X[0], WIN_X[1], c * (hy - P.HOOD_WALL - 1), c * (hy + 1), WIN_Z[0], WIN_Z[1]))
     tools += [Part.makeCylinder(1.25, P.HOOD_WALL + 3, V(x, c * (hy - P.HOOD_WALL - 2.5), z), V(0, c, 0)) for x, z in window_screws()]
     return cut_all(s, tools).removeSplitter()

@@ -98,6 +98,7 @@ def build_static(gear_pin, gear_racks, bev):
             "Key_DIN6885-A2x2x12": (D.key(), "steel", "rot"),
             "Shim_DIN988-8x14": (D.shim(), "steel", "rot"),
             "Window_Plate": (D.window_plate(), "EN AW-6082", 0),
+            "Plug_DIN908-M8x1": (D.lube_plug(), "steel", 0),
             "Cable_Gland_Lapp_SKINTOP_M16": (D.gland(), "vendor", 0),
         })
         for i, (x, z) in enumerate(D.window_screws(), 1):
@@ -257,6 +258,7 @@ def phase_pinion(parts):
 SKIP = {frozenset(p) for p in [("Gearbox", "Motor"), ("Motor", "Brake"), ("Gearbox", "Brake"), ("Gearbox", "Bevel_Pinion"), ("Brake", "Encoder")]}
 SKIP |= {frozenset(("Gearbox", f"Screw_ISO4762-M4x12_Gearbox{i}")) for i in range(1, 5)}  # thread depth in the vendor model unknown
 SKIP |= {frozenset((f"Jaw_{t}", f"Thumbscrew_DIN653-M5x20_{t}")) for t in "LR"}   # M5 thread: shank at d, hole at the core
+SKIP.add(frozenset(("Hood", "Plug_DIN908-M8x1")))   # M8x1 thread: shank at d, hole at the core
 SKIP.add(frozenset(("Gearbox", "Setscrew_ISO4029-M4x4_Pinion")))   # bears on the gearbox shaft, which the model keeps still
 SKIP |= {frozenset(p) for p in [("Safety_Spring", "Driver"), ("Safety_Spring", "Spring_Guide"), ("Safety_Spring", "Riser"),
                                 ("Cylinder_Rod", "Driver"), ("Cylinder_Rod", "Cylinder_ADN16"), ("Spring_Guide", "Driver"),
@@ -285,6 +287,8 @@ def wall_check(parts):
             if (u1 - u0) <= math.pi / 2 + 0.05 and all(not isinstance(g.Surface, Part.Cylinder) or g.Surface.Radius != su.Radius
                                                        for j, g in enumerate(faces) if j != i and edges_of[i] & edges_of[j]):
                 continue                     # quarter cylinder = pocket corner fillet, not a hole
+            if (u1 - u0) < math.pi - 0.01 and any(abs(su.Radius - r) < 1e-6 for r in (P.FILLET_R, P.CUTTER_R)):
+                continue                     # open arc at a fillet radius: rounded inner edge (feedback Probst), not a hole
             near = f.BoundBox
             near.enlarge(P.WALL_MIN)                 # in place
             best = 1e9
@@ -361,6 +365,7 @@ BOM_INFO = {
     "Brake": ("Permanent-magnet brake BRAKE-BKE-0,4-5,0, 24 V, zero backlash, on a 3 mm adapter plate", "Nanotec", "-"),
     "Cable_Gland_Lapp_SKINTOP_M16": ("Cable gland SKINTOP STR-M 16x1.5", "Lapp", "PA"),
     "Thumbscrew_DIN653-M5x20": ("Knurled thumb screw DIN 653 M5x20 (jaw retention, by hand)", "standard part", "steel"),
+    "Plug_DIN908-M8x1": ("Screw plug DIN 908 M8x1 with sealing ring DIN 7603 A 8x12, grease port over the bevel pair", "standard part", "steel"),
     "Riser": ("Riser (cylinder housing, robot flange ISO 9409-1-40-4-M6 machined into its top)", "own part, milled", "EN AW-6082 T6"),
     "Cylinder_ADN16": ("Compact cylinder ADN-16-10-A-P-A, double-acting, with magnet for position sensing", "Festo 536220", "-"),
     "Cylinder_Rod": None,

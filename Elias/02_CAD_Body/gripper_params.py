@@ -116,7 +116,7 @@ HOLDER_Z_LOW = -47.0
 HOLDER_SCREW_Y = 13.0
 HOLDER_SCREW_X = 5.5                # from the jaw contact face: counterbore keeps 1.5 mm to it
 DOWEL_D, DOWEL_L, DOWEL_Y, DOWEL_Z = 4.0, 12.0, 5.5, -32.0   # ISO 8734 4 m6 x 12
-GRIPPER_MASS_TOTAL = 2.950           # kg, whole gripper (checked by build.py)
+GRIPPER_MASS_TOTAL = 2.964           # kg, whole gripper (checked by build.py); +14 g ribs and fillets, 12 Dec
 MOVING_MASS = {"L": 0.348, "R": 0.400}  # kg per jaw: slide, carriage, holder, rack, jaw, pad, screws (checked by build.py)
 RETAIN_Z = -39.0                   # thumb screw axis: in the jaw web, 17.5 mm above the pad
 
@@ -125,6 +125,10 @@ TOWER_D, TOWER_WALL, LID_T, LID_HOLE_D = 72.0, 4.0, 8.0, 54.0
 TOWER_BOSS_H = 16.0
 GEAR_SCREW_CBORE = 4.4                # M4 heads flush in the plate underside (gearbox and tower screws)
 WALL_MIN = 1.5                      # checked for every hole of every own part
+CUTTER_R = 3.0                      # inner corners of milled outlines and pockets: d6 end mill (feedback Probst, 12 Dec)
+FILLET_R = 2.0                      # inner edges between milled faces (steps, bosses, ribs)
+TOOTH_CHAMFER = 0.3                 # tooth end chamfer on pinion and racks, so the tooth corners do not break off
+LUBE_PLUG = (8.0, 14.0, 3.0, 8.0)   # DIN 908 M8x1 screw plug: thread, collar d, collar k, thread length (grease port)
 TOWER_BOSS = [(29.0, 0.0), (-29.0, 0.0), (0.0, 29.0)]   # three screws from below
 BRAKE_TURN = -35.0                  # brake leads point into the cable window
 POD_X, POD_Y = (28.0, 40.0), (-24.0, 28.0)              # flat connector pod, face at x = 40
@@ -165,6 +169,8 @@ SHAFT_TOP = 30.0                     # carries the 12 mm key inside the m 1.5 wh
 BEVEL_WHEEL_DZ = -0.25              # 0.25 mm lower than nominal: interference-free mesh with a little backlash (fitted)
 GEAR_SHAFT_L = 22.6                 # GP42 output shaft beyond the flange (STEP)
 BRACKET_T, BRACKET_FOOT_Y, BRACKET_FOOT_W = 6.0, 25.25, 6.5   # feet beside the gearbox, M3
+# wall can't grow towards -X (bevel pinion hub 1.6 mm away): ribs on the feet stiffen it instead (feedback Probst)
+BRACKET_FOOT_H, BRACKET_RIB_TOP, BRACKET_RIB_L = 6.0, DRIVE_Z + 14.0, 10.0   # rib and its fillet end before the head of the x = -10 foot screw
 HOOD_Y, HOOD_WALL, HOOD_R = 38.0, 3.0, 12.0     # hood y = +-38: symmetric, flush with the flange (D76) and the +y face
 BRAKE_TURN_X = 95.0                 # brake leads stay inside the hood (the STEP has open lead stubs)
 HOOD_TOP, HOOD_TOP_T, HOOD_SEAT = 65.0, 5.0, 3.0   # 3 mm seat ring under the adapter carries the M4 threads

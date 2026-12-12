@@ -28,6 +28,68 @@ def rounded_box(x0, x1, y0, y1, z0, z1, r):
     return b.makeFillet(r, [e for e in b.Edges if abs(e.Vertexes[0].Point.z - e.Vertexes[-1].Point.z) > 1e-6])
 
 
+def concave_edges(s, axis=None, min_len=1.0):
+    """Straight inner (concave) edges: a point just off the edge, on the side of one face and behind the other, lies in
+    the material. axis: only edges along this direction (the cutter axis of a pocket)."""
+    out = []
+    for e in s.Edges:
+        if not isinstance(e.Curve, Part.Line) or e.Length < min_len:
+            continue
+        d = e.Vertexes[-1].Point - e.Vertexes[0].Point
+        d.normalize()
+        if axis is not None and abs(abs(d.dot(axis)) - 1) > 1e-6:
+            continue
+        faces = s.ancestorsOfType(e, Part.Face)
+        if len(faces) != 2:
+            continue
+        mid = e.valueAt(0.5 * (e.FirstParameter + e.LastParameter))
+        try:
+            n1, n2 = (f.normalAt(*f.Surface.parameter(mid)) for f in faces)
+        except Exception:
+            continue
+        if abs(n1.dot(n2)) > 0.999:
+            continue
+        if s.isInside(mid + (n1 - n2) * 0.05, 1e-4, False) and s.isInside(mid + (n2 - n1) * 0.05, 1e-4, False):
+            out.append(e)
+    return out
+
+
+def fillet_concave(s, r, axis=None, min_len=1.0):
+    """Round the inner corners a milling cutter leaves (r = cutter radius). Tries all edges at once, then one by one;
+    an edge OCC cannot round keeps its sharp corner (reported by the caller's wall check, never silently thickened)."""
+    edges = concave_edges(s, axis, min_len)
+    if not edges:
+        return s
+    try:
+        return s.makeFillet(r, edges)
+    except Exception:
+        pass
+    for e0 in edges:
+        for e in s.Edges:
+            if e.isSame(e0) or (e.CenterOfMass - e0.CenterOfMass).Length < 1e-6 and abs(e.Length - e0.Length) < 1e-6:
+                try:
+                    s = s.makeFillet(r, [e])
+                except Exception:
+                    pass
+                break
+    return s
+
+
+def chamfer_end_faces(s, size, axis=V(0, 0, 1)):
+    """Edge break on the two end faces of a gear or rack (tooth ends), size x 45 deg."""
+    bb = s.BoundBox
+    lo, hi = (bb.ZMin, bb.ZMax)
+    edges = [e for e in s.Edges if e.BoundBox.ZLength < 1e-6 and (abs(e.BoundBox.ZMin - lo) < 1e-6 or abs(e.BoundBox.ZMin - hi) < 1e-6)]
+    try:
+        c = s.makeChamfer(size, edges)
+    except Exception:
+        return s
+    # OCC sometimes returns a broken solid on involute flanks: keep only a valid result that lost a sliver of volume
+    if c.isValid() and len(c.Solids) == 1 and 0.97 * s.Volume < c.Volume < s.Volume:
+        return c
+    return s
+
+
 def holes_pcd(r_hole, pcd, z0, z1, angles=(45, 135, 225, 315)):
     return [cylz(r_hole, z0, z1, pcd / 2 * math.cos(math.radians(a)), pcd / 2 * math.sin(math.radians(a))) for a in angles]
 
@@ -92,7 +154,8 @@ def housing_body():
     for x, y in cover_screws():
         s = s.fuse(cylz(4.5, P.POCKET_Z, P.POCKET_Z + 12, x, y))                                 # cover screw bosses
     xp = P.PINION_X
-    s = s.fuse(cylz(P.BOSS_D / 2, P.PLATE_T - 0.1, P.BOSS_TOP, xp, 0))                       # bearing boss
+    s = s.fuse(cylz(P.BOSS_D / 2, P.PLATE_T - 0.1, P.BOSS_TOP, xp, 0)).removeSplitter()     # bearing boss
+    s = fillet_concave(s, P.FILLET_R, V(0, 0, 1))                          # where the bosses and the rail land meet the walls
     tools = [cylz(P.BEARING[1] / 2, -1, P.BEARING_LOWER_Z + P.BEARING[2], xp, 0),              # lower 608 seat
              cylz(P.SHOULDER_D / 2, -1, P.BEARING_UPPER_Z + 0.1, xp, 0),                       # shoulders touch the outer rings only
              cylz(P.BEARING[1] / 2, P.BEARING_UPPER_Z, P.BOSS_TOP + 1, xp, 0),
@@ -116,11 +179,11 @@ def cover():
     z1 = P.POCKET_Z
     s = rounded_box(x0, x1, y0, y1, z1 - P.COVER_T, z1, P.HOUSING_R)
     s = chamfer_z_edges(s, z1 - P.COVER_T, P.COVER_CHAMFER)
-    tools = []
     for sg in (1, -1):
         _, _, xj1, xh_top, _ = jaw_x(sg)
-        tools.append(box(xj1 - sg * 1, xh_top + sg * (P.D_OPEN + 1), -P.HOLDER_W / 2 - 1, P.HOLDER_W / 2 + 1, z1 - P.COVER_T - 1, z1 + 1))
-    tools.append(cylz(6.0, z1 - P.COVER_T - 1, z1 + 1))                    # access to the pinion set screw
+        s = s.cut(box(xj1 - sg * 1, xh_top + sg * (P.D_OPEN + 1), -P.HOLDER_W / 2 - 1, P.HOLDER_W / 2 + 1, z1 - P.COVER_T - 1, z1 + 1))
+    s = fillet_concave(s, P.CUTTER_R, V(0, 0, 1))                          # slot corners: laser / cutter radius
+    tools = [cylz(6.0, z1 - P.COVER_T - 1, z1 + 1)]                        # access to the pinion set screw
     tools += [cylz(1.7, z1 - P.COVER_T - 1, z1 + 1, x, y) for x, y in cover_screws()]
     tools += [Part.makeCone(3.46, 1.95, 1.9, V(x, y, z1 - P.COVER_T - 0.01)) for x, y in cover_screws()]   # ISO 10642 M3, flush
     return cut_all(s, tools)
@@ -165,7 +228,8 @@ def slide(side):
     xs = list(P.RACK_SCREW_XS[side]) + [P.RACK_PIN_XS[side]]
     bx0 = max(min(xs) - 5.5, min(P.RACK_SPAN[side]), min(xc - side * hl, x_outer))
     bx1 = min(max(xs) + 5.5, max(P.RACK_SPAN[side]), max(xc - side * hl, x_outer))
-    s = s.fuse(box(bx0, bx1, ry, ry - side * P.RACK_H, z1, z1 + P.RACK_GAP))   # boss under the own rack
+    s = s.fuse(box(bx0, bx1, ry, ry - side * P.RACK_H, z1, z1 + P.RACK_GAP)).removeSplitter()   # boss under the own rack
+    s = fillet_concave(s, P.CUTTER_R, V(0, 0, 1))                          # inner corners of the L outline
     tools = []
     for hx, hy in carriage_holes(xc):
         tools += [cylz(1.7, z0 - 1, z1 + 1, hx, hy), cylz(3.0, z0 - 1, z0 + P.SLIDE_CBORE_CARR, hx, hy)]
@@ -202,7 +266,8 @@ def holder(side):
     w = P.HOLDER_W / 2
     z_cov = P.POCKET_Z - P.COVER_T - 0.5
     s = box(xj1, xh_top, -w, w, z_cov, P.SLIDE_Z_TOP - P.SLIDE_T)
-    s = s.fuse(box(xj1, xh_low, -w, w, P.HOLDER_Z_LOW, z_cov))
+    s = s.fuse(box(xj1, xh_low, -w, w, P.HOLDER_Z_LOW, z_cov)).removeSplitter()
+    s = fillet_concave(s, P.FILLET_R)                                      # step between the upper and lower part
     tools = [cylx(P.DOWEL_D / 2, xj1 - side, xh_low + side, y, P.DOWEL_Z) for y in (-P.DOWEL_Y, P.DOWEL_Y)]
     tools.append(cylx(2.75, xj1 - side, xh_low + side, 0, P.RETAIN_Z))     # 5.5 clearance for the thumb screw
     for hx, hy in holder_screws(side):
@@ -354,7 +419,7 @@ def gland(zc):
 
 def rack(rack_shape, side, shift=0.0):
     """Right jaw rack at -Y with teeth to +Y, left at +Y with teeth to -Y."""
-    s = rack_shape.copy()
+    s = chamfer_end_faces(rack_shape.copy(), P.TOOTH_CHAMFER)               # tooth ends broken (feedback Probst)
     bb = s.BoundBox
     probe = box(bb.XMax - 0.3, bb.XMax, bb.YMin, bb.YMax, bb.ZMin, bb.ZMax)
     tips_plus_x = s.common(probe).Volume < 0.5 * probe.Volume
