@@ -6,12 +6,15 @@
 
 uv run bom_xlsx.py          (after build.py; the CSV stays the source)
 
-Bought parts link to the manufacturer page or data sheet, own parts and the pad plate to their STL in out/stl/
-(relative link, opens in the default viewer), standard parts get no link (any supplier).
+Bought parts link to an online shop where the exact part (or its catalogue series) can be ordered; where no shop page
+was found, and for standard parts (any supplier), to a Google Shopping search for the designation. Own parts and the
+pad plate are made to drawing and link to their STL in out/stl/ (relative link, opens in the default viewer).
 """
 import csv
 import json
 import os
+import re
+import urllib.parse
 
 from openpyxl import Workbook
 from openpyxl.styles import Font
@@ -21,23 +24,29 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 
 # (substring of "Standard / supplier" or "Designation", link, note); first match wins
+def shop_search(q):
+    return "https://www.google.com/search?tbm=shop&q=" + urllib.parse.quote_plus(q)
+
+
 LINKS = [
     ("KHK SMSG1.5-20", "https://catalog.khkgears.us/viewitems/miter-gears/ground-spiral-miter-gears-smsg",
-     "KHK catalogue, series SMSG"),
-    ("R0445 203 31", "https://cz.misumi-ec.com/vona2/detail/221303469606", "Rexroth R0445 rail (Misumi listing)"),
-    ("R0444 213 01", "https://www.boschrexroth.com/ics/cat/content/assets/Online/do/LT_Mini_BRS_Tech_Data_EN_20160712_150424.pdf",
-     "Rexroth miniature ball rail systems, technical data"),
+     "KHK USA online catalogue with prices (SMSG1.5-20R / -20L, bore 8)"),
+    ("R0445 203 31", "https://eltra-trade.com/products/bosch-rexroth-r044520331", "Eltra Trade, R044520331"),
+    ("R0444 213 01", shop_search("Rexroth R044421301"), "no shop page found: shopping search for R044421301"),
     ("SKINTOP", "https://buerklin.com/en/p/lapp/cable-glands/53111510/32P3113",
-     "Lapp 53111510 (STR-M 16x1.5, grey); check the clamping range against the cable OD"),
-    ("608-2Z", "https://uk.rs-online.com/web/p/ball-bearings/2600562", "FAG 608-2Z-HLN (RS)"),
-    ("NME2", "https://www.nanotec.com/eu/en/products/2279-magnetic-encoders", "Nanotec magnetic encoders"),
-    ("BRAKE-BKE", "https://www.nanotec.com/fileadmin/files/Datenblaetter/Bremsen/BKE/BRAKE-BKE-0_4-5_0.pdf",
-     "Nanotec data sheet"),
-    ("GP42-S1-7-SR", "https://www.nanotec.com/eu/de/produkte/2725-gp42-s1-7-sr", "Nanotec product page"),
-    ("ST4118", "https://www.nanotec.com/eu/de/produkte/250-st4118-schrittmotor-nema-17", "Nanotec product page"),
-    ("HELICOIL", "https://www.boellhoff.com/en/helicoil", "Boellhoff HELICOIL overview"),
-    ("Mink", "https://mink-buersten.com/en/products/", "Mink strip brushes"),
-    ("Maedler", "https://www.maedler.de/", "Maedler shop, rack m = 1 10 x 12 still to pick"),
+     "Buerklin, Lapp 53111510: clamps 3.5-7 mm only, too small for the 8-9 mm hybrid cable"),
+    ("608-2Z", "https://uk.rs-online.com/web/p/ball-bearings/2600562", "RS, FAG 608-2Z-HLN"),
+    ("NME2", "https://www.nanotec.com/eu/de/produkte/8466-high-resolution-magnetic-encoder",
+     "Nanotec, sold only mounted on the motor (combination article)"),
+    ("BRAKE-BKE", shop_search("Nanotec BRAKE-BKE-0,4-5,0"), "shopping search; order from Nanotec with the motor"),
+    ("GP42-S1-7-SR", "https://www.nanotec.com/eu/de/produkte/2725-gp42-s1-7-sr", "Nanotec, only with a motor"),
+    ("ST4118", "https://www.nanotec.com/eu/de/produkte/250-st4118-schrittmotor-nema-17", "Nanotec online shop"),
+    ("HELICOIL plus M4", "https://www.hoffmann-group.com/AT/de/hoa/p/082812-M4", "Hoffmann Group, set 1.5 d M4"),
+    ("HELICOIL plus M3", "https://www.hoffmann-group.com/AT/de/hoa/p/082812-M3", "Hoffmann Group, set 1.5 d M3"),
+    ("DIN 653 M5x20", "https://www.ehorst.de/en/Raendelschraube-flach-DIN-653-M5-20-Stahl-brueniert-5-8-1210868.html",
+     "ehorst (Ganter), steel blackened 5.8, pack of 25"),
+    ("Mink", shop_search("Mink Leistenbürste"), "shopping search, Mink strip brush"),
+    ("Maedler", shop_search("Zahnstange Modul 1 10x12 C45 Mädler"), "shopping search, rack m = 1 10 x 12"),
 ]
 
 
@@ -68,7 +77,10 @@ def main():
                 url, note = u, n
                 break
         if url is None and (sup.startswith("own part") or sup.startswith("bought to drawing")):
-            url, note = stl_for(pos, bom_map), "3D model (STL)"
+            url, note = stl_for(pos, bom_map), "made to drawing, no shop: 3D model (STL)"
+        if url is None and sup.startswith("standard part"):
+            q = re.sub(r"\s*\(.*?\)", "", des).split(",")[0]
+            url, note = shop_search(q), "standard part, shopping search"
         ws.append(r + ["", note if url else ""])
         if url:
             c = ws.cell(row=ws.max_row, column=len(head) + 1, value="open")
