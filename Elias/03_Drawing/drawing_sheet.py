@@ -388,7 +388,9 @@ def sheet1(pdf):
              "Roboterflansch ISO 9409-1-40-4-M6: Zentrierbund 25 h7, Passstift 6 H7",
              f"Kegelrad und Kegelritzel: 8 H7/h6 + Passfeder DIN 6885 A 2x2 (Rad {P.KEY_L:.0f} lang, Ritzel: Feder der Getriebewelle)",
              "Hinweise", "Dargestellt in Greifstellung (Beläge 70 mm); Hub 2 x 10 mm",
-             f"Masse {json.load(open(os.path.join(CAD, 'out', 'checks.json')))['mass_kg']:.2f} kg; Stückliste auf Blatt 2".replace(".", ","), "Schrauben ISO 4762 / ISO 10642, 8.8, mittelfest gesichert"]
+             f"Masse {json.load(open(os.path.join(CAD, 'out', 'checks.json')))['mass_kg']:.2f} kg; Stückliste auf Blatt 2".replace(".", ","), "Schrauben ISO 4762 / ISO 10642 / DIN 7984, 8.8, mittelfest gesichert; Rändelschraube mit Polyamid-Klemmbeschichtung",
+             "Schmierung: Kegelradstufe über Verschlussschraube DIN 908 M8x1 in der Haube, Zahnstangen durch die Halterschlitze",
+             "Verzahnung: Ritzelwelle 16MnCr5 einsatzgeh. 58...62 HRC, Zahnstangen C45 induktionsgeh. >= 50 HRC, Zahnenden 0,3x45°"]
     for i, s in enumerate(notes):
         sh.text(x0, y0 + 40 - i * 4.6, s, 3.5 if s not in ("Passungen", "Hinweise") else 3.8,
                 weight="bold" if s in ("Passungen", "Hinweise") else "normal")
