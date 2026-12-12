@@ -349,6 +349,10 @@ These need clearing early, because they get expensive later:
    spanflug.de, and materialise.com for printed parts. Bought parts at catalogue
    prices from the BOM (`Elias/02_CAD_Body/out/bom.csv`). Result: a cost table
    per BOM position for the report.
+10. **Robot and cell in FreeCAD (added 12 Dec 2026, later).** Show the IRB 1600 and the cell in CAD as well, animated
+    in FreeCAD (same play-dock approach as `demo_play.FCMacro`), not only in MuJoCo.
+11. **Interfaces visible (added 12 Dec 2026, later).** Model and show the cable and hose routing from the robot to the
+    gripper (motor, brake and encoder cables, cable gland, dress pack along the arm) in the gripper and cell models.
 
 ---
 
