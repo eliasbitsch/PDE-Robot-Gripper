@@ -358,7 +358,7 @@ Stay smaller, with the reason:
 - racks M3: the rack sits at the slide edge; tried 12 Dec with M5 low heads: the counterbores cut the slide edge
   (0.6 mm left) and the holder screw holes;
 - cable window plate M5x8 instead of M5x12 like the cover: deeper bosses come within 0.4 mm of the hood screw bosses;
-- pad plates now M5x6 (Elias' T-jaw, decision 12 Dec 2026, Viktoriia's V3 jaw no longer used): head 1.5 mm deep in
+- pad plates now M5x6 (T-jaw `core.jaw`, decision 12 Dec 2026): head 1.5 mm deep in
   the jaw, 2.5 mm of thread in the 3 mm steel plate, tip 0.5 mm short of the rubber;
 - set screws M4 in the bevel hubs: KHK hub turned to d16 over the 8 mm bore leaves 4 mm of wall.
 

@@ -118,7 +118,7 @@ def build_static(gear_pin, gear_racks, bev):
         parts[f"Slide_{tag}"] = (C.slide(side), "EN AW-6082", side)
         parts[f"Rack_{tag}"] = (C.rack(gear_racks[P.RACK_TEETH_SIDE[side]], side), "steel", side)
         parts[f"Holder_{tag}"] = (C.holder(side), "EN AW-6082", side)
-        jb, plate, rubber = C.jaw(side)              # Elias' T-jaw (decision 12 Dec 2026: not Viktoriia's V3)
+        jb, plate, rubber = C.jaw(side)              # T-jaw (core.jaw), decision 12 Dec 2026
         v3 = False
         parts[f"Jaw_{tag}"] = (jb, "EN AW-7075", side)
         parts[f"PadPlate_{tag}"] = (plate, "steel", side)
