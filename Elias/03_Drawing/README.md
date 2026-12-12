@@ -19,3 +19,14 @@ Section per ISO 128-44: own parts and bearings are cut and hatched; shafts, scre
 bought drive units (motor, gearbox, brake, encoder) stay uncut. Hidden edges are left out. Centre lines (ISO 128-2, thin long-dash dot) on every visible screw, pin, shaft, bearing,
 gear and drive axis, centre crosses on axes and open holes facing the viewer.
 
+
+`part_drawings.pdf`: one A3 part drawing per own part (housing, cover, hood, drive bracket, slides, jaw holder, robot
+adapter, pinion shaft, cable window plate) and per reworked bought part (bevel wheel and pinion): front, top and left
+view with hidden edges, iso view, overall dimensions, every hole lettered and listed in a hole table with coordinates
+from the datum corner (CNC practice; the STEP is the master for everything else), material, heat treatment, fits,
+gear data for the pinion shaft, diameters for turned parts. The jaw and pad plate are Viktoriia's (V3).
+
+```sh
+freecadcmd part_export.py            # views, holes, turned diameters per part -> out/parts/<name>.json
+python part_sheets.py                # sheets -> part_drawings.pdf, previews out/parts/<name>.png
+```
