@@ -292,10 +292,11 @@ def jaw(side):
     tools += [cylx(P.DOWEL_D / 2, xj1 - side * 6.5, xj1 + side, P.DOWEL_Y + dy, P.DOWEL_Z) for dy in (-0.5, 0.5)]
     tools.append(box(*sorted((xj1 - side * 6.5, xj1 + side)), P.DOWEL_Y - 0.5, P.DOWEL_Y + 0.5, P.DOWEL_Z - P.DOWEL_D / 2, P.DOWEL_Z + P.DOWEL_D / 2))
     tools.append(cylx(2.1, xj0 - side, xj1 + side, 0, P.RETAIN_Z))      # M5 through thread (tapping drill 4.2)
-    tools += [cylx(1.7, x_plate - side, xj1 + side, y, z) for y, z in pad_screws(side)]   # M3 clearance
+    tools += [cylx(2.75, x_plate - side, xj1 + side, y, z) for y, z in pad_screws(side)]  # M5 clearance
+    tools += [cylx(4.75, xj1 - side * P.PAD_SCREW_CBORE, xj1 + side, y, z) for y, z in pad_screws(side)]   # seat for the head
     s = cut_all(s, tools)
     plate = box(xj0, x_plate, -wk + 0.1, wk - 0.1, P.PAD_Z[0] + 0.1, P.PAD_Z[1] - 0.1)
-    plate = cut_all(plate, [cylx(1.25, xj0 - side, x_plate + side, y, z) for y, z in pad_screws(side)])  # M3 tapped through, rubber covers it
+    plate = cut_all(plate, [cylx(2.1, xj0 - side, x_plate + side, y, z) for y, z in pad_screws(side)])   # M5 tapped through, rubber covers it
     rubber = box(xp, xj0, -wk + 0.6, wk - 0.6, P.PAD_Z[0] + 0.6, P.PAD_Z[1] - 0.6)
     return s.removeSplitter(), plate, rubber
 

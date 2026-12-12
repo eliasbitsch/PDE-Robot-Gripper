@@ -189,7 +189,7 @@ def hood():
     lx, ly = lube_port()
     s = s.fuse(cylz(P.LUBE_PLUG[1] / 2, top - P.LUBE_PLUG[3], top - P.HOOD_TOP_T + 0.1, lx, ly))   # boss: full thread length
     c = P.CABLE_SIDE
-    for x, z in window_screws():                                   # bosses: M5 gets 5.5 mm of thread instead of 3
+    for x, z in window_screws():                                   # bosses: M5 gets 5.5 mm of thread (deeper hits the hood screw bosses)
         s = s.fuse(Part.makeCylinder(4.6, 2.5, V(x, c * (hy - P.HOOD_WALL - 2.0), z), V(0, c, 0)))
     s = s.removeSplitter()
     seat = top + P.HOOD_SEAT

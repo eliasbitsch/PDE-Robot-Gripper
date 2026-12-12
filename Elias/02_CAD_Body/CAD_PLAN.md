@@ -355,7 +355,14 @@ hood from below (DIN 7984 M5x12, low head flush in the plate underside with 3.1 
 Stay smaller, with the reason:
 - gearbox flange M4: thread in the Nanotec GP42 flange (catalogue interface);
 - rail and carriages M3: Rexroth size 12 miniature rail and carriage threads (catalogue interface);
-- racks M3: the m = 1 rack is 10 mm wide and carries two screws plus the 3 mm pin between them; M5 counterbores
-  would cut into the pin hole;
-- pad plates M3: Viktoriia's V3 jaw and 3 mm pad plate (her design; flagged to her);
+- racks M3: the rack sits at the slide edge; tried 12 Dec with M5 low heads: the counterbores cut the slide edge
+  (0.6 mm left) and the holder screw holes;
+- cable window plate M5x8 instead of M5x12 like the cover: deeper bosses come within 0.4 mm of the hood screw bosses;
+- pad plates now M5x6 (Elias' T-jaw, decision 12 Dec 2026, Viktoriia's V3 jaw no longer used): head 1.5 mm deep in
+  the jaw, 2.5 mm of thread in the 3 mm steel plate, tip 0.5 mm short of the rubber;
 - set screws M4 in the bevel hubs: KHK hub turned to d16 over the 8 mm bore leaves 4 mm of wall.
+
+Screw variants after harmonising (12 Dec 2026): M5 - DIN 7984 M5x12, ISO 10642 M5x8 / M5x12 / M5x16, ISO 4762 M5x6 /
+M5x10 / M5x30, thumb screw DIN 653 M5x20; smaller only where the bought part dictates it - M3x8 (Rexroth rail and
+carriages, 13 pieces), M3x10 (racks), M4x12 (Nanotec gearbox flange), set screws M4x4 (KHK hubs, 16 x 5 hub);
+M6x10 robot flange (ISO 9409). One tool set: 4 mm hex key for all M5 socket heads, 3 mm for the countersunk M5.

@@ -95,7 +95,8 @@ CABLE_SIDE = -1                     # cable window on the -y hood face above the
 
 PAD_T = 3.0                         # NBR 70 Shore A, vulcanised onto the pad plate (oil resistant)
 PAD_PLATE_T = 3.0                   # steel backing plate, sits in a pocket in the jaw, 2 x M3 from the back
-PAD_SCREW_Y = 28.0                  # two M3 side by side at the pad centre height
+PAD_SCREW_Y = 28.0                  # two M5 side by side at the pad centre height
+PAD_SCREW_CBORE = 1.5               # M5 head seat in the jaw's outer face
 JAW_T, JAW_W = 8.0, 25.0            # web from the quick-change seat down to the pad plate
 # Pad (review 21 Nov): part B's centre of mass sits below the grip faces, so a path acceleration along y twists the
 # part in the jaws; the friction has to carry that moment too. A wide, low pad (on the flat zone between the lug and
@@ -116,8 +117,8 @@ HOLDER_Z_LOW = -48.0                # 35 mm under the slide top: M5x30 gets 8 mm
 HOLDER_SCREW_Y = 12.5
 HOLDER_SCREW_X = 6.5                # from the jaw contact face: M5 counterbore d10 keeps 1.5 mm to it
 DOWEL_D, DOWEL_L, DOWEL_Y, DOWEL_Z = 4.0, 12.0, 5.5, -32.0   # ISO 8734 4 m6 x 12
-GRIPPER_MASS_TOTAL = 3.024           # kg, whole gripper (checked by build.py); +74 g ribs, fillets, M5 screws, 12 Dec
-MOVING_MASS = {"L": 0.356, "R": 0.408}  # kg per jaw: slide, carriage, holder, rack, jaw, pad, screws (checked by build.py)
+GRIPPER_MASS_TOTAL = 3.031           # kg, whole gripper (checked by build.py); +74 g ribs, fillets, M5 screws, 12 Dec
+MOVING_MASS = {"L": 0.359, "R": 0.412}  # kg per jaw: slide, carriage, holder, rack, jaw, pad, screws (checked by build.py)
 RETAIN_Z = -39.0                   # thumb screw axis: in the jaw web, 17.5 mm above the pad
 
 # Round motor housing around the NEMA 17 stack (square diagonal 59.8), connector pod on +X for the window plate
@@ -178,7 +179,7 @@ HOOD_TOP, HOOD_TOP_T, HOOD_SEAT = 65.0, 5.0, 3.0   # 3 mm seat ring under the ad
 HOOD_SCREW_X, HOOD_SCREW_Y = 69.5, (-25.0, 25.0)   # M4 from below into bosses in the hood corners
 RACK_SPAN = {1: (-72.5, 37.5), -1: (-61.98, -18.0)}     # x at d = 0
 RACK_TEETH_SIDE = {1: 35, -1: 14}
-RACK_SCREW_XS = {1: (18.0, 32.5), -1: (-23.0, -39.0)}
+RACK_SCREW_XS = {1: (18.0, 32.5), -1: (-23.0, -39.0)}   # M3: the rack sits at the slide edge, M5 heads would cut it (12 Dec)
 RACK_PIN_XS = {1: 25.0, -1: -31.0}
 
 

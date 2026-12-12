@@ -118,7 +118,8 @@ def build_static(gear_pin, gear_racks, bev):
         parts[f"Slide_{tag}"] = (C.slide(side), "EN AW-6082", side)
         parts[f"Rack_{tag}"] = (C.rack(gear_racks[P.RACK_TEETH_SIDE[side]], side), "steel", side)
         parts[f"Holder_{tag}"] = (C.holder(side), "EN AW-6082", side)
-        jb, plate, rubber, v3 = jaw_v3(side)
+        jb, plate, rubber = C.jaw(side)              # Elias' T-jaw (decision 12 Dec 2026: not Viktoriia's V3)
+        v3 = False
         parts[f"Jaw_{tag}"] = (jb, "EN AW-7075", side)
         parts[f"PadPlate_{tag}"] = (plate, "steel", side)
         parts[f"Pad_{tag}"] = (rubber, "NBR", side)
@@ -127,8 +128,8 @@ def build_static(gear_pin, gear_racks, bev):
             if v3:   # V3: M3x6 seated in the 1 mm counterbore, 2 mm of thread in the plate, ends 1 mm before the rubber
                 parts[f"Screw_ISO4762-M3x6_Pad{tag}{i}"] = (F.iso4762_x(3, 6, xj1 - side * 1.0, y, z, -side), "steel", side)
             else:
-                parts[f"Screw_ISO4762-M3x8_Pad{tag}{i}"] = (F.iso4762_x(3, 8, xj1 + side * 0.5, y, z, -side), "steel", side)
-                parts[f"Washer_ISO7089-3_Pad{tag}{i}"] = (F.iso7089_x(3, xj1, y, z, side), "steel", side)
+                # M5x6 seated 1.5 mm deep: 3.5 mm web, 2.5 mm thread in the 3 mm plate, tip 0.5 mm short of the rubber
+                parts[f"Screw_ISO4762-M5x6_Pad{tag}{i}"] = (F.iso4762_x(5, 6, xj1 - side * P.PAD_SCREW_CBORE, y, z, -side), "steel", side)
         parts[f"Thumbscrew_DIN653-M5x20_{tag}"] = (C.thumb_screw(side), "steel", side)
         for i, y in enumerate((-P.DOWEL_Y, P.DOWEL_Y), 1):
             parts[f"Dowel_ISO8734-4x12_{tag}{i}"] = (C.dowel(side, y), "steel", side)
