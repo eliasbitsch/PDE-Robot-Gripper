@@ -30,7 +30,7 @@ SCALE = 0.5                                        # 1:2
 LW_THICK, LW_THIN = 0.5, 0.25                      # mm, ISO 128 line widths
 PT = 72 / 25.4                                     # points per mm
 FONT = "DejaVu Sans"
-DATE = "2026-11-21"
+DATE = "2026-12-12"
 DRAWING_NO = "PDE-G10-E3-001"
 TITLE = "Robotergreifer für Bauteil B"
 SUBTITLE = "Baugruppe, elektrischer Antrieb (Zahnstange/Ritzel)"
@@ -124,7 +124,7 @@ class Sheet:
         f(x0 + 90, y0 + 20, "Dokumentart", doc_type)
         f(x0 + 135, y0 + 20, "Gruppe / LV", "Gruppe 10, PDE MRE WS26")
         f(x0, y0 + 10, "Zeichnungsnummer", self.number)
-        f(x0 + 45, y0 + 10, "Datum / Index", f"{DATE}  A")
+        f(x0 + 45, y0 + 10, "Datum / Index", f"{DATE}  B")
         f(x0 + 90, y0 + 10, "Maßstab / Projektion", f"{scale}   Methode 1")
         f(x0 + 135, y0 + 10, "Blatt", f"{sheet} / {of}")
         f(x0, y0, "Allgemeintoleranzen", "ISO 2768-mK")
@@ -161,6 +161,33 @@ def draw_view(sh, view, o, lw=LW_THICK):
     for pl in V["views"][view]["visible"]:
         a = np.array(pl) * SCALE + o
         sh.ax.plot(a[:, 0], a[:, 1], color="black", lw=mm(lw), solid_capstyle="round", solid_joinstyle="round")
+
+
+AXES_FILE = os.path.join(HERE, "out", "axes.json")
+CL_DASH = (24, 4, 2, 4)                            # ISO 128-2 type 04.1 long-dash dot, in line widths
+CL_OVER = 3.0                                      # mm on paper beyond the part
+
+
+def centre_lines(sh, view, o):
+    """Centre lines and centre crosses from centre_lines.py (out/axes.json); thin long-dash dot lines."""
+    if not os.path.exists(AXES_FILE):
+        return
+    for a in json.load(open(AXES_FILE)).get(view, []):
+        if a["kind"] == "line":
+            p0, p1 = to2d(view, a["p0"]) * SCALE + o, to2d(view, a["p1"]) * SCALE + o
+            u = p1 - p0
+            n_ = np.linalg.norm(u)
+            if n_ < 1e-6:
+                continue
+            u /= n_
+            q0, q1 = p0 - u * CL_OVER, p1 + u * CL_OVER
+            sh.ax.plot([q0[0], q1[0]], [q0[1], q1[1]], color="black", lw=mm(LW_THIN), dashes=CL_DASH, zorder=3)
+        else:
+            c = to2d(view, a["c"]) * SCALE + o
+            h = a["r"] * SCALE + CL_OVER
+            for dx, dy in ((h, 0), (0, h)):
+                sh.ax.plot([c[0] - dx, c[0] + dx], [c[1] - dy, c[1] + dy], color="black", lw=mm(LW_THIN),
+                           dashes=CL_DASH, zorder=3)
 
 
 def hatch_section(sh, o):
@@ -314,6 +341,8 @@ def sheet1(pdf):
     for v, o in (("A-A", oA), ("left", oL), ("top", oT), ("iso", oI)):
         draw_view(sh, v, o)
     hatch_section(sh, oA)
+    for v, o in (("A-A", oA), ("left", oL), ("top", oT)):
+        centre_lines(sh, v, o)
     boxA = (oA + SCALE * loA - [26, 24]).tolist() + (oA + SCALE * hiA + [26, 14]).tolist()
     boxT = (oT + SCALE * loT - [18, 12]).tolist() + (oT + SCALE * hiT + [18, 8]).tolist()
     sh.text(*(oA + SCALE * np.array([0.5 * (loA[0] + hiA[0]), hiA[1]]) + [0, 22]), "A-A", 5, ha="center", weight="bold")
