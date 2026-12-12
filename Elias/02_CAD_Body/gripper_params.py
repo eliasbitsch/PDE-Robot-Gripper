@@ -110,20 +110,21 @@ JAW_PAD_TOP = PAD_Z[1] + 4.0        # top of the wide jaw plate
 JAW_Z_TOP = -28.5                   # jaw starts just under the cover
 
 # Jaw quick change: holder on the slide reaches through the cover; jaw sits on its inner face.
-HOLDER_T_TOP, HOLDER_T_LOW = 10.0, 14.0  # X thickness above / below the cover
+HOLDER_T_TOP, HOLDER_T_LOW = 12.0, 14.0  # X thickness above / below the cover (12: M5 holder screws, 12 Dec)
 HOLDER_W = 38.0                     # 2 mm wall beside the screw counterbores
-HOLDER_Z_LOW = -47.0
-HOLDER_SCREW_Y = 13.0
-HOLDER_SCREW_X = 5.5                # from the jaw contact face: counterbore keeps 1.5 mm to it
+HOLDER_Z_LOW = -48.0                # 35 mm under the slide top: M5x30 gets 8 mm of thread, head flush
+HOLDER_SCREW_Y = 12.5
+HOLDER_SCREW_X = 6.5                # from the jaw contact face: M5 counterbore d10 keeps 1.5 mm to it
 DOWEL_D, DOWEL_L, DOWEL_Y, DOWEL_Z = 4.0, 12.0, 5.5, -32.0   # ISO 8734 4 m6 x 12
-GRIPPER_MASS_TOTAL = 2.964           # kg, whole gripper (checked by build.py); +14 g ribs and fillets, 12 Dec
-MOVING_MASS = {"L": 0.348, "R": 0.400}  # kg per jaw: slide, carriage, holder, rack, jaw, pad, screws (checked by build.py)
+GRIPPER_MASS_TOTAL = 3.024           # kg, whole gripper (checked by build.py); +74 g ribs, fillets, M5 screws, 12 Dec
+MOVING_MASS = {"L": 0.356, "R": 0.408}  # kg per jaw: slide, carriage, holder, rack, jaw, pad, screws (checked by build.py)
 RETAIN_Z = -39.0                   # thumb screw axis: in the jaw web, 17.5 mm above the pad
 
 # Round motor housing around the NEMA 17 stack (square diagonal 59.8), connector pod on +X for the window plate
-TOWER_D, TOWER_WALL, LID_T, LID_HOLE_D = 72.0, 4.0, 8.0, 54.0
+TOWER_D, TOWER_WALL, LID_T, LID_HOLE_D = 72.0, 4.0, 8.0, 52.0   # 52: 2.4 mm to the M5 HELICOILs on PCD 62
 TOWER_BOSS_H = 16.0
 GEAR_SCREW_CBORE = 4.4                # M4 heads flush in the plate underside (gearbox and tower screws)
+HOOD_SCREW_CBORE = 3.9                # DIN 7984 M5 low heads (k 3.5) flush in the plate underside, 3.1 mm floor
 WALL_MIN = 1.5                      # checked for every hole of every own part
 CUTTER_R = 3.0                      # inner corners of milled outlines and pockets: d6 end mill (feedback Probst, 12 Dec)
 FILLET_R = 2.0                      # inner edges between milled faces (steps, bosses, ribs)
@@ -168,7 +169,7 @@ KEY_B, KEY_H, KEY_T1, KEY_T2, KEY_L = 2.0, 2.0, 1.2, 1.0, 12.0  # DIN 6885 A 2x2
 SHAFT_TOP = 30.0                     # carries the 12 mm key inside the m 1.5 wheel
 BEVEL_WHEEL_DZ = -0.25              # 0.25 mm lower than nominal: interference-free mesh with a little backlash (fitted)
 GEAR_SHAFT_L = 22.6                 # GP42 output shaft beyond the flange (STEP)
-BRACKET_T, BRACKET_FOOT_Y, BRACKET_FOOT_W = 6.0, 25.25, 6.5   # feet beside the gearbox, M3
+BRACKET_T, BRACKET_FOOT_Y, BRACKET_FOOT_W = 6.0, 26.5, 10.0   # feet beside the gearbox (GP42 half width 21), M5
 # wall can't grow towards -X (bevel pinion hub 1.6 mm away): ribs on the feet stiffen it instead (feedback Probst)
 BRACKET_FOOT_H, BRACKET_RIB_TOP, BRACKET_RIB_L = 6.0, DRIVE_Z + 14.0, 10.0   # rib and its fillet end before the head of the x = -10 foot screw
 HOOD_Y, HOOD_WALL, HOOD_R = 38.0, 3.0, 12.0     # hood y = +-38: symmetric, flush with the flange (D76) and the +y face

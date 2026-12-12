@@ -32,8 +32,8 @@ DESIGNATION = {
         "Spiral-Kegelrad m = 1, z = 20, rechts, Bohrung 8 H7, Nabe auf Einbaumaß 16",
     "Permanent-magnet brake BRAKE-BKE-0,4-5,0, 24 V, zero backlash, on a 3 mm adapter plate": "Permanentmagnetbremse BRAKE-BKE-0,4-5,0, 24 V, spielfrei, auf 3-mm-Adapterplatte",
     "Stepper motor ST4118S1404-B, long B shaft through brake and encoder": "Schrittmotor ST4118S1404-B, durchgehende B-Welle",
-    "Wire thread insert HELICOIL plus M3 x 1.5 d, top plate for the drive bracket screws": "Gewindeeinsatz HELICOIL plus M3 x 1,5 d (Antriebswinkel)",
-    "Wire thread insert HELICOIL plus M4 x 1.5 d, hood seat for the adapter screws": "Gewindeeinsatz HELICOIL plus M4 x 1,5 d (Adapter)",
+    "Wire thread insert HELICOIL plus M5 x 1 d, top plate for the drive bracket screws": "Gewindeeinsatz HELICOIL plus M5 x 1 d (Antriebswinkel)",
+    "Wire thread insert HELICOIL plus M5 x 1.5 d, hood seat for the adapter screws": "Gewindeeinsatz HELICOIL plus M5 x 1,5 d (Adapter)",
 }
 SUPPLIER = {"standard part": "Normteil", "own part, milled": "Eigenteil, gefräst", "own part, turned": "Eigenteil, gedreht",
             "own part, cut": "Eigenteil, geschnitten", "own part, cut + milled": "Eigenteil, geschnitten + gefräst",
@@ -52,10 +52,11 @@ MATERIAL = {"steel": "Stahl", "steel 8.8": "Stahl 8.8", "steel 45H": "Stahl 45H"
 def designation(s):
     if s in DESIGNATION:
         return DESIGNATION[s]
-    m = re.match(r"ISO (4762|10642|4029|8734) (.*)", s)
+    m = re.match(r"(ISO|DIN) (4762|10642|4029|8734|7984) (.*)", s)
     if m:
-        kind = {"4762": "Zylinderschraube", "10642": "Senkschraube", "4029": "Gewindestift", "8734": "Zylinderstift"}[m.group(1)]
-        return f"{kind} ISO {m.group(1)} - {m.group(2).replace('.', ',')}"
+        kind = {"4762": "Zylinderschraube", "10642": "Senkschraube", "4029": "Gewindestift", "8734": "Zylinderstift",
+                "7984": "Zylinderschraube niedriger Kopf"}[m.group(2)]
+        return f"{kind} {m.group(1)} {m.group(2)} - {m.group(3).replace('.', ',')}"
     return s
 
 

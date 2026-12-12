@@ -343,3 +343,19 @@ principles (kinematics), all with the electric drive.
 | Guide | Rexroth miniature ball rail size 12 ("good stuff, fits"). | D4 |
 | Rack rubbing on the plate below? | No, 1 mm gap (`RACK_GAP`). | D4 |
 | Centre lines in the assembly drawing | Added on every visible screw, pin, shaft, bearing, gear and drive axis and on open holes (`03_Drawing/centre_lines.py`). | E3 |
+
+### Screws at least M5 (PLAN point 13, 12 Dec 2026)
+
+Changed to M5: cover (ISO 10642 M5x12, tapped bosses), jaw holders (ISO 4762 M5x30, holder 12 mm thick at the top and
+1 mm longer so the slide gives 8 mm of thread), robot adapter into the hood (ISO 10642 M5x16 into HELICOIL M5 x 1.5 d),
+hood from below (DIN 7984 M5x12, low head flush in the plate underside with 3.1 mm floor), drive bracket feet
+(ISO 4762 M5x10 into HELICOIL M5 x 1 d; feet 10 mm wide and moved out to y = +-26.5 beside the GP42), cable window plate
+(ISO 10642 M5x8, plate and hood bosses enlarged). Build: no interference, every wall >= 1.5 mm, mass 3.024 kg.
+
+Stay smaller, with the reason:
+- gearbox flange M4: thread in the Nanotec GP42 flange (catalogue interface);
+- rail and carriages M3: Rexroth size 12 miniature rail and carriage threads (catalogue interface);
+- racks M3: the m = 1 rack is 10 mm wide and carries two screws plus the 3 mm pin between them; M5 counterbores
+  would cut into the pin hole;
+- pad plates M3: Viktoriia's V3 jaw and 3 mm pad plate (her design; flagged to her);
+- set screws M4 in the bevel hubs: KHK hub turned to d16 over the 8 mm bore leaves 4 mm of wall.

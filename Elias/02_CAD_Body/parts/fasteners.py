@@ -6,6 +6,7 @@ from FreeCAD import Vector as V
 
 # d: (head dia dk, head height k, core radius, socket across flats)
 ISO4762 = {3: (5.5, 3.0, 1.25, 2.5), 4: (7.0, 4.0, 1.65, 3.0), 5: (8.5, 5.0, 2.1, 4.0), 6: (10.0, 6.0, 2.5, 5.0)}
+DIN7984 = {5: (8.5, 3.5, 2.1, 4.0)}          # low head cap screw (where a flush M5 head must fit)
 ISO10642 = {3: (6.72, 1.86, 1.25, 2.0), 4: (8.96, 2.48, 1.65, 2.5), 5: (10.4, 2.45, 2.1, 3.0)}
 
 
@@ -19,9 +20,9 @@ def hex_socket(s, depth, base, direction):
     return prism
 
 
-def iso4762(d, length, x, y, z_bearing, up=True):
-    """Socket head cap screw along Z; bearing face at z_bearing, shank pointing up (+Z) or down."""
-    dk, k, rc, s = ISO4762[d]
+def iso4762(d, length, x, y, z_bearing, up=True, low=False):
+    """Socket head cap screw along Z; bearing face at z_bearing, shank pointing up (+Z) or down. low: DIN 7984 head."""
+    dk, k, rc, s = (DIN7984 if low else ISO4762)[d]
     sg = 1 if up else -1
     shank = Part.makeCylinder(rc, length, V(x, y, z_bearing), V(0, 0, sg))
     head = Part.makeCylinder(dk / 2, k, V(x, y, z_bearing), V(0, 0, -sg))

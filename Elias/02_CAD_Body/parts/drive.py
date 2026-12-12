@@ -118,8 +118,8 @@ def gearbox_flange_x():
     return XP + 5.0 + P.GEAR_SHAFT_L    # shaft end 5 mm from the pinion shaft axis, inside the m 1.5 bevel pinion's bore
 
 
-def bracket_screws():  # M3
-    return [(x, y) for x in (-40.0, -10.0) for y in (-P.BRACKET_FOOT_Y, P.BRACKET_FOOT_Y)]
+def bracket_screws():  # M5 into HELICOIL M5 x 1 d
+    return [(x, y) for x in (-41.0, -10.0) for y in (-P.BRACKET_FOOT_Y, P.BRACKET_FOOT_Y)]   # -41: 1.5 mm to the wall fillet
 
 
 def gearbox_screws():
@@ -134,7 +134,7 @@ def bracket():
     hw = P.BRACKET_FOOT_W / 2
     s = box(w0, w1, -P.BRACKET_FOOT_Y - hw, P.BRACKET_FOOT_Y + hw, P.PLATE_T, ZA + 22)
     for sg in (-1, 1):
-        s = s.fuse(box(-45, 0, sg * (P.BRACKET_FOOT_Y - hw), sg * (P.BRACKET_FOOT_Y + hw), P.PLATE_T, P.PLATE_T + P.BRACKET_FOOT_H))
+        s = s.fuse(box(-46, 0, sg * (P.BRACKET_FOOT_Y - hw), sg * (P.BRACKET_FOOT_Y + hw), P.PLATE_T, P.PLATE_T + P.BRACKET_FOOT_H))
         # rib from the wall down onto each foot, beside the gearbox (feedback Probst: motor mount too thin)
         rib = Part.makePolygon([V(w1 - 0.1, 0, P.PLATE_T + P.BRACKET_FOOT_H - 0.1), V(w1 - 0.1, 0, P.BRACKET_RIB_TOP),
                                 V(w1 + P.BRACKET_RIB_L, 0, P.PLATE_T + P.BRACKET_FOOT_H - 0.1),
@@ -147,7 +147,7 @@ def bracket():
     tools = [cylx(8.0, w0 - 1, w1 + 1, 0, ZA)]                                         # shaft + seal ring
     for y, dz in gearbox_screws():
         tools += [cylx(2.25, w0 - 1, w1 + 1, y, ZA + dz), cylx(3.75, w0 - 1, w0 + 4, y, ZA + dz)]
-    tools += [cylz(1.7, P.PLATE_T - 1, P.PLATE_T + 7, x, y) for x, y in bracket_screws()]    # M3 clearance in the feet
+    tools += [cylz(2.75, P.PLATE_T - 1, P.PLATE_T + P.BRACKET_FOOT_H + 1, x, y) for x, y in bracket_screws()]   # M5 clearance
     return cut_all(s, tools)
 
 
@@ -172,7 +172,7 @@ WIN_X, WIN_Z = (30.0, 60.0), (30.0, 48.0)
 
 
 def window_screws():
-    return [(x, z) for x in (WIN_X[0] - 5, WIN_X[1] + 5) for z in (WIN_Z[0] - 4, WIN_Z[1] + 4)]
+    return [(x, z) for x in (WIN_X[0] - 7, WIN_X[1] + 7) for z in (WIN_Z[0] - 7, WIN_Z[1] + 7)]
 
 
 def hood():
@@ -185,31 +185,31 @@ def hood():
     s = s.cut(rounded_box(-hx + P.HOOD_WALL, hx - P.HOOD_WALL, y0 + P.HOOD_WALL, hy - P.HOOD_WALL,
                           P.PLATE_T - 1, top - P.HOOD_TOP_T, P.HOOD_R - P.HOOD_WALL))
     for x, y in hood_screws():
-        s = s.fuse(cylz(4.5, P.PLATE_T, P.PLATE_T + 13.5, x, y))   # 2.5 mm above the blind thread
+        s = s.fuse(cylz(5.0, P.PLATE_T, P.PLATE_T + 13.5, x, y))   # 2.5 mm above the blind M5 thread
     lx, ly = lube_port()
     s = s.fuse(cylz(P.LUBE_PLUG[1] / 2, top - P.LUBE_PLUG[3], top - P.HOOD_TOP_T + 0.1, lx, ly))   # boss: full thread length
     c = P.CABLE_SIDE
-    for x, z in window_screws():                                   # 2 mm bosses: M3 gets 5 mm thread instead of 3
-        s = s.fuse(Part.makeCylinder(3.5, 2.5, V(x, c * (hy - P.HOOD_WALL - 2.0), z), V(0, c, 0)))
+    for x, z in window_screws():                                   # bosses: M5 gets 5.5 mm of thread instead of 3
+        s = s.fuse(Part.makeCylinder(4.6, 2.5, V(x, c * (hy - P.HOOD_WALL - 2.0), z), V(0, c, 0)))
     s = s.removeSplitter()
     seat = top + P.HOOD_SEAT
     tools = [cylz(P.LID_HOLE_D / 2, top - P.HOOD_TOP_T - 1, seat + 1)]
     r = P.ADAPTER_SCREW_PCD / 2
-    tools += [cylz(2.1, seat - 6.5, seat + 1, r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]   # HELICOIL M4 x 1.5 d (STI drill 4.2)
-    tools += [cylz(1.65, P.PLATE_T - 1, P.PLATE_T + 11, x, y) for x, y in hood_screws()]          # M4 tapped from below
+    tools += [cylz(2.6, top - P.HOOD_TOP_T - 1, seat + 1, r * math.cos(math.radians(a)), r * math.sin(math.radians(a))) for a in (45, 135, 225, 315)]   # HELICOIL M5 x 1.5 d (STI 5.2), through
+    tools += [cylz(2.1, P.PLATE_T - 1, P.PLATE_T + 11, x, y) for x, y in hood_screws()]           # M5 tapped from below
     tools.append(cylz(3.5, top - P.LUBE_PLUG[3] - 1, top + 1, lx, ly))                             # M8x1 (drill 7) grease port
     tools.append(box(WIN_X[0], WIN_X[1], c * (hy - P.HOOD_WALL - 1), c * (hy + 1), WIN_Z[0], WIN_Z[1]))
-    tools += [Part.makeCylinder(1.25, P.HOOD_WALL + 3, V(x, c * (hy - P.HOOD_WALL - 2.5), z), V(0, c, 0)) for x, z in window_screws()]
+    tools += [Part.makeCylinder(2.1, P.HOOD_WALL + 3, V(x, c * (hy - P.HOOD_WALL - 2.5), z), V(0, c, 0)) for x, z in window_screws()]
     return cut_all(s, tools).removeSplitter()
 
 
 def window_plate():
     hy, c = P.HOOD_Y, P.CABLE_SIDE
-    s = box(WIN_X[0] - 10, WIN_X[1] + 10, c * hy, c * (hy + P.WINDOW_PLATE_T), WIN_Z[0] - 9, WIN_Z[1] + 9)
+    s = box(WIN_X[0] - 14, WIN_X[1] + 14, c * hy, c * (hy + P.WINDOW_PLATE_T), WIN_Z[0] - 14, WIN_Z[1] + 14)
     xc, zc = sum(WIN_X) / 2, sum(WIN_Z) / 2
     tools = [Part.makeCylinder(P.GLAND[1] / 2, 10, V(xc, c * (hy - 1), zc), V(0, c, 0))]
-    tools += [Part.makeCylinder(1.7, 10, V(x, c * (hy - 1), z), V(0, c, 0)) for x, z in window_screws()]
-    tools += [Part.makeCone(3.46, 1.95, 1.9, V(x, c * (hy + P.WINDOW_PLATE_T + 0.01), z), V(0, -c, 0)) for x, z in window_screws()]   # ISO 10642 M3, flush
+    tools += [Part.makeCylinder(2.75, 10, V(x, c * (hy - 1), z), V(0, c, 0)) for x, z in window_screws()]
+    tools += [Part.makeCone(5.6, 2.75, 2.85, V(x, c * (hy + P.WINDOW_PLATE_T + 0.01), z), V(0, -c, 0)) for x, z in window_screws()]   # ISO 10642 M5, flush
     return cut_all(s, tools)
 
 

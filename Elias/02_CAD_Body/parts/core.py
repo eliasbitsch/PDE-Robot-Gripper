@@ -128,7 +128,7 @@ def cover_screws():
     return [(x, y) for x in (x0 + COVER_SCREW_IN, x1 - COVER_SCREW_IN) for y in (y0 + 18, y1 - 18)]
 
 
-COVER_SCREW_IN = 6.0                # countersunk M3 needs 6 mm to the edge; small bosses reach into the pocket
+COVER_SCREW_IN = 8.0                # countersunk M5 (head d 10.4) needs 8 mm to the edge; bosses reach into the pocket
 
 
 def chamfer_z_edges(s, z, size):
@@ -152,7 +152,7 @@ def housing_body():
     if P.RAIL_BASE_Z < 0:
         s = s.fuse(box(-P.RAIL_L / 2 - 2, P.RAIL_L / 2 + 2, P.RAIL_Y - P.RAIL_W / 2 - 5, P.RAIL_Y + P.RAIL_W / 2 + 5, P.RAIL_BASE_Z, 0.01))  # rail land
     for x, y in cover_screws():
-        s = s.fuse(cylz(4.5, P.POCKET_Z, P.POCKET_Z + 12, x, y))                                 # cover screw bosses
+        s = s.fuse(cylz(5.0, P.POCKET_Z, P.POCKET_Z + 13, x, y))                                 # cover screw bosses (M5)
     xp = P.PINION_X
     s = s.fuse(cylz(P.BOSS_D / 2, P.PLATE_T - 0.1, P.BOSS_TOP, xp, 0)).removeSplitter()     # bearing boss
     s = fillet_concave(s, P.FILLET_R, V(0, 0, 1))                          # where the bosses and the rail land meet the walls
@@ -162,14 +162,14 @@ def housing_body():
              cylz(11.5, P.BEARING_UPPER_Z + P.BEARING[2] + 0.1, P.BEARING_UPPER_Z + P.BEARING[2] + 1.2, xp, 0)]   # DIN 472 22 groove
     if P.DRIVE == "electric":
         from parts import drive as D
-        tools += [cylz(1.6, 2.5, P.PLATE_T + 1, x, y) for x, y in D.bracket_screws()]          # HELICOIL M3 x 1.5 d (STI 3.2), floor keeps 1.5 mm to the pocket edge
-        tools += [cylz(2.25, -1, P.PLATE_T + 1, x, y) for x, y in D.hood_screws()]                   # hood M4 from below
-        tools += [cylz(3.75, -1, P.GEAR_SCREW_CBORE, x, y) for x, y in D.hood_screws()]
+        tools += [cylz(2.6, P.PLATE_T - 5.0, P.PLATE_T + 1, x, y) for x, y in D.bracket_screws()]   # HELICOIL M5 x 1 d (STI 5.2), 2 mm floor
+        tools += [cylz(2.75, -1, P.PLATE_T + 1, x, y) for x, y in D.hood_screws()]                   # hood M5 from below
+        tools += [cylz(4.5, -1, P.HOOD_SCREW_CBORE, x, y) for x, y in D.hood_screws()]                # DIN 7984 head
     else:
         from parts import pneumatic as PN
         tools += PN.plate_tools()
     tools += [cylz(1.25, P.RAIL_BASE_Z - 1, 5, x, P.RAIL_Y) for x in rail_hole_x()]   # rail M3 tapped
-    tools += [cylz(1.25, P.POCKET_Z - 1, P.POCKET_Z + 10, x, y) for x, y in cover_screws()]   # cover M3 tapped
+    tools += [cylz(2.1, P.POCKET_Z - 1, P.POCKET_Z + 11, x, y) for x, y in cover_screws()]    # cover M5 tapped
     return cut_all(s, tools)
 
 
@@ -184,8 +184,8 @@ def cover():
         s = s.cut(box(xj1 - sg * 1, xh_top + sg * (P.D_OPEN + 1), -P.HOLDER_W / 2 - 1, P.HOLDER_W / 2 + 1, z1 - P.COVER_T - 1, z1 + 1))
     s = fillet_concave(s, P.CUTTER_R, V(0, 0, 1))                          # slot corners: laser / cutter radius
     tools = [cylz(6.0, z1 - P.COVER_T - 1, z1 + 1)]                        # access to the pinion set screw
-    tools += [cylz(1.7, z1 - P.COVER_T - 1, z1 + 1, x, y) for x, y in cover_screws()]
-    tools += [Part.makeCone(3.46, 1.95, 1.9, V(x, y, z1 - P.COVER_T - 0.01)) for x, y in cover_screws()]   # ISO 10642 M3, flush
+    tools += [cylz(2.75, z1 - P.COVER_T - 1, z1 + 1, x, y) for x, y in cover_screws()]
+    tools += [Part.makeCone(5.6, 2.75, 2.85, V(x, y, z1 - P.COVER_T - 0.01)) for x, y in cover_screws()]   # ISO 10642 M5, flush
     return cut_all(s, tools)
 
 
@@ -233,7 +233,7 @@ def slide(side):
     tools = []
     for hx, hy in carriage_holes(xc):
         tools += [cylz(1.7, z0 - 1, z1 + 1, hx, hy), cylz(3.0, z0 - 1, z0 + P.SLIDE_CBORE_CARR, hx, hy)]
-    tools += [cylz(1.65, z0 - 1, z1 + 1, hx, hy) for hx, hy in holder_screws(side)]   # holder M4 tapped
+    tools += [cylz(2.1, z0 - 1, z1 + 1, hx, hy) for hx, hy in holder_screws(side)]    # holder M5 tapped
     for hx, hy in rack_screws(side):
         tools += [slot_z(1.7, hx, hy, z0 - 1, z1 + P.RACK_GAP + 1, P.RACK_SLOT), slot_z(3.0, hx, hy, z0 - 1, z0 + 3.2, P.RACK_SLOT)]
     px, py = rack_pin(side)
@@ -271,7 +271,7 @@ def holder(side):
     tools = [cylx(P.DOWEL_D / 2, xj1 - side, xh_low + side, y, P.DOWEL_Z) for y in (-P.DOWEL_Y, P.DOWEL_Y)]
     tools.append(cylx(2.75, xj1 - side, xh_low + side, 0, P.RETAIN_Z))     # 5.5 clearance for the thumb screw
     for hx, hy in holder_screws(side):
-        tools += [cylz(2.25, P.HOLDER_Z_LOW - 1, 0, hx, hy), cylz(4.0, P.HOLDER_Z_LOW - 1, P.HOLDER_Z_LOW + 4.5, hx, hy)]
+        tools += [cylz(2.75, P.HOLDER_Z_LOW - 1, 0, hx, hy), cylz(5.0, P.HOLDER_Z_LOW - 1, P.HOLDER_Z_LOW + 5.5, hx, hy)]
     return cut_all(s, tools).removeSplitter()
 
 
@@ -330,8 +330,8 @@ def iso_adapter(z0):
     tools += holes_pcd(5.5, P.ISO_PCD, z0 - 1, z0 + 6.5)
     tools.append(cylz(3.0, z0 + 2, z0 + 20, P.ISO_PCD / 2, 0))             # locating pin d6 H7
     for x, y in adapter_screws():
-        tools.append(cylz(2.25, z0 - 1, z0 + P.ADAPTER_T + 1, x, y))
-        tools.append(Part.makeCone(2.4, 4.6, 2.48, V(x, y, z0 + P.ADAPTER_T - 2.48)))   # ISO 10642 M4 countersink
+        tools.append(cylz(2.75, z0 - 1, z0 + P.ADAPTER_T + 1, x, y))
+        tools.append(Part.makeCone(2.75, 5.6, 2.85, V(x, y, z0 + P.ADAPTER_T - 2.85)))  # ISO 10642 M5 countersink
     return cut_all(s, tools)
 
 

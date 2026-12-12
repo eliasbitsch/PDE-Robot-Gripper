@@ -102,13 +102,13 @@ def build_static(gear_pin, gear_racks, bev):
             "Cable_Gland_Lapp_SKINTOP_M16": (D.gland(), "vendor", 0),
         })
         for i, (x, z) in enumerate(D.window_screws(), 1):
-            parts[f"Screw_ISO10642-M3x8_Window{i}"] = (F.oriented(F.iso10642(3, 8, 0, 0, 0, up=True), V(x, P.CABLE_SIDE * (P.HOOD_Y + P.WINDOW_PLATE_T), z), V(0, -P.CABLE_SIDE, 0)), "steel", 0)
+            parts[f"Screw_ISO10642-M5x8_Window{i}"] = (F.oriented(F.iso10642(5, 8, 0, 0, 0, up=True), V(x, P.CABLE_SIDE * (P.HOOD_Y + P.WINDOW_PLATE_T), z), V(0, -P.CABLE_SIDE, 0)), "steel", 0)
         for i, (x, y) in enumerate(D.bracket_screws(), 1):
-            parts[f"Screw_ISO4762-M3x10_Bracket{i}"] = (F.iso4762(3, 10, x, y, P.PLATE_T + 6, up=False), "steel", 0)
+            parts[f"Screw_ISO4762-M5x10_Bracket{i}"] = (F.iso4762(5, 10, x, y, P.PLATE_T + P.BRACKET_FOOT_H, up=False), "steel", 0)
         for i, (y, dz) in enumerate(D.gearbox_screws(), 1):
             parts[f"Screw_ISO4762-M4x12_Gearbox{i}"] = (F.oriented(F.iso4762(4, 12, 0, 0, 0), V(xf - P.BRACKET_T + 4, y, za + dz), V(1, 0, 0)), "steel", 0)
         for i, (x, y) in enumerate(D.hood_screws(), 1):
-            parts[f"Screw_ISO4762-M4x12_Hood{i}"] = (F.iso4762(4, 12, x, y, P.GEAR_SCREW_CBORE), "steel", 0)
+            parts[f"Screw_DIN7984-M5x12_Hood{i}"] = (F.iso4762(5, 12, x, y, P.HOOD_SCREW_CBORE, low=True), "steel", 0)
         z_ad = P.HOOD_TOP + P.HOOD_SEAT
         parts["Adapter_ISO9409"] = (C.iso_adapter(z_ad), "EN AW-6082", 0)
     else:
@@ -133,7 +133,7 @@ def build_static(gear_pin, gear_racks, bev):
         for i, y in enumerate((-P.DOWEL_Y, P.DOWEL_Y), 1):
             parts[f"Dowel_ISO8734-4x12_{tag}{i}"] = (C.dowel(side, y), "steel", side)
         for i, (x, y) in enumerate(C.holder_screws(side), 1):
-            parts[f"Screw_ISO4762-M4x25_Holder{tag}{i}"] = (F.iso4762(4, 25, x, y, P.HOLDER_Z_LOW + 4.5), "steel", side)
+            parts[f"Screw_ISO4762-M5x30_Holder{tag}{i}"] = (F.iso4762(5, 30, x, y, P.HOLDER_Z_LOW + 5.5), "steel", side)
         parts[f"Dowel_ISO8734-3x14_Rack{tag}"] = (C.rack_dowel(side), "steel", side)
         for i, (x, y) in enumerate(C.rack_screws(side), 1):
             parts[f"Screw_ISO4762-M3x10_Rack{tag}{i}"] = (F.iso4762(3, 10, x, y, P.SLIDE_Z_TOP - P.SLIDE_T + 3.2), "steel", side)
@@ -142,10 +142,10 @@ def build_static(gear_pin, gear_racks, bev):
     for i, x in enumerate(C.rail_hole_x(), 1):
         parts[f"Screw_ISO4762-M3x8_Rail{i}"] = (F.iso4762(3, 8, x, P.RAIL_Y, P.RAIL_BASE_Z - P.RAIL_H + P.RAIL_CBORE_DEPTH), "steel", 0)
     for i, (x, y) in enumerate(C.cover_screws(), 1):
-        parts[f"Screw_ISO10642-M3x10_Cover{i}"] = (F.iso10642(3, 10, x, y, P.POCKET_Z - P.COVER_T, up=True), "steel", 0)
+        parts[f"Screw_ISO10642-M5x12_Cover{i}"] = (F.iso10642(5, 12, x, y, P.POCKET_Z - P.COVER_T, up=True), "steel", 0)
     if P.DRIVE == "electric":
         for i, (x, y) in enumerate(C.adapter_screws(), 1):
-            parts[f"Screw_ISO10642-M4x16_Adapter{i}"] = (F.iso10642(4, 16, x, y, z_ad + P.ADAPTER_T), "steel", 0)
+            parts[f"Screw_ISO10642-M5x16_Adapter{i}"] = (F.iso10642(5, 16, x, y, z_ad + P.ADAPTER_T), "steel", 0)
     return parts, {"flange_z": z_ad + P.ADAPTER_T}
 
 
@@ -383,8 +383,8 @@ BOM_INFO = {
 
 # Bought parts without geometry in the model: (designation, standard / supplier, material, quantity)
 EXTRA_BOM = [
-    ("Wire thread insert HELICOIL plus M4 x 1.5 d, hood seat for the adapter screws", "Boellhoff", "1.4301", 4),
-    ("Wire thread insert HELICOIL plus M3 x 1.5 d, top plate for the drive bracket screws", "Boellhoff", "1.4301", 4),
+    ("Wire thread insert HELICOIL plus M5 x 1.5 d, hood seat for the adapter screws", "Boellhoff", "1.4301", 4),
+    ("Wire thread insert HELICOIL plus M5 x 1 d, top plate for the drive bracket screws", "Boellhoff", "1.4301", 4),
     ("Brush seal strip along the two holder slots in the cover (oily parts)", "e.g. Mink LKB, cut to length", "PA / steel", 2),
     # robot side of the ISO 9409 flange: 3.5 mm of adapter under the counterbore + 6.5 mm into the robot flange thread
     ("ISO 4762 M6x10, 8.8, adapter to the robot flange (heads in the counterbores)", "standard part", "steel 8.8", 4),
@@ -401,10 +401,10 @@ def bom(parts, masses):
     for name in parts:
         if name.split("_")[0] in ("Screw", "Dowel", "Washer", "Setscrew"):
             std = name.split("_")[1]
-            m = re.match(r"(ISO\d+)-(.*)", std)
+            m = re.match(r"(ISO|DIN)(\d+)-(.*)", std)
             grade = {"4762": "steel 8.8", "10642": "steel 8.8", "4029": "steel 45H", "7089": "steel 200 HV",
-                     "8734": "steel, hardened 550 ... 650 HV"}.get(m.group(1)[3:], "steel")
-            key = (f"ISO {m.group(1)[3:]} {m.group(2)}", "standard part", grade)
+                     "7984": "steel 8.8", "8734": "steel, hardened 550 ... 650 HV"}.get(m.group(2), "steel")
+            key = (f"{m.group(1)} {m.group(2)} {m.group(3)}", "standard part", grade)
         elif name in ("Rack_L", "Rack_R"):                    # different lengths: two positions, not one
             z = P.RACK_TEETH_SIDE[-1 if name.endswith("L") else 1]
             key = (f"Rack m = 1, 10 x 12, {z} teeth, cut to {z * math.pi:.1f}, tooth ends chamfered", "Maedler", "C45, teeth induction hardened >= 50 HRC")
