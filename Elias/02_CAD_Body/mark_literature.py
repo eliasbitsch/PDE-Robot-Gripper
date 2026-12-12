@@ -94,9 +94,48 @@ def main():
     out.save(OUT_PDF, garbage=3, deflate=True)
     vals = [dict(id=k, source="Roloff/Matek Tabellenbuch (21. Aufl.)", table=t, page=pp, value=v, used_for=w)
             for k, _, pp, t, _, _, v, w in ENTRIES]
+    vals += mark_rwe()
     json.dump(vals, open(OUT_JSON, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     print(OUT_PDF)
     print(OUT_JSON, len(vals), "values")
+
+
+# Lecture slides RWE (Roboterwerkzeuge/Endeffektoren, M. Berger): the tables are images, so the values are framed by
+# rectangles in PDF points (page 720 x 540).
+RWE_SLIDES = os.environ.get("RWE_ROE2", "C:/git/FH/RWE/moodle/05_Wirkpaarkenngrößen/1_ROE_2_Wirkpaarkenngrößen_KF.pdf")
+OUT_RWE = os.path.join(HERE, "vendor", "marked", "rwe_berger_marked.pdf")
+# (id, pdf page, printed sheet, what, rectangles, value, used for)
+RWE_ENTRIES = [
+    ("rwe_grip_formula", 49, "ROE_2 Blatt 51", "Greifkraft ebene Backen", [(17, 207, 395, 290)],
+     "F_G = F_R * S / mu * 1/2 (zwei ebene Backen, Kraftschluss)", "Greifkraftformel Handrechnung 1 / V2 § 1"),
+    ("rwe_mu_pa", 49, "ROE_2 Blatt 51", "Haftreibungszahl", [(405, 410, 712, 428)],
+     "Stahl auf Polyamid: trocken 0,3, geschmiert 0,15", "untere Grenze für mu: Bauteil PA 6 geölt"),
+    ("rwe_mu_belag", 49, "ROE_2 Blatt 51", "Haftreibungszahl", [(405, 429, 712, 447)],
+     "Stahl auf Reibbelag: trocken 0,6, geschmiert 0,3", "obere Grenze für mu: NBR-Belag geölt; Auslegungswert mu = 0,2 dazwischen"),
+]
+
+
+def mark_rwe():
+    if not os.path.exists(RWE_SLIDES):
+        print("RWE slides not found:", RWE_SLIDES)
+        return []
+    src = fitz.open(RWE_SLIDES)
+    out = fitz.open()
+    for pno in sorted({e[1] for e in RWE_ENTRIES}):
+        sp = src[pno - 1]
+        r = sp.rect
+        page = out.new_page(width=r.width, height=r.height + STRIP)
+        page.show_pdf_page(fitz.Rect(0, STRIP, r.width, r.height + STRIP), src, pno - 1, overlay=True)
+        page.insert_text((24, 14), "RWE / ROE_2 (M. Berger) - verwendete Werte (rot umrahmt):", fontsize=8, color=RED)
+        for i, (key, p, sheet, what, rects, value, why) in enumerate([e for e in RWE_ENTRIES if e[1] == pno]):
+            for x0, y0, x1, y1 in rects:
+                page.draw_rect(fitz.Rect(x0, y0 + STRIP, x1, y1 + STRIP), color=RED, width=1.6, overlay=True)
+                page.draw_rect(fitz.Rect(x0, y0 + STRIP, x1, y1 + STRIP), color=None, fill=YELLOW, fill_opacity=0.25, overlay=True)
+            page.insert_text((24, 26 + 9 * i), f"[{sheet}] {value} -> {why}"[:160], fontsize=6.8, color=RED)
+    out.save(OUT_RWE, garbage=3, deflate=True)
+    print(OUT_RWE)
+    return [dict(id=k, source="RWE Foliensatz ROE_2 Wirkpaarkenngrößen (M. Berger)", table=s, page=p, value=v, used_for=w)
+            for k, p, s, _, _, v, w in RWE_ENTRIES]
 
 
 if __name__ == "__main__":

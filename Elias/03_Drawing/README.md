@@ -21,10 +21,10 @@ gear and drive axis, centre crosses on axes and open holes facing the viewer.
 
 
 `part_drawings.pdf`: one A3 part drawing per own part (housing, cover, hood, drive bracket, slides, jaw holder, robot
-adapter, pinion shaft, cable window plate) and per reworked bought part (bevel wheel and pinion): front, top and left
+adapter, pinion shaft, cable window plate, T-jaw) and per reworked bought part (bevel wheel and pinion): front, top and left
 view with hidden edges, iso view, overall dimensions, every hole lettered and listed in a hole table with coordinates
 from the datum corner (CNC practice; the STEP is the master for everything else), material, heat treatment, fits,
-gear data for the pinion shaft, diameters for turned parts. The jaw and pad plate are Viktoriia's (V3).
+gear data for the pinion shaft, diameters for turned parts. The pad plate is bought to drawing (rubber-metal).
 
 ```sh
 freecadcmd part_export.py            # views, holes, turned diameters per part -> out/parts/<name>.json

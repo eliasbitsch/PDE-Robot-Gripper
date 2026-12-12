@@ -21,7 +21,7 @@ CAD = os.path.join(HERE, "..", "02_CAD_Body")
 OUT = os.path.join(HERE, "out", "parts")
 V = App.Vector
 VIEWS = {"front": V(0, -1, 0), "top": V(0, 0, 1), "left": V(-1, 0, 0), "iso": V(1, -1, 1)}
-PARTS = ["Housing", "Cover", "Hood", "Bracket", "Slide_L", "Slide_R", "Holder_R", "Adapter_ISO9409", "Pinion_Shaft",
+PARTS = ["Housing", "Cover", "Hood", "Bracket", "Slide_L", "Slide_R", "Holder_R", "Jaw_R", "Adapter_ISO9409", "Pinion_Shaft",
          "Window_Plate", "Bevel_Wheel", "Bevel_Pinion"]
 DEFL = 0.05
 

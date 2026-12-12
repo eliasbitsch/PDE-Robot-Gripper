@@ -53,7 +53,7 @@ def _(P, mo, n):
     | Erdbeschleunigung | $g$ | {n(P.G)} m/s² | |
     | Bahnbeschleunigung Handrechnung | $a$ | {n(P.A_BAHN)} m/s² | Taktzeitbudget |
     | Bahnbeschleunigung Roboterprogramm | $a_\mathrm{{real}}$ | {n(P.A_PATH_REAL)} m/s² | WorldAccLim (E4) |
-    | Reibzahl NBR / PA 6 geölt | $\mu$ | {n(P.MU_OILY)} | Annahme, untere Grenze Gummi |
+    | Reibzahl NBR / PA 6 geölt | $\mu$ | {n(P.MU_OILY)} | zwischen Stahl/Polyamid geschmiert 0,15 und Stahl/Reibbelag geschmiert 0,3 (RWE ROE_2 Blatt 51, Berger/Schunk) |
     | Sicherheit gegen Rutschen | $S$ | {n(P.S_SICHERHEIT, 1)} | VDI 2860 |
     | Reibflächen | $n$ | {P.N_BACKEN} | Parallelgreifer |
     | Ritzel | $m_n,\ z,\ d$ | {n(P.MODUL, 1)} mm, {P.Z_RITZEL}, {n(P.PINION_D, 1)} mm | |
@@ -298,6 +298,93 @@ def _(F_soll, P, mo, n, ok):
 
 
 @app.cell
+def _(F_soll, P, math, mo, n):
+    _C, _C0 = 3450.0, 1370.0                                 # N, SKF 608-2Z dynamic / static load rating
+    _dk = P.BEVEL_M * P.BEVEL_Z
+    _delta, _beta, _alpha = math.radians(45), math.radians(35), math.radians(20)
+    _dm = _dk - P.BEVEL_B * math.sin(_delta)
+    _zA = P.BEARING_LOWER_Z + P.BEARING[2] / 2
+    _zB = P.BEARING_UPPER_Z + P.BEARING[2] / 2
+    _zK = P.DRIVE_Z - _dm / 2
+    _T = 2 * F_soll * P.PINION_D / 2 / (P.ETA_RP * P.ETA_BEVEL)
+    _Ft = 2 * _T / _dm
+    _k = _Ft / math.cos(_beta)
+    _cases = []
+    for _sg in (1, -1):
+        _Fa = abs(_k * (math.tan(_alpha) * math.sin(_delta) + _sg * math.sin(_beta) * math.cos(_delta)))
+        _Fr = abs(_k * (math.tan(_alpha) * math.cos(_delta) - _sg * math.sin(_beta) * math.sin(_delta)))
+        _FB = (math.hypot(_Ft, _Fr) * (_zK - _zA) + _Fa * _dm / 2) / (_zB - _zA)
+        _cases.append((_FB, _Fa))
+    _FB, _Fa = max(_cases, key=lambda c: c[0] + c[1])
+    _Pd = max(_FB, 0.56 * _FB + 1.8 * _Fa)                  # X = 0,56, Y = 1,8 for f0 Fa/C0 ~ 0,5 (DIN ISO 281 / SKF)
+    _L10 = (_C / _Pd) ** 3                                   # 10^6 revolutions
+    _stroke = P.D_OPEN - P.D_GRIP
+    _phi = math.degrees(_stroke / (P.PINION_D / 2))         # pinion swing per stroke
+    _rev = 2 * _phi / 360                                    # equivalent revolutions per cycle (close + open)
+    _cyc_h = 3600 / P.TAKTZEIT
+    _Lh = _L10 * 1e6 / (_rev * _cyc_h)
+    mo.md(rf"""
+    ## 8 Lebensdauer Lager 608-2Z (dynamisch, DIN ISO 281)
+
+    Dynamische Tragzahl $C$ = {n(_C,0)} N (SKF 608-2Z). Lagerkräfte am Lager B aus 5 (Sollwert, ungünstigere Drehrichtung):
+    $F_r$ = {n(_FB,0)} N, $F_a$ = {n(_Fa,0)} N. Äquivalente Belastung (sicher: Maximum aus reiner Radiallast und
+    $X$ = 0,56, $Y$ = 1,8):
+
+    $$P = \max(F_r;\ X F_r + Y F_a) = \max({n(_FB,0)};\ 0{{,}}56 \cdot {n(_FB,0)} + 1{{,}}8 \cdot {n(_Fa,0)}) = {n(_Pd,0)}\ \mathrm{{N}}$$
+
+    $$L_{{10}} = \left(\frac{{C}}{{P}}\right)^3 = \left(\frac{{{n(_C,0)}}}{{{n(_Pd,0)}}}\right)^3 = {n(_L10,0)} \cdot 10^6\ \text{{Umdrehungen}}$$
+
+    Schwenkbetrieb: Hub je Backe $s$ = {n(_stroke,1)} mm (offen → gegriffen), Ritzelradius $r$ = {n(P.PINION_D/2,1)} mm →
+    Schwenkwinkel $\varphi = s/r$ = {n(_phi,1)}° je Hub; Schließen + Öffnen = {n(2*_phi,1)}° je Zyklus =
+    {n(_rev,3)} äquivalente Umdrehungen. Takt {n(P.TAKTZEIT,1)} s → {n(_cyc_h,0)} Zyklen/h:
+
+    $$L_{{10h}} = \frac{{L_{{10}}\cdot 10^6}}{{{n(_rev,3)} \cdot {n(_cyc_h,0)}\ \mathrm{{h^{{-1}}}}}} = {n(_Lh/1e6,1)} \cdot 10^6\ \mathrm{{h}}$$
+
+    Die Lebensdauer ist nicht begrenzend; maßgebend bleibt der statische Nachweis (5). Hinweis: Der Schwenkwinkel
+    ({n(2*_phi,0)}°) ist kleiner als die Kugelteilung (7 Kugeln, 51°) - Riffelbildung (false brinelling) möglich;
+    Abhilfe: Lager mit Fettfüllung 2Z (vorhanden), bei Wartung Laufgeräusch prüfen.
+    """)
+    return
+
+
+@app.cell
+def _(F_soll, P, mo, n):
+    _w = P.PAD_W - 1.2                                       # NBR face (0,6 mm edge step each side)
+    _h = (P.PAD_Z[1] - P.PAD_Z[0]) - 1.2
+    _gw, _gd, _gp = P.PAD_GROOVE
+    _A = _w * _h * (1 - _gw / _gp)                            # contact area without the oil-drain grooves
+    _p = F_soll / _A
+    _S = 70.0
+    _E = 0.0981 * (56 + 7.62336 * _S) / (0.137505 * (254 - 2.54 * _S))   # Gent: Shore A -> E [MPa]
+    _eps = _p / _E
+    _cyc_a = 3600 / P.TAKTZEIT * 16 * 250
+    mo.md(rf"""
+    ## 9 Lebensdauer Greifbeläge NBR 70 Shore A (Abschätzung)
+
+    Tragende Fläche (Belag {n(_w,1)} × {n(_h,1)} mm, abzüglich Ölablaufrillen {n(_gw,1)}/{n(_gp,1)} mm):
+    $A$ = {n(_A,0)} mm².
+
+    $$p = \frac{{F_\mathrm{{soll}}}}{{A}} = \frac{{{n(F_soll,1)}}}{{{n(_A,0)}}} = {n(_p,3)}\ \mathrm{{MPa}},\qquad
+      E_{{70\,ShA}} \approx \frac{{0{{,}}0981\,(56 + 7{{,}}62\,S)}}{{0{{,}}1375\,(254 - 2{{,}}54\,S)}} = {n(_E,1)}\ \mathrm{{MPa}},\qquad
+      \varepsilon = \frac{{p}}{{E}} = {n(_eps*100,2)}\ \%$$
+
+    Pressung und Stauchung sind sehr klein (Richtwert für NBR im Dauerbetrieb: Stauchung < 10 ... 15 %):
+    keine Ermüdung und praktisch kein Druckverformungsrest aus der Last. Lastspiele:
+    {n(_cyc_a/1e6,1)} · 10⁶ Griffe/Jahr (2 Schichten à 8 h, 250 Tage).
+
+    Begrenzend sind deshalb nicht Pressung oder Lastspiele, sondern:
+    - Abrieb bei Relativbewegung (Einfahren auf das Teil, Mikroschlupf beim Beschleunigen; konstruktiv durch S = 2 gegen
+      Rutschen klein gehalten), Grate und Späne am Bauteil;
+    - Alterung und Quellung in Öl (NBR ist ölbeständig, Gebrauchsdauer in Mineralöl mehrere Jahre).
+
+    Eine Tragzahl gibt es für Beläge nicht; festgelegt wird ein **Wartungsintervall**: Sichtprüfung monatlich, Wechsel
+    der Belagplatte bei Rillentiefe < 0,5 mm (neu {n(_gd,1)} mm), Rissen oder Ausbrüchen, spätestens nach 12 Monaten
+    (≈ {n(_cyc_a/1e6,1)} · 10⁶ Griffe; Annahme, im Versuch V5 zu bestätigen). Wechsel ohne Kleber: 2 × M5.
+    """)
+    return
+
+
+@app.cell
 def _(F_G, F_max, F_soll, P, mo, n):
     mo.md(rf"""
     ## Zusammenfassung
@@ -310,6 +397,8 @@ def _(F_G, F_max, F_soll, P, mo, n):
     | Kegelrad | Auslastung siehe 4 |
     | Lager 608-2Z | $s_0$ siehe 5 |
     | Führung | $S_0$ siehe 6 |
+    | Lebensdauer Lager 608-2Z | siehe 8 |
+    | Lebensdauer Greifbeläge, Wartungsintervall | siehe 9 |
 
     Härteangaben (Stückliste, Einzelteilzeichnungen): Ritzelwelle 16MnCr5 einsatzgehärtet 58 ... 62 HRC,
     Zahnstangen C45 induktionsgehärtet ≥ 50 HRC, Kegelräder S45C 45 ... 55 HRC, Zylinderstifte 550 ... 650 HV.

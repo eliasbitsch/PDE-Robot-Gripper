@@ -38,5 +38,29 @@
   "page": 207,
   "value": "C45E normalgeglüht: 190 HB, sigma_H,lim 470 ... 590 N/mm²",
   "used_for": "Vergleich: ungehärtetes C45 hätte nur die halbe Flankenfestigkeit, deshalb gehärtet"
+ },
+ {
+  "id": "rwe_grip_formula",
+  "source": "RWE Foliensatz ROE_2 Wirkpaarkenngrößen (M. Berger)",
+  "table": "ROE_2 Blatt 51",
+  "page": 49,
+  "value": "F_G = F_R * S / mu * 1/2 (zwei ebene Backen, Kraftschluss)",
+  "used_for": "Greifkraftformel Handrechnung 1 / V2 § 1"
+ },
+ {
+  "id": "rwe_mu_pa",
+  "source": "RWE Foliensatz ROE_2 Wirkpaarkenngrößen (M. Berger)",
+  "table": "ROE_2 Blatt 51",
+  "page": 49,
+  "value": "Stahl auf Polyamid: trocken 0,3, geschmiert 0,15",
+  "used_for": "untere Grenze für mu: Bauteil PA 6 geölt"
+ },
+ {
+  "id": "rwe_mu_belag",
+  "source": "RWE Foliensatz ROE_2 Wirkpaarkenngrößen (M. Berger)",
+  "table": "ROE_2 Blatt 51",
+  "page": 49,
+  "value": "Stahl auf Reibbelag: trocken 0,6, geschmiert 0,3",
+  "used_for": "obere Grenze für mu: NBR-Belag geölt; Auslegungswert mu = 0,2 dazwischen"
  }
 ]
