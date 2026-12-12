@@ -353,6 +353,8 @@ These need clearing early, because they get expensive later:
     in FreeCAD (same play-dock approach as `demo_play.FCMacro`), not only in MuJoCo.
 11. **Interfaces visible (added 12 Dec 2026, later).** Model and show the cable and hose routing from the robot to the
     gripper (motor, brake and encoder cables, cable gland, dress pack along the arm) in the gripper and cell models.
+12. **Part drawings (added 12 Dec 2026, later).** Detail drawings of the own parts (BOM "own part" positions, plus the
+    rework of the bought bevel gears), German, with tolerances, fits and surface finish, next to the assembly drawing.
 
 ---
 
