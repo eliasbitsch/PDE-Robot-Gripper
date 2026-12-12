@@ -21,7 +21,7 @@ RATE = 85.0                     # EUR/h, 3-axis milling, middle of 70 - 120 EUR/
 MRR = 10.0                      # cm3/min effective removal in aluminium incl. finishing passes (small parts, 3-axis)
 T_SETUP = 0.5                   # h per clamping: CAM, fixture, zero point, first-part check
 MATERIAL = {                    # EUR/kg cut-to-size small quantities, density g/cm3
-    "EN AW-6082 T6": (9.0, 2.70), "EN AW-7075 T6": (22.0, 2.81), "16MnCr5 case hardened": (6.0, 7.85),
+    "EN AW-6082 T6": (9.0, 2.70), "EN AW-7075 T6": (22.0, 2.81), "16MnCr5 case hardened 58 ... 62 HRC": (6.0, 7.85),
 }
 OWN = {  # pos -> (clampings, extra EUR for outside work, note)
     "1": (2, 0, "plate: contour, pockets, countersinks from both sides"),
@@ -53,7 +53,7 @@ BOUGHT = {  # pos -> (EUR each, kind, source)
     "19": (17.5, "benchmark", SRC["rack"]), "20": (17.5, "benchmark", SRC["rack"]),
     "21": (75.0, "catalogue", SRC["khk"] + " + 20 EUR hub turning"),
     "22": (75.0, "catalogue", SRC["khk"] + " + 20 EUR hub turning and keyway"),
-    "12": (4.0, "estimate", "Lapp SKINTOP STR-M16"), "16": (40.0, "estimate", "rubber-metal pad, vulcanised to drawing, prototype"),
+    "12": (4.0, "estimate", "Lapp SKINTOP ST-M16"), "16": (40.0, "estimate", "rubber-metal pad, vulcanised to drawing, prototype"),
     "40": (1.2, "estimate", "HELICOIL plus M4"), "41": (1.0, "estimate", "HELICOIL plus M3"),
     "42": (5.0, "estimate", "brush strip, cut to length"),
 }

@@ -1,0 +1,247 @@
+# Cell animation in FreeCAD: IRB 1300 with the gripper runs the pick-and-place cycle (belt -> workpiece carrier),
+# jaws open and close, part B rides along while gripped. Interfaces shown: hybrid cable from the gripper's cable gland
+# to the customer connectors R2 on the upper arm (cables run inside the arm, ABB IRB 1300 product spec 1.10), R1 at
+# the base and the cable to the control cabinet outside the fence. The gripper is electric: no hoses (the arm's four
+# air lines stay unused). Dock: play/pause, time slider, cable on/off.
+import math
+import os
+import runpy
+import sys
+
+import FreeCAD as App
+import FreeCADGui as Gui
+import Part
+from FreeCAD import Vector as V
+from PySide import QtCore, QtGui
+
+ROOT = "C:/git/FH/PDE/Elias"
+G = runpy.run_path(ROOT + "/06_Cell/cell_view.FCMacro")      # builds the "cell" document at the pick pose
+doc, q_build = G["cell_doc"], G["cell_q"]
+CP, P = G["CP"], G["P"]
+link_placements = G["link_placements"]
+
+# gripper object data (side of travel, role) from the gripper model
+grip = App.openDocument(ROOT + "/02_CAD_Body/out/gripper.FCStd")
+ROLE = {o.Name: (getattr(o, "Side", 0), getattr(o, "Role", "")) for o in grip.Objects if hasattr(o, "Role")}
+gland = grip.getObject("Cable_Gland_Lapp_SKINTOP_M16").Shape.BoundBox
+fz = grip.getObject("Adapter_ISO9409").Shape.BoundBox.ZMax - P.ISO_SPIGOT_H
+App.closeDocument(grip.Name)
+App.setActiveDocument(doc.Name)
+
+MOUNT = App.Placement(V(CP.A2_X + CP.L3X + CP.L_FL, 0, CP.A2_Z + CP.L2 + CP.C4), App.Rotation(V(0, 1, 0), -90)).multiply(
+    App.Placement(V(0, 0, -fz), App.Rotation()))
+pl0 = link_placements(q_build)
+links = [doc.getObject(f"Robot_link{i}") for i in range(7)]
+LOCAL_LINK = [pl0[i].inverse().multiply(o.Placement) for i, o in enumerate(links)]
+T0 = pl0[6].multiply(MOUNT)
+gobjs = [o for o in doc.Objects if o.Name.startswith("G_")]
+LOCAL_G = {o.Name: T0.inverse().multiply(o.Placement) for o in gobjs}
+
+# ---------------------------------------------------------------- cycle
+# the wrist height that puts the part on the belt: from the build pose
+w_pick = pl0[5].multVec(V(CP.A2_X + CP.L3X, 0, CP.A2_Z + CP.L2 + CP.C4))
+dz_part = w_pick.z - CP.H_PICK                                 # wrist above the part underside, tool down
+LIFT = 120.0
+
+
+def ik(x, y, h, a6=0.0):
+    q, bad = CP.ik_tool_down((x, y, h + dz_part), a6)
+    return q
+
+
+q_pick = ik(CP.X_PICK, 0.0, CP.H_PICK)
+q_pick_up = ik(CP.X_PICK, 0.0, CP.H_PICK + LIFT)
+
+
+def tool_yaw(q):
+    t = link_placements(q)[6].multiply(MOUNT)
+    x = t.Rotation.multVec(V(1, 0, 0))
+    return math.degrees(math.atan2(x.y, x.x))
+
+
+# place: part turned 180 deg about the vertical against the belt pose (E4); pick a6 so the tool yaw matches
+yaw0 = tool_yaw(q_pick)
+best = None
+for a6 in [k * 0.5 for k in range(-720, 721)]:
+    qq = ik(CP.X_PLACE, CP.DY_CHAIN, CP.H_PLACE, a6)
+    err = abs(((tool_yaw(qq) - (yaw0 + 180.0)) + 180) % 360 - 180)
+    if best is None or err < best[0]:
+        best = (err, a6)
+A6P = best[1]
+q_place = ik(CP.X_PLACE, CP.DY_CHAIN, CP.H_PLACE, A6P)
+q_place_up = ik(CP.X_PLACE, CP.DY_CHAIN, CP.H_PLACE + LIFT, A6P)
+D_GRIP, D_OPEN = P.D_GRIP, P.D_OPEN
+# (duration s, q from, q to, jaw from, jaw to, part attached)
+SEG = [(0.7, q_pick_up, q_pick, D_OPEN, D_OPEN, False, "Absenken über dem Band"),
+       (0.4, q_pick, q_pick, D_OPEN, D_GRIP, False, "Greifen"),
+       (0.5, q_pick, q_pick_up, D_GRIP, D_GRIP, True, "Anheben"),
+       (1.6, q_pick_up, q_place_up, D_GRIP, D_GRIP, True, "Transfer zum Werkstückträger"),
+       (0.6, q_place_up, q_place, D_GRIP, D_GRIP, True, "Absenken"),
+       (0.3, q_place, q_place, D_GRIP, D_OPEN, False, "Öffnen"),
+       (0.5, q_place, q_place_up, D_OPEN, D_OPEN, False, "Anheben (leer)"),
+       (1.4, q_place_up, q_pick_up, D_OPEN, D_OPEN, False, "Zurück zum Band")]
+DURATION = sum(s[0] for s in SEG)
+
+
+def smooth(u):
+    return u * u * (3 - 2 * u)
+
+
+def state(t):
+    t = t % DURATION
+    acc = 0.0
+    for k, (dur, qa, qb, da, db, att, txt) in enumerate(SEG):
+        if t <= acc + dur:
+            u = smooth((t - acc) / dur)
+            return [a + (b - a) * u for a, b in zip(qa, qb)], da + (db - da) * u, k, txt
+        acc += dur
+    return SEG[0][1], SEG[0][3], 0, SEG[0][6]
+
+
+def gripper_frame(q):
+    return link_placements(q)[6].multiply(MOUNT)
+
+
+def jaw_shift(name, d):
+    side, role = ROLE.get(name[2:], (0, ""))
+    if role == "slide" and side:                              # everything that travels with a jaw (slide, holder, jaw ...)
+        return App.Placement(V(side * (d - D_GRIP), 0, 0), App.Rotation())
+    return App.Placement()
+
+
+# part poses: on the belt before the grip, on the carrier after the release
+PART_BELT = T0.multiply(LOCAL_G["G_Part_B"])
+PART_PLACED = gripper_frame(q_place).multiply(LOCAL_G["G_Part_B"])
+
+# ---------------------------------------------------------------- interfaces: connectors, cabinet, cable
+R2_HOME = V(CP.A2_X + 0.45 * CP.L3X, 0.0, CP.A2_Z + CP.L2 + CP.C4 + 62.0)   # customer connectors R2 on the tubular (link 4)
+R1_HOME = V(-140.0, 0.0, 120.0)                                         # R1 at the base, rear
+CAB = (CP.BASE[0] - 300.0, -CP.Y_FENCE - CP.T_FENCE - 450.0, 0.0)      # cabinet outside the fence
+
+
+def add(name, shape, color, transp=0):
+    o = doc.getObject(name) or doc.addObject("Part::Feature", name)
+    o.Shape = shape
+    o.ViewObject.ShapeColor = color
+    o.ViewObject.Transparency = transp
+    return o
+
+
+conn = Part.makeBox(60, 40, 30, V(-30, -20, -15))
+r2 = add("R2_connectors", conn, (0.10, 0.10, 0.10))
+R2_LOCAL = App.Placement(R2_HOME, App.Rotation())
+r1 = add("R1_connectors", Part.makeBox(30, 70, 60, V(-15, -35, -30)), (0.10, 0.10, 0.10))
+r1.Placement = link_placements(q_build)[0].multiply(App.Placement(R1_HOME, App.Rotation()))
+add("Control_cabinet", Part.makeBox(600, 400, 1400, V(*CAB)), (0.55, 0.57, 0.60))
+CABLE_R = 4.5                                                            # hybrid cable OD 9 mm
+
+
+def tube(points, r=CABLE_R):
+    c = Part.BSplineCurve()
+    c.interpolate([V(*p) if not isinstance(p, App.Vector) else p for p in points])
+    path = Part.Wire(c.toShape())
+    t0 = c.tangent(c.FirstParameter)[0]
+    prof = Part.Wire(Part.makeCircle(r, points[0], t0))
+    return path.makePipeShell([prof], True, True)
+
+
+# static run: R1 down the pedestal side to the floor and over to the cabinet
+r1w = r1.Placement.Base
+floor_run = [r1w + V(-40, 0, 0), V(r1w.x - 120, 0, CP.BASE[2] * 0.5), V(r1w.x - 120, 0, 40),
+             V(CAB[0] + 300, CAB[1] + 400 + 60, 40), V(CAB[0] + 300, CAB[1] + 400 - 20, 300)]
+add("Cable_R1_cabinet", tube(floor_run, 6.0), (0.05, 0.05, 0.05))
+GLAND_OUT = V(0.5 * (gland.XMin + gland.XMax), gland.YMin, 0.5 * (gland.ZMin + gland.ZMax))   # cable leaves along -y
+cable = add("Cable_gripper_R2", Part.makeSphere(1), (0.05, 0.05, 0.05))
+
+
+def update_cable(q):
+    pl = link_placements(q)
+    tg = pl[6].multiply(MOUNT)
+    a = tg.multVec(GLAND_OUT)
+    out = tg.Rotation.multVec(V(0, -1, 0))
+    b = pl[4].multVec(R2_HOME)
+    r2.Placement = pl[4].multiply(R2_LOCAL)
+    up = V(0, 0, 1)
+    mid = (a + b) * 0.5 + up * 120
+    try:
+        cable.Shape = tube([a, a + out * 70, mid, b + V(0, 0, 60), b + V(0, 0, 15)])
+    except Exception:
+        pass
+
+
+def show(t, with_cable=True):
+    q, d, k, txt = state(t)
+    pl = link_placements(q)
+    for i, o in enumerate(links):
+        o.Placement = pl[i].multiply(LOCAL_LINK[i])
+    tg = pl[6].multiply(MOUNT)
+    att = SEG[k][5]
+    for o in gobjs:
+        if o.Name == "G_Part_B":
+            if att:
+                o.Placement = tg.multiply(LOCAL_G[o.Name])
+            elif k >= 5:
+                o.Placement = PART_PLACED
+            else:
+                o.Placement = PART_BELT
+            continue
+        o.Placement = tg.multiply(jaw_shift(o.Name, d)).multiply(LOCAL_G[o.Name])
+    if with_cable:
+        update_cable(q)
+    cable.ViewObject.Visibility = with_cable
+    return txt, d
+
+
+class Play(QtGui.QDockWidget):
+    def __init__(self):
+        super().__init__("Zelle: Pick and Place")
+        w = QtGui.QWidget()
+        lay = QtGui.QVBoxLayout(w)
+        self.btn = QtGui.QPushButton("▶  Play")
+        self.btn.clicked.connect(self.toggle)
+        lay.addWidget(self.btn)
+        self.slider = QtGui.QSlider(QtCore.Qt.Horizontal)
+        self.slider.setRange(0, int(DURATION * 100))
+        self.slider.sliderMoved.connect(lambda v: self.seek(v / 100))
+        lay.addWidget(self.slider)
+        self.cab = QtGui.QCheckBox("Kabel (Greifer - R2 - R1 - Schaltschrank)")
+        self.cab.setChecked(True)
+        self.cab.toggled.connect(lambda _: self.seek(self.t))
+        lay.addWidget(self.cab)
+        self.info = QtGui.QLabel("")
+        lay.addWidget(self.info)
+        lay.addStretch()
+        self.setWidget(w)
+        self.t = 0.0
+        self.timer = QtCore.QTimer()
+        self.timer.timeout.connect(self.tick)
+        self.seek(0.0)
+
+    def toggle(self):
+        if self.timer.isActive():
+            self.timer.stop()
+            self.btn.setText("▶  Play")
+        else:
+            self.timer.start(50)
+            self.btn.setText("❚❚  Pause")
+
+    def tick(self):
+        self.seek((self.t + 0.05) % DURATION)
+        self.slider.setValue(int(self.t * 100))
+
+    def seek(self, t):
+        self.t = t
+        txt, d = show(t, self.cab.isChecked())
+        self.info.setText(f"t = {t:4.1f} s / {DURATION:.1f} s\n{txt}\nBackenabstand {2 * (P.PAD_X0 + d):.0f} mm")
+        Gui.updateGui()
+
+
+mw = Gui.getMainWindow()
+for old in mw.findChildren(QtGui.QDockWidget, "CellPlay"):
+    old.close()
+    old.deleteLater()
+dock = Play()
+dock.setObjectName("CellPlay")
+mw.addDockWidget(QtCore.Qt.RightDockWidgetArea, dock)
+print("cell play: place a6 =", A6P, "yaw error", round(best[0], 2), "deg; pick", [round(a, 1) for a in q_pick],
+      "place", [round(a, 1) for a in q_place])

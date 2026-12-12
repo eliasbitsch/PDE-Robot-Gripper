@@ -5,7 +5,7 @@ DESIGNATION = {
     "Ball carriage SLS size 12, long, preload": "Kugelführungswagen SLS Gr. 12, lang, vorgespannt",
     "Bottom cover": "Bodendeckel",
     "Brush seal strip along the two holder slots in the cover (oily parts)": "Bürstendichtleiste an den Halterschlitzen im Deckel",
-    "Cable gland SKINTOP STR-M 16x1.5": "Kabelverschraubung SKINTOP STR-M 16x1,5",
+    "Cable gland SKINTOP ST-M 16x1.5, clamping range 4.5 ... 10 mm": "Kabelverschraubung SKINTOP ST-M 16x1,5 (Klemmbereich 4,5 ... 10)",
     "Cable window plate": "Kabelfensterplatte",
     "Deep groove ball bearing 608-2Z": "Rillenkugellager 608-2Z",
     "Drive bracket": "Antriebswinkel",

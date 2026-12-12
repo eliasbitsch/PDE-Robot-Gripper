@@ -349,34 +349,34 @@ These need clearing early, because they get expensive later:
    spanflug.de, and materialise.com for printed parts. Bought parts at catalogue
    prices from the BOM (`Elias/02_CAD_Body/out/bom.csv`). Result: a cost table
    per BOM position for the report.
-10. **Robot and cell in FreeCAD (added 12 Dec 2026, later).** Show the IRB 1600 and the cell in CAD as well, animated
+10. ~~**Robot and cell in FreeCAD (added 12 Dec 2026, later).**~~ **Done 12 Dec:** `Elias/06_Cell/cell_play.FCMacro`. Show the IRB 1600 and the cell in CAD as well, animated
     in FreeCAD (same play-dock approach as `demo_play.FCMacro`), not only in MuJoCo.
-11. **Interfaces visible (added 12 Dec 2026, later).** Model and show the cable and hose routing from the robot to the
+11. ~~**Interfaces visible (added 12 Dec 2026, later).**~~ **Done 12 Dec:** cable gland -> R2 -> R1 -> cabinet in `cell_play.FCMacro`, wiring onto the arm cabling in `Elias/06_Cell/README.md`. Model and show the cable and hose routing from the robot to the
     gripper (motor, brake and encoder cables, cable gland, dress pack along the arm) in the gripper and cell models.
-12. **Part drawings (added 12 Dec 2026, later).** Detail drawings of the own parts (BOM "own part" positions, plus the
+12. ~~**Part drawings (added 12 Dec 2026, later).**~~ **Done 12 Dec:** `Elias/03_Drawing/part_drawings.pdf`. Detail drawings of the own parts (BOM "own part" positions, plus the
     rework of the bought bevel gears), German, with tolerances, fits and surface finish, next to the assembly drawing.
-13. **Screws at least M5 (added 12 Dec 2026, later).** Prefer M5 or larger for every screw; M3/M4 look like household
+13. ~~**Screws at least M5 (added 12 Dec 2026, later).**~~ **Done 12 Dec** (exceptions with reasons in CAD_PLAN). Prefer M5 or larger for every screw; M3/M4 look like household
     appliances, not industrial equipment. Today the BOM has many M3 and M4 (cover, window plate, rail, carriages,
     racks, bracket, pad plates, gearbox, hood, jaw holders, adapter into the housing). Check each joint for space and wall
     thickness (rule: >= 1.5 mm material around every hole) and resize; where M5 does not fit, give the reason.
 
 Feedback Probst, interim presentation (noted 12 Dec 2026):
 
-14. **Hardness on every hardened part.** Pinion shaft, bevel gears, racks, pins: give the hardness (e.g. 51 HRC as the
+14. ~~**Hardness on every hardened part.**~~ **Done 12 Dec** (`mark_literature.py`). Pinion shaft, bevel gears, racks, pins: give the hardness (e.g. 51 HRC as the
     course leader suggested) from Roloff/Matek, and mark every value we take from Roloff/Matek in the book (marked
     copy, like the vendor data sheets).
-15. **Fillets on all milled parts.** A milling cutter leaves radii: no sharp inner corners in pockets and cut-outs
+15. ~~**Fillets on all milled parts.**~~ **Done 12 Dec.** A milling cutter leaves radii: no sharp inner corners in pockets and cut-outs
     (drive bracket, cover, housing, hood, holders, slides). The thin cover as drawn cannot be milled.
-16. **Motor mount too thin.** Make the drive bracket stiffer (wall thickness, ribs or fillets).
-17. **Lubrication accessible.** Bevel pair and rack/pinion need lubrication that can be reached (opening, grease
+16. ~~**Motor mount too thin.**~~ **Done 12 Dec** (ribs). Make the drive bracket stiffer (wall thickness, ribs or fillets).
+17. ~~**Lubrication accessible.**~~ **Done 12 Dec** (grease port DIN 908 in the hood). Bevel pair and rack/pinion need lubrication that can be reached (opening, grease
     nipple or self-lubricating material); decide and show it.
-18. **Tooth chamfer.** Chamfer the tooth ends of pinion and racks, otherwise the edges break off. m = 1.5 on the
+18. ~~**Tooth chamfer.**~~ **Done 12 Dec.** Chamfer the tooth ends of pinion and racks, otherwise the edges break off. m = 1.5 on the
     bevel is fine, m = 1 at the rack looks small but passes.
-19. **Thumb screw loosening.** Answer whether the knurled thumb screw can loosen in operation, and secure it if needed.
-20. **Housing printed or milled.** Probst: a printed housing would be fine and cheaper; milled is also OK. Give the
+19. ~~**Thumb screw loosening.**~~ **Done 12 Dec** (polyamide locking patch). Answer whether the knurled thumb screw can loosen in operation, and secure it if needed.
+20. ~~**Housing printed or milled.**~~ **Answered 12 Dec** (CAD_PLAN review table). Probst: a printed housing would be fine and cheaper; milled is also OK. Give the
     reason for the choice.
-21. **Centre lines in the assembly drawing**, especially on all screws, pins and shafts.
-22. **Calculation notebooks as a hand calculation.** Today they are long and overloaded. Rewrite them as a story that
+21. ~~**Centre lines in the assembly drawing**~~ **Done 12 Dec.**, especially on all screws, pins and shafts.
+22. **Calculation notebooks as a hand calculation.** First version 12 Dec: `Elias/08_Handrechnung/handrechnung.py` (V2/V4 untouched, Viktoriia's). Today they are long and overloaded. Rewrite them as a story that
     reads like a typed hand calculation (Mathcad style): given, formula, numbers in, result, check - one step after the
     other, with every value taken from Roloff/Matek or the lecture slides cited and marked in the source.
 

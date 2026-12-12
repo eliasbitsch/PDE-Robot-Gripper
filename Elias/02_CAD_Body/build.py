@@ -363,7 +363,7 @@ BOM_INFO = {
     "Motor": ("Stepper motor ST4118S1404-B, long B shaft through brake and encoder", "Nanotec", "-"),
     "Encoder": ("Magnetic encoder NME2 (on the brake), for the external closed-loop controller", "Nanotec", "-"),
     "Brake": ("Permanent-magnet brake BRAKE-BKE-0,4-5,0, 24 V, zero backlash, on a 3 mm adapter plate", "Nanotec", "-"),
-    "Cable_Gland_Lapp_SKINTOP_M16": ("Cable gland SKINTOP STR-M 16x1.5", "Lapp", "PA"),
+    "Cable_Gland_Lapp_SKINTOP_M16": ("Cable gland SKINTOP ST-M 16x1.5, clamping range 4.5 ... 10 mm", "Lapp", "PA"),
     "Thumbscrew_DIN653-M5x20": ("Knurled thumb screw DIN 653 M5x20 with polyamide locking patch DIN 267-28 (jaw retention, by hand)", "standard part", "steel 5.8"),
     "Plug_DIN908-M8x1": ("Screw plug DIN 908 M8x1 with sealing ring DIN 7603 A 8x12, grease port over the bevel pair", "standard part", "steel"),
     "Riser": ("Riser (cylinder housing, robot flange ISO 9409-1-40-4-M6 machined into its top)", "own part, milled", "EN AW-6082 T6"),
