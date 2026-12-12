@@ -341,12 +341,12 @@ def wall_check(parts):
 
 BOM_INFO = {
     "Housing": ("Gear housing", "own part, milled", "EN AW-6082 T6"),
-    "Cover": ("Bottom cover", "own part, cut + milled", "EN AW-6082 T6"),
+    "Cover": ("Bottom cover", "own part, laser cut from 3 mm sheet, countersunk", "EN AW-6082 T6"),
     "Hood": ("Drive hood", "own part, milled", "EN AW-6082 T6"),
     "Bracket": ("Drive bracket", "own part, milled", "EN AW-6082 T6"),
-    "Pinion_Shaft": ("Pinion shaft m = 1, z = 20", "own part, turned + hobbed", "16MnCr5 case hardened"),
-    "Bevel_Wheel": ("Spiral miter gear m = 1.5, z = 20, left hand; bore 8 H7 + key 2, hub turned to D16, faced to mounting dist. 19", "KHK SMSG1.5-20L", "S45C, teeth induction hardened"),
-    "Bevel_Pinion": ("Spiral miter gear m = 1.5, z = 20, right hand; bore 8 H7 + keyway 2 JS9 for the gearbox shaft key, M4 set screw, hub turned to D16 x 5", "KHK SMSG1.5-20R", "S45C, teeth induction hardened"),
+    "Pinion_Shaft": ("Pinion shaft m = 1, z = 20, tooth ends chamfered 0.3 x 45 deg", "own part, turned + hobbed", "16MnCr5 case hardened 58 ... 62 HRC"),
+    "Bevel_Wheel": ("Spiral miter gear m = 1.5, z = 20, left hand; bore 8 H7 + key 2, hub turned to D16, faced to mounting dist. 19", "KHK SMSG1.5-20L", "S45C, teeth induction hardened 45 ... 55 HRC"),
+    "Bevel_Pinion": ("Spiral miter gear m = 1.5, z = 20, right hand; bore 8 H7 + keyway 2 JS9 for the gearbox shaft key, M4 set screw, hub turned to D16 x 5", "KHK SMSG1.5-20R", "S45C, teeth induction hardened 45 ... 55 HRC"),
     "Bearing_608_lower": ("Deep groove ball bearing 608-2Z", "DIN 625 (Schaeffler / SKF)", "steel"),
     "Bearing_608_upper": ("Deep groove ball bearing 608-2Z", "DIN 625 (Schaeffler / SKF)", "steel"),
     "Adapter_ISO9409": ("Robot adapter ISO 9409-1-40-4-M6", "own part, turned", "EN AW-6082 T6"),
@@ -364,7 +364,7 @@ BOM_INFO = {
     "Encoder": ("Magnetic encoder NME2 (on the brake), for the external closed-loop controller", "Nanotec", "-"),
     "Brake": ("Permanent-magnet brake BRAKE-BKE-0,4-5,0, 24 V, zero backlash, on a 3 mm adapter plate", "Nanotec", "-"),
     "Cable_Gland_Lapp_SKINTOP_M16": ("Cable gland SKINTOP STR-M 16x1.5", "Lapp", "PA"),
-    "Thumbscrew_DIN653-M5x20": ("Knurled thumb screw DIN 653 M5x20 (jaw retention, by hand)", "standard part", "steel"),
+    "Thumbscrew_DIN653-M5x20": ("Knurled thumb screw DIN 653 M5x20 with polyamide locking patch DIN 267-28 (jaw retention, by hand)", "standard part", "steel 5.8"),
     "Plug_DIN908-M8x1": ("Screw plug DIN 908 M8x1 with sealing ring DIN 7603 A 8x12, grease port over the bevel pair", "standard part", "steel"),
     "Riser": ("Riser (cylinder housing, robot flange ISO 9409-1-40-4-M6 machined into its top)", "own part, milled", "EN AW-6082 T6"),
     "Cylinder_ADN16": ("Compact cylinder ADN-16-10-A-P-A, double-acting, with magnet for position sensing", "Festo 536220", "-"),
@@ -402,11 +402,12 @@ def bom(parts, masses):
         if name.split("_")[0] in ("Screw", "Dowel", "Washer", "Setscrew"):
             std = name.split("_")[1]
             m = re.match(r"(ISO\d+)-(.*)", std)
-            grade = {"4762": "steel 8.8", "10642": "steel 8.8", "4029": "steel 45H", "7089": "steel 200 HV"}.get(m.group(1)[3:], "steel")
+            grade = {"4762": "steel 8.8", "10642": "steel 8.8", "4029": "steel 45H", "7089": "steel 200 HV",
+                     "8734": "steel, hardened 550 ... 650 HV"}.get(m.group(1)[3:], "steel")
             key = (f"ISO {m.group(1)[3:]} {m.group(2)}", "standard part", grade)
         elif name in ("Rack_L", "Rack_R"):                    # different lengths: two positions, not one
             z = P.RACK_TEETH_SIDE[-1 if name.endswith("L") else 1]
-            key = (f"Rack m = 1, 10 x 12, {z} teeth, cut to {z * math.pi:.1f}", "Maedler", "C45")
+            key = (f"Rack m = 1, 10 x 12, {z} teeth, cut to {z * math.pi:.1f}, tooth ends chamfered", "Maedler", "C45, teeth induction hardened >= 50 HRC")
         else:
             info = BOM_INFO.get(re.sub(r"_([LR]|\d+)$", "", name), (name, "?", "?"))
             if info is None:

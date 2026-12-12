@@ -1,0 +1,42 @@
+[
+ {
+  "id": "hard_16MnCr5",
+  "source": "Roloff/Matek Tabellenbuch (21. Aufl.)",
+  "table": "TB 20-1 Nr. 29",
+  "page": 207,
+  "value": "16MnCr5 einsatzgehärtet: Flankenhärte 58 ... 62 HRC",
+  "used_for": "Ritzelwelle (Pos. 8): Werkstoff und Härteangabe 58 ... 62 HRC"
+ },
+ {
+  "id": "sigma_16MnCr5",
+  "source": "Roloff/Matek Tabellenbuch (21. Aufl.)",
+  "table": "TB 20-1 Nr. 29",
+  "page": 207,
+  "value": "16MnCr5 einsatzgehärtet: sigma_F,lim 310 ... 525, sigma_H,lim 1300 ... 1650 N/mm²",
+  "used_for": "Ritzelwelle: Zahnfuß- und Flankenfestigkeit (untere Werte ML)"
+ },
+ {
+  "id": "hard_C45_ind",
+  "source": "Roloff/Matek Tabellenbuch (21. Aufl.)",
+  "table": "TB 20-1 Nr. 19",
+  "page": 207,
+  "value": "C45E flamm- oder induktionsgehärtet: 50 ... 56 HRC",
+  "used_for": "Zahnstangen (Pos. 19/20) und Kegelräder S45C (Pos. 21/22): Härte >= 50 HRC (LV-Leiter: ca. 51 HRC)"
+ },
+ {
+  "id": "sigma_C45_ind",
+  "source": "Roloff/Matek Tabellenbuch (21. Aufl.)",
+  "table": "TB 20-1 Nr. 19",
+  "page": 207,
+  "value": "C45E induktionsgehärtet, Fuß mitgehärtet: sigma_F,lim 230 ... 380, sigma_H,lim 980 ... 1275 N/mm²",
+  "used_for": "Zahnstangen: Zahnfuß- und Flankenfestigkeit (untere Werte ML)"
+ },
+ {
+  "id": "hard_C45N",
+  "source": "Roloff/Matek Tabellenbuch (21. Aufl.)",
+  "table": "TB 20-1 Nr. 13",
+  "page": 207,
+  "value": "C45E normalgeglüht: 190 HB, sigma_H,lim 470 ... 590 N/mm²",
+  "used_for": "Vergleich: ungehärtetes C45 hätte nur die halbe Flankenfestigkeit, deshalb gehärtet"
+ }
+]

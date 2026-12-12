@@ -37,11 +37,16 @@ DESIGNATION = {
 }
 SUPPLIER = {"standard part": "Normteil", "own part, milled": "Eigenteil, gefräst", "own part, turned": "Eigenteil, gedreht",
             "own part, cut": "Eigenteil, geschnitten", "own part, cut + milled": "Eigenteil, geschnitten + gefräst",
+            "own part, laser cut from 3 mm sheet, countersunk": "Eigenteil, aus 3-mm-Blech gelasert, gesenkt",
             "own part, turned + hobbed": "Eigenteil, gedreht + wälzgefräst", "bought to drawing": "Kaufteil nach Zeichnung",
             "e.g. Mink LKB, cut to length": "z. B. Mink LKB, abgelängt"}
 MATERIAL = {"steel": "Stahl", "steel 8.8": "Stahl 8.8", "steel 45H": "Stahl 45H", "spring steel": "Federstahl",
             "16MnCr5 case hardened": "16MnCr5 einsatzgehärtet", "S45C, teeth induction hardened": "S45C, Zähne induktionsgehärtet",
-            "PA / steel": "PA / Stahl"}
+            "PA / steel": "PA / Stahl",
+            "16MnCr5 case hardened 58 ... 62 HRC": "16MnCr5 einsatzgehärtet 58 ... 62 HRC",
+            "S45C, teeth induction hardened 45 ... 55 HRC": "S45C, Zähne induktionsgehärtet 45 ... 55 HRC",
+            "C45, teeth induction hardened >= 50 HRC": "C45, Zähne induktionsgehärtet >= 50 HRC",
+            "steel, hardened 550 ... 650 HV": "Stahl, gehärtet 550 ... 650 HV", "steel 5.8": "Stahl 5.8"}
 
 
 def designation(s):

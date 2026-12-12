@@ -327,3 +327,19 @@ the length, and the hood, housing and flange close flush on the +y face on purpo
 gain a few percent and break that line. Pneumatic version and wedge-hook study stay in the repo as internal
 studies only; they are not shown as alternatives (21 Nov 2026). The variant comparison V1 compares the gripper
 principles (kinematics), all with the electric drive.
+
+## Review interim presentation (Probst, 12 Dec 2026): answers and changes
+
+| Point | Answer / change | Where |
+|---|---|---|
+| Housing: printed instead of milled? | Stays milled (EN AW-6082 T6). The housing carries the two 608 seats (22 H7), the rail land (rail aligned to a straightedge) and the tapped holes of rail, carriages and cover; a printed housing would need metal inserts and machined bearing seats anyway, and PA12 creeps under the bearing preload. For a prototype a printed housing with HELICOIL/press-fit inserts and reamed seats would be fine and cheaper. | this table |
+| Module 1.5 bevel small, chamfer the teeth | m 1.5 kept (KHK catalogue gear, rating with K_A 1.25 in drive_margin.py). Tooth ends chamfered 0.3 x 45 deg: racks in the model, pinion shaft as a note on its drawing (OCC refuses the chamfer on the involute flanks). | `TOOTH_CHAMFER`, BOM |
+| Hardness, from Roloff/Matek | Pinion shaft 16MnCr5 case hardened 58 ... 62 HRC (RM TB 20-1 Nr. 29); racks C45 teeth induction hardened >= 50 HRC (RM TB 20-1 Nr. 19: 50 ... 56 HRC; course leader: about 51 HRC); bevel gears S45C induction hardened 45 ... 55 HRC (KHK); dowels ISO 8734 550 ... 650 HV. Pinion harder than the racks, as usual for a pair. Marked copy: `vendor/marked/roloff_matek_marked.pdf` via `mark_literature.py`, values in `literature_values.json`. | BOM, `mark_literature.py` |
+| Motor mount very thin | The wall cannot grow towards -X (bevel pinion hub 1.6 mm away). Ribs from the wall onto both feet (beside the gearbox) and R2 fillets wall/feet/ribs stiffen it; the ribs stop before the x = -10 foot screws. | `drive.bracket`, `BRACKET_RIB_*` |
+| Fillets everywhere (cutter is round) | Inner corners of milled outlines and pockets R3 (d6 end mill), inner edges between milled faces R2: cover slots, slides, holders, housing (bosses, rail land), bracket. Housing and hood pockets were R6 / R9 already. The wall check now skips fillet arcs. | `core.fillet_concave`, `CUTTER_R`, `FILLET_R` |
+| Thin cover cannot be milled | Cover is laser cut from 3 mm EN AW-6082 sheet (outline, slots with R3 corners, holes), countersinks drilled; no milling. | BOM pos. cover |
+| Lubrication accessible | Bevel pair: grease port M8x1 with screw plug DIN 908 + sealing ring in the hood top straight above the mesh. Rack/pinion: reached through the holder slots in the cover with the jaws open (racks lie inside the slot width). Grease: adhesive gear grease for open gears, relubricate at each service (about every 6 months, to be confirmed in V5). Plastic racks (POM/PA) could run dry, but at m 1 and 64 N tooth force they are near their tooth-root limit, so steel racks + grease stay. | `drive.lube_port`, BOM |
+| Does the thumb screw loosen? | It carries no grip force (the dowels take it) and only holds the jaw on the dowels; vibration could still turn it. Locking: polyamide locking patch DIN 267-28 on the thread (reusable for many jaw changes, still turned by hand). | BOM pos. thumb screw |
+| Guide | Rexroth miniature ball rail size 12 ("good stuff, fits"). | D4 |
+| Rack rubbing on the plate below? | No, 1 mm gap (`RACK_GAP`). | D4 |
+| Centre lines in the assembly drawing | Added on every visible screw, pin, shaft, bearing, gear and drive axis and on open holes (`03_Drawing/centre_lines.py`). | E3 |
