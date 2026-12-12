@@ -360,6 +360,23 @@ These need clearing early, because they get expensive later:
     racks, bracket, pad plates, gearbox, hood, jaw holders, adapter into the housing). Check each joint for space and wall
     thickness (rule: >= 1.5 mm material around every hole) and resize; where M5 does not fit, give the reason.
 
+Feedback Probst, interim presentation (noted 12 Dec 2026):
+
+14. **Hardness on every hardened part.** Pinion shaft, bevel gears, racks, pins: give the hardness (e.g. 51 HRC as the
+    course leader suggested) from Roloff/Matek, and mark every value we take from Roloff/Matek in the book (marked
+    copy, like the vendor data sheets).
+15. **Fillets on all milled parts.** A milling cutter leaves radii: no sharp inner corners in pockets and cut-outs
+    (drive bracket, cover, housing, hood, holders, slides). The thin cover as drawn cannot be milled.
+16. **Motor mount too thin.** Make the drive bracket stiffer (wall thickness, ribs or fillets).
+17. **Lubrication accessible.** Bevel pair and rack/pinion need lubrication that can be reached (opening, grease
+    nipple or self-lubricating material); decide and show it.
+18. **Tooth chamfer.** Chamfer the tooth ends of pinion and racks, otherwise the edges break off. m = 1.5 on the
+    bevel is fine, m = 1 at the rack looks small but passes.
+19. **Thumb screw loosening.** Answer whether the knurled thumb screw can loosen in operation, and secure it if needed.
+20. **Housing printed or milled.** Probst: a printed housing would be fine and cheaper; milled is also OK. Give the
+    reason for the choice.
+21. **Centre lines in the assembly drawing**, especially on all screws, pins and shafts.
+
 ---
 
 ## 9. How we work in the repo
