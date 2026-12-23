@@ -5,7 +5,7 @@ workpiece carrier. The model is generated from the sources, nothing is drawn by 
 
 | File | Purpose |
 |---|---|
-| `export_meshes.py` | robot links (ABB STEP) and part B (FH STEP) as STL, `fc.sh export_meshes.py`; third-party, so `meshes/` is gitignored |
+| `export_meshes.py` | robot links (ABB STEP) and part B (FH STEP) as STL, `scripts/fcrun.py export_meshes.py`; third-party, so `meshes/` is gitignored |
 | `build_model.py` | MJCF from `06_Cell/cell_params.py` (layout, kinematics), the gripper build (`02_CAD_Body/out`) and the meshes |
 | `sim.py` | poses from the closed-form IK, part placement in the jaws, rendering; `python sim.py` renders pick and place |
 | `validate_grip.py` | grip validation over the real path, `python validate_grip.py` |
@@ -13,8 +13,11 @@ workpiece carrier. The model is generated from the sources, nothing is drawn by 
 | `closing_time.py` | closing time and impact on the part, `python closing_time.py` |
 | `power_fail.py` | power loss with the part in the jaws: detent only until the brake engages |
 | `brake_play.py` | grip force left after the brake's rotational play (chain stiffness from FEM, pad, shaft); time until the preload is gone |
+| `e_stop.py` | category 0 stop anywhere in the cycle: grip force needed to keep the part |
+| `stop_clearance.py` | the same stop against fence and line: does the arm hit anything while it runs on (used in `06_Cell/CELL_SAFETY.md`) |
+| `cable.py` | supply cable gripper - robot over the whole cycle: length reserve, bend radius, torsion, distance to everything; writes `06_Cell/cell_path.json` |
 | `viz.py` | slow-motion video with four cameras, contact points and forces, clearance check (convex hulls) |
-| `cell_video.py` | running cell at the 5 s takt: parts queue on the buffer line, the robot loads chain 2 and chain 1 in turn (chain 1 = mirrored E4 path), the carriers index into the machine; kinematic replay, [`figures/cell_takt.mp4`](figures/cell_takt.mp4) |
+| `cell_video.py` | running cell at the 5 s takt: parts queue on the buffer line, the robot loads chain 2 and chain 1 in turn (chain 1 = mirrored E4 path), the carriers index into the machine; kinematic replay, [`figures/cell_takt.mp4`](figures/cell_takt.mp4), German labels with `--de` |
 | `validation_notebook.py` | everything live: `marimo edit validation_notebook.py` |
 
 **Model.** Robot joints follow the path through stiff position control with gravity compensation (the robot's own
@@ -31,10 +34,10 @@ of a straight 1.8 m line that the hand calculation assumes. E-stop (category 0) 
 rev. M, p. 91) and the robot leaves the path; 14.2 m/s² at the TCP. Assumption: the brake locks the drive with the
 preload kept (full grip force at brake engagement).
 
-**Results, 22 Nov 2026** (`out/grip_results.json`, `figures/grip_slip.png`), wide T-jaw pad, part B with the mass
+**Results, 23 Dec 2026** (`out/grip_results.json`, `figures/grip_slip.png`), wide T-jaw pad, part B with the mass
 properties of its CAD mesh. Timing as the robot runs it (`e4_cycle.py`): the built two-stage close from fully open
 (0.40 s), then the lift (0.22 s), the transfer through the via (1.86 s) and the lowering, all on the time law with
-TCP acceleration <= 4.96 m/s² (WorldAccLim). The simulated robot following it overshoots to 5.9 m/s² for a moment
+TCP acceleration <= 4.96 m/s² (WorldAccLim). The simulated robot following it overshoots to 6.0 m/s² for a moment
 (servo response); the friction use includes it. Friction use = |vector sum of the pad friction forces| / (μ ΣF_n),
 median over the moving phases and 50 ms peak. "Held" = both pads in contact and each below its friction limit at
 every physics step (each below 0.99: noslip puts a sliding contact exactly on the friction cone, so 1.00 means the
@@ -44,16 +47,16 @@ the placing accuracy on the carrier is not evaluated (the run ends with the jaws
 
 | Case | Force per jaw | friction use median / peak (where) | worst pad, every step | part movement (raw / beyond creep base) | |
 |---|---|---|---|---|---|
-| required (hand calc., 2.05 m/s²) | 35.7 N | 0.42 / 0.64 (lift) | 0.94 | 2.26 / +0.00 mm | held |
+| required (hand calc., 2.05 m/s²) | 35.7 N | 0.42 / 0.65 (lift) | 0.97 | 2.25 / +0.00 mm | held |
 | no safety (F / S) | 17.9 N | - / 1.00 | 1.00 | dropped | expected: sized for 2.05 m/s², the path needs 4.96 |
-| **setpoint** (path 4.96 m/s², WorldAccLim) | 44.5 N | 0.34 / 0.52 (lift), S_eff 1.93 | 0.76 | 2.26 / -0.00 mm | held |
-| e-stop at required, category 0, axes brake on their own | 35.7 N | 0.41 / 0.73 (transfer) | 1.00 | 0.65 / -0.00 mm | one pad slides locally, the part stays in the jaws |
-| e-stop at setpoint | 44.5 N | 0.33 / 0.59 (transfer), S_eff 1.70 | 0.87 | 0.65 / +0.00 mm | held |
+| **setpoint** (path 4.96 m/s², WorldAccLim) | 44.5 N | 0.34 / 0.52 (lift), S_eff 1.93 | 0.78 | 2.25 / -0.00 mm | held |
+| e-stop at required, category 0, axes brake on their own | 35.7 N | 0.41 / 0.73 (transfer) | 1.00 | 0.64 / -0.00 mm | one pad slides locally, the part stays in the jaws |
+| e-stop at setpoint | 44.5 N | 0.33 / 0.59 (transfer), S_eff 1.69 | 0.89 | 0.65 / +0.00 mm | held |
 
 The governing instant is the lift: straight up at the loaded acceleration, so m (g + a) acts on the pads in full,
 which is exactly the design case of V2 (S = 2 at the commanded 4.96 m/s²; the simulation's 1.93 comes from the
-servo overshoot). The e-stop runs on chain 1, whose worst stop needs the most force (e_stop.py). Its margin (1.70) is the reciprocal of the filtered net friction use in the dynamic
-replay; the separate shear-and-twist check below gives 1.30 for the same stop (worst pad, twist included).
+servo overshoot). The e-stop runs on chain 1, whose worst stop needs the most force (e_stop.py). Its margin (1.69) is the reciprocal of the filtered net friction use in the dynamic
+replay; the separate shear-and-twist check below gives 1.29 for the same stop (worst pad, twist included).
 
 Until 21 Nov the jaws started 0.3 mm before the part, snapped shut at full force and the lift came 0.4 s later at a
 gentle 1.7 m/s². That run showed its peak (0.74 at the setpoint) right at the start of the lift, whether the lift
@@ -74,7 +77,7 @@ maintenance item (re-check the grip force at the service interval).
 |---|---|---|
 | 17 m/s² | ABB stop data axis 1 (p. 91) times the full reach 1.4 m: conservative lever | V2 § 2, hand calculation |
 | 12.1 m/s² | the same axis 1 rate at our largest TCP radius (1.0 m) | `05_FEM/load_cases.A_STOP` (reported) |
-| 22.3 m/s² | \|a_CoM - g\| of the part with every axis braking at its ABB rate, worst instant of the cycle | `e_stop.py`, governing for the grip |
+| 22.4 m/s² | \|a_CoM - g\| of the part with every axis braking at its ABB rate, worst instant of the cycle | `e_stop.py`, governing for the grip |
 | 82 m/s² | ABB design value for tool strength (p. 54, nominal load) | FEM LC4 (strength) |
 | 7.0 m/s² | braking along the path, superseded | - |
 
@@ -88,11 +91,11 @@ between the jaws included). Normal force per jaw needed at S = 1:
 
 | Deceleration of the axes | worst instant | part acceleration incl. g | needed per jaw | setpoint 44.5 N |
 |---|---|---|---|---|
-| ABB stop data (p. 91) | loaded transfer, t = 0.95 s | 22.3 m/s² | 34.3 N | held, S 1.30 |
-| twice the ABB rates (sensitivity) | start of the transfer, t = 0.58 s | 42.7 m/s² | 57.5 N | slips |
+| ABB stop data (p. 91) | loaded transfer, t = 1.05 s | 22.4 m/s² | 34.4 N | held, S 1.29 |
+| twice the ABB rates (sensitivity) | start of the transfer, t = 0.68 s | 42.8 m/s² | 57.6 N | slips |
 | ABB design value 82 m/s² (p. 54, nominal load) | - | 82 m/s² | ~110 N | slips |
-| ABB stop data, grooved pad µ 0.3 (expected, V5) | t = 0.55 s | 23.7 m/s² | 24.2 N | held, S 1.8 |
-| twice the ABB rates, grooved pad µ 0.3 | t = 0.58 s | 42.7 m/s² | 41.5 N | held, S 1.07 |
+| ABB stop data, grooved pad µ 0.3 (expected, V5) | t = 0.65 s | 23.8 m/s² | 24.2 N | held, S 1.8 |
+| twice the ABB rates, grooved pad µ 0.3 | t = 0.68 s | 42.8 m/s² | 41.5 N | held, S 1.07 |
 
 Decision 21 Nov: more friction, not more force. More force would mean a bigger motor (60.5 N per jaw at full current); a higher friction coefficient costs nothing in loads and weight. The pads get vertical oil-drain grooves;
 the design proof keeps µ = 0.2, the grooved pad's expected µ ≥ 0.3 (oil-resistant NBR gripper pads 0.3 ... 0.4,
@@ -102,7 +105,7 @@ slipping part inside the cell, and the brake keeps the jaws closed.
 
 The grip force does not rise in an e-stop (the brake holds the preload; the part's inertia goes into the pad
 friction), so the drive sees no extra load. Bevel pair, key and overloads: `02_CAD_Body/drive_margin.py`
-(review 1.7: m 1.5 pair since 21 Nov). The 82 m/s² are ABB's value for tool strength: FEM load case LC4 uses them (S ≥ 12.5).
+(review 1.7: m 1.5 pair since 21 Nov). The 82 m/s² are ABB's value for tool strength: FEM load case LC4 uses them (S ≥ 13).
 
 **Creep base.** On the via path the part creeps 2.3-2.4 mm along the pads whatever the grip force: 25, 35.7, 44.5,
 48.5 and 100 N per jaw all give the same movement, a finer time step gives more (1 ms 1.72, 0.5 ms 2.38, 0.25 ms
@@ -113,33 +116,33 @@ contact model, not the grip. Slip is therefore measured beyond a reference run a
 the pads as the rubber does: before, one pad sat at its friction limit while the other pulled the other way.
 
 **What the simulation does and does not validate (review 1.14).** `friction_check` compares the simulated friction
-use with m (a - g) / (mu N) evaluated on the *simulated* part acceleration and normal force; the medians agree within
+use with m (a - g) / (μ N) evaluated on the *simulated* part acceleration and normal force; the medians agree within
 0.1 %, but that only checks the friction bookkeeping, it is no validation of V2 (circular). The independent
 comparison is against the design inputs:
 
-| at the setpoint 44.5 N, mu 0.2 | V2 (translation only, a 4.96 m/s²) | grip_check (horizontal path case with twist, uniform / tilted pad) | MuJoCo |
+| at the setpoint 44.5 N, μ 0.2 | V2 (translation only, a 4.96 m/s²) | grip_check (horizontal path case with twist, uniform / tilted pad) | MuJoCo |
 |---|---|---|---|
 | friction use, median over the moving phases | 0.50 | - | 0.33 |
 | friction use, peak | 0.50 | 0.40 / 0.43 | **0.52** (lift) |
-| safety against slip at the peak | 2.0 | 2.48 / 2.30 | **1.93** (mu 0.3: 2.90) |
+| safety against slip at the peak | 2.0 | 2.48 / 2.30 | **1.93** (μ 0.3: 2.90) |
 
 The grip_check column is the horizontal path case (4.96 m/s² along the pad, gravity added), not the vertical lift, so
 it is no prediction for the MuJoCo peak. The simulated peak sits at the lift and equals the quasi-static value at that
 instant (0.517); it is 3 % above V2's 0.50, consistent with the simulated robot exceeding the commanded acceleration
-(TCP up to 5.9 m/s²). The quasi-static value is a balance check
+(TCP up to 6.0 m/s²). The quasi-static value is a balance check
 on the simulated acceleration and normal force, not an independent prediction. The part does not slip anywhere.
 
 **Monte Carlo study** (`robustness.py`, `out/robustness.json`, `figures/robustness.png`): 10 000 full cycles,
 Latin hypercube over the part position (+-5 mm, CAD_PLAN point 0, assumed), pad friction (0.2 ... 0.3), grip force
 (44.5 N +-5 %, calibration at commissioning) and part mass (+0 ... +3 %, PA 6 moisture in standard climate 23 °C /
 50 % RH, data sheet 2.5 ... 3 %; a lighter part is easier). All 10 000 held, no pad lost contact, worst pad per
-step 0.84; the highest sampled 50 ms friction use is 0.557 (S 1.80), always at the lift. The Latin hypercube does not
+step 0.84; the highest sampled 50 ms friction use is 0.558 (S 1.79), always at the lift. The Latin hypercube does not
 hit the joint extremes, so the 16 corners are run as well (`--corners`): all held, the worst (μ 0.2, F -5 %, mass
-+3 %) at 0.561, S 1.78 (hand calculation 1.85). Stress set (2 000 cycles, μ down to 0.08, F down to 50 %): the
++3 %) at 0.562, S 1.78 (hand calculation 1.85). Stress set (2 000 cycles, μ down to 0.08, F down to 50 %): the
 lowest sampled μF that held is 4.38 N per jaw, the highest that failed 4.56 N (different mass and offset, so the two
 overlap; the hand calculation without safety gives 4.45 N); the weakest sampled grip in spec has μF = 8.47 N. These ranges are a sensitivity study, not a
 measured production distribution. A heavier part as if water-saturated (+9 ... +10 % mass and inertia, `--saturated`, 200 cycles, μ 0.2 ... 0.3,
-seating free as in spec) still holds: peak 0.571, S 1.75.
+seating free as in spec) still holds: peak 0.572, S 1.75.
 
 **Part width** (`--width`, `out/width_tolerance.json`), assumed within ISO 2768-m (+-0.3 mm): both jaws are within
 5 % of the setpoint at 370 ... 385 ms (5 ms log samples), before the lift at 400 ms. The cycle lifts at a fixed
@@ -165,7 +168,7 @@ point, tangent to both lines, no axis overshoot). The earlier model interpolated
 (R 350 mm, Z 1700 mm); on the real MoveJ line to that via the forearm cut **4.9 mm into the fence**, the curve had
 hidden it. New via search on the MoveJ path (A1 60 ... 120°, R 200 ... 500 mm, Z 1250 ... 1800 mm, zone 100 /
 200 mm, both chains): R 200, Z 1450, z200 gives 101.7 mm to the fence on both chains (100.2 mm since the body grew to
-200 mm for the BKE brake, review 1.10).
+200 mm for the permanent-magnet brake, review 1.10).
 
 **Acceleration as programmed, not assumed.** The 4.96 m/s² the grip force is sized for are a cap in the robot
 program, not a property of MoveJ: the loaded moves run with `WorldAccLim \On := 4.96;` (acceleration of tool and
@@ -235,27 +238,27 @@ along the grip axis (CAD_PLAN point 0: ±5 mm); "blocked" holds the part in plac
 
 | Profile | part | contact | grip force within 5 % | peak pad force | part pushed |
 |---|---|---|---|---|---|
-| direct, trapezoid 0.25 s | centred | 177 ms at 52 mm/s | 195 ms | 66.5 N (1.5 ×) | 0.5 mm |
-| direct, trapezoid 0.12 s | centred | 86 ms at 111 mm/s | 101 ms | 159.8 N (3.6 ×) | 0.5 mm |
-| two-stage: 0.12 s to 1 mm before the part, then 10 mm/s | centred | 173 ms at 10 mm/s | 266 ms | 45.9 N (1.0 ×) | 0.5 mm |
-| same | +5 mm | 52 ms at **89 mm/s** | 266 ms | 49.6 N | 5.5 mm, knocked across |
-| same | +5 mm, blocked | 52 ms at 88 mm/s | 65 ms | 93.1 N | - |
-| **tolerant: 0.05 s to 6 mm before the part, then 20 mm/s** | centred | 328 ms at 19 mm/s | **373 ms** | 45.0 N (1.0 ×) | 0.5 mm |
-| same | +5 mm | 78 ms at 19 mm/s | 373 ms | 45.5 N | 5.5 mm, pushed slowly |
-| same | +5 mm, blocked | 78 ms at 19 mm/s | 187 ms | 90.7 N | - |
-| tolerant, slow phase 10 mm/s | centred / +5 mm | 603 / 103 ms at 10 mm/s | 695 ms | 45.3 / 45.8 N | |
+| direct, trapezoid 0.25 s | centred | 176 ms at 52 mm/s | 196 ms | 53.7 N (1.2 ×) | 0.5 mm |
+| direct, trapezoid 0.12 s | centred | 86 ms at 111 mm/s | 101 ms | 165.5 N (3.7 ×) | 0.5 mm |
+| two-stage: 0.12 s to 1 mm before the part, then 10 mm/s | centred | 169 ms at 10 mm/s | 266 ms | 45.2 N (1.0 ×) | 0.5 mm |
+| same | +5 mm | 51 ms at **89 mm/s** | 266 ms | 50.0 N | 5.5 mm, knocked across |
+| same | +5 mm, blocked | 52 ms at 89 mm/s | 65 ms | 93.3 N | - |
+| **tolerant: 0.05 s to 6 mm before the part, then 20 mm/s** | centred | 326 ms at 19 mm/s | **373 ms** | 45.2 N (1.0 ×) | 0.5 mm |
+| same | +5 mm | 75 ms at 21 mm/s | 373 ms | 45.3 N | 5.5 mm, pushed slowly |
+| same | +5 mm, blocked | 77 ms at 20 mm/s | 186 ms | 90.8 N | - |
+| tolerant, slow phase 10 mm/s | centred / +5 mm | 599 / 99 ms at 10 mm/s | 696 ms | 45.1 / 46.0 N | |
 
 - Torque is not the limit: the motor could cover the 8 mm in 45 ms and uses at most a quarter of its torque.
 - The limit is the impact. Rotor, gearbox and brake act like 3.2 kg on the jaws, about five times the jaws
-  themselves (0.70 kg), and the current limit cannot stop this inertia before the pads hit: 67 N at 52 mm/s,
-  160 N at 111 mm/s. Each grip would be such a hit; on the bevel pair 160 N is K_A·T ≈ 4.2 N·m against the
+  themselves (0.70 kg), and the current limit cannot stop this inertia before the pads hit: 54 N at 52 mm/s,
+  166 N at 111 mm/s. Each grip would be such a hit; on the bevel pair 166 N is K_A·T ≈ 4.4 N·m against the
   3.47 N·m catalogue rating. As a rare overload it is fine (38 % of the static capacity, `drive_margin.py`).
 - **Two-stage against the position tolerance (review 1.11).** "Fast to 1 mm before the part" assumes the part is
   where it should be. With the part 5 mm off centre, one jaw meets it in the fast phase at 89 mm/s. On the free belt
-  the part is knocked 5.5 mm across (peak only 49.6 N, the part gives way); the review's estimate of 139 N assumed a
+  the part is knocked 5.5 mm across (peak only 50 N, the part gives way); the review's estimate of 139 N assumed a
   stiff stop. **Tolerant profile:** the slow phase starts 1 mm before the earliest possible contact (6 mm before the
   nominal part), so no jaw ever meets the part faster than the slow speed. At 10 mm/s that costs 0.7 s; at
-  **20 mm/s** the peak stays at 45.5 N (1.01 ×) and the grip force stands after **373 ms**. Closing budget 0.4 s:
+  **20 mm/s** the peak stays at 45.3 N (1.02 ×) and the grip force stands after **373 ms**. Closing budget 0.4 s:
   cycle 4.48 s of 5 s (E4). Recommended profile, as a NanoJ program or two position records in the CL4-E.
 - **Blocked part:** whatever the profile, a part that cannot slide to the middle gets the whole pinion force on one
   jaw, twice the setpoint (89 ... 93 N; the speed adds only 2 ... 4 N at 20 mm/s or less). A centric gripper needs the
@@ -272,6 +275,29 @@ the part and the jaws, pad plates, holders, cover and housing, and between gripp
 pedestal (convex hulls, so conservative). Colliding parts turn red; the HUD shows pad forces, friction use and
 part movement. [`figures/closing_direct_120ms.mp4`](figures/closing_direct_120ms.mp4), [`figures/closing_two-stage_120ms.mp4`](figures/closing_two-stage_120ms.mp4), [`figures/closing_tolerant_50ms_off5mm_slow20.mp4`](figures/closing_tolerant_50ms_off5mm_slow20.mp4) (part 5 mm off centre) at 0.05 ×, [`figures/cycle_estop.mp4`](figures/cycle_estop.mp4) at 0.25 ×; in the notebook with your own values.
 
+## Supply cable (`cable.py`, `out/cable.json`, `figures/cable.png`)
+
+One robot-grade hybrid cable (ÖLFLEX ROBOT 900 DP, OD 9.1 mm) carries motor, brake and encoder from the gland on the gripper
+to the customer connector R2 on the upper arm; from there it runs inside the arm. For every 20 ms of the cycle the shape of
+the free cable is computed as an elastic rod clamped at both ends, with its weight and the acceleration of the wrist.
+
+| free length 660 mm | chain 2 | chain 1 | limit |
+|---|---|---|---|
+| largest distance between the ends | 490 mm | 490 mm | 660 mm (reserve 170 mm: it cannot be torn off) |
+| smallest bend radius, nominal stiffness | 147 mm | 154 mm | 136.5 mm = 15 x OD (Lapp, moving use) |
+| smallest bend radius, half / twice the stiffness | 142 / 149 mm | 143 / 157 mm | 136.5 mm |
+| torsion | 31°/m | 31°/m | 180°/m |
+| smallest distance, to the upper arm (half stiffness) | 30 mm | 32 mm | 20 mm |
+| distance to the fence | 60 mm | 70 mm | 20 mm |
+
+The routing was found by a grid search over the connector position, its direction and the free length. Two earlier layouts
+failed: a gland pointing straight out brought the loop to the fence, 700 mm of cable went below the bend radius at half the
+stiffness. Assumptions: bending stiffness 0.03 N·m² (varied by a factor of 2 in both directions) and the position and
+direction of R2 (`gripper_params.CABLE_R2`), which ABB does not give in the product specification. Contact of the cable with
+itself is not modelled.
+
+![cable](figures/cable.png)
+
 ## Power failure (`power_fail.py`, `brake_play.py`; `out/power_fail.json`, `out/brake_play.json`)
 
 The robot holds the part above the belt at the setpoint (44.5 N per jaw), then the drive loses power: only the
@@ -280,32 +306,31 @@ stepper's detent torque is left (6 mN·m → 1.9 N per jaw), until the brake loc
 | brake engages after | pad force left | part |
 |---|---|---|
 | 0 ms (drive holds until the brake is closed) | 44.5 N | held |
-| 2, 5, 10, 20, 50 ms | 0 N | **dropped** (58 mm, onto the belt) |
+| 2, 5, 13, 50 ms | 0 N | **dropped** (58 mm, onto the belt) |
 
 The part needs 14.8 N per jaw against its weight. Without current the elastic preload of pads, jaws and slides opens
 the jaws within about 2 ms. This does not hang on MuJoCo's contact stiffness (solref 0.002, not calibrated):
-`brake_play.py` takes the chain stiffness from the FEM (LC1, 29.2 µm), the NBR pad (bonded layer, E 4.5 ... 8 MPa)
-and the pinion shaft torsion (40.1 ... 42.2 µm stored per jaw; pad as bonded layer, `05_FEM/tilt_check.py`), and the
+`brake_play.py` takes the chain stiffness from the FEM (LC1, 26.0 µm), the NBR pad (bonded layer, E 4.5 ... 8 MPa)
+and the pinion shaft torsion (36.9 ... 39.0 µm stored per jaw; pad as bonded layer, `05_FEM/tilt_check.py`), and the
 reflected drive inertia (3.2 kg). The quarter period is **2.0 ... 2.1 ms**. No brake engages that fast, so the controller must keep the motor powered
 until the brake has closed: a 24 V buffer module and a brake-first shutdown (D11 in `02_CAD_Body/CAD_PLAN.md`).
 
 **Brake play (review 1.10, 21 Nov).** The brake sits on the motor's rear shaft. The spring-applied
 BRAKE-BWA-0,35-5 drives its friction disc through a hex hub with up to 2° play (datasheet). While the jaws grip, the
 hub rests on the closing-side flank. Once the brake has closed and the current goes off, the preload turns the shaft
-back through the play, and each jaw opens by 2° / 7.07 × 10 mm = **49 µm**. With 40 ... 42 µm stored, **nothing
-is left: the part drops even with the brake-first shutdown**. A play of at most 0.8° (S 1.5) to 1.1° (S 1) would be
+back through the play, and each jaw opens by 2° / 7.07 × 10 mm = **49 µm**. With 37 ... 39 µm stored, **nothing
+is left: the part drops even with the brake-first shutdown**. A play of at most 0.75° (S 1.5) to 1.0° (S 1) would be
 needed, and the datasheet does not guarantee it. Hence since 21 Nov the **permanent-magnet
-brake BRAKE-BKE-0,4-5,0**: its armature hangs on a diaphragm spring and its hub is clamped to the shaft by grub
-screws, so there is no hex play. The whole 44.5 N stays. It holds 0.4 N·m (2.83 N·m at the pinion, 141 N per jaw)
-and engages within ≤ 10 ms (the larger of the two switching times on the sheet). The datasheet lists the backlash
-as "n.a."; zero play is the design principle and taken as an assumption. The stiffness left out (carriage tilt,
+brake**, today Kendrion 86 61103K00 (the Nanotec BKE-0,4-5,0 chosen first is no longer sold): its armature hangs on a
+spring and its hub sits fixed on the shaft, the catalogue gives 0° backlash. The whole 44.5 N stays. It holds 0.4 N·m (2.83 N·m at the pinion, 141 N per jaw)
+and engages within 13 ms (coupling time in the catalogue). The stiffness left out (carriage tilt,
 gear meshes, gearbox torsion) only adds stored travel, so these numbers are conservative.
 
 ![brake play](figures/brake_play.png)
 
 **What is shown and what is not.** Shown: on a mains failure the part stays, with the buffer, the brake-first
 shutdown and the backlash-free brake. Not covered: single faults that take the motor current away *at once*, so the
-brake closes too late (2 ms against ≤ 10 ms):
+brake closes too late (2 ms against 13 ms):
 
 | Fault | Brake-first possible? | Part |
 |---|---|---|
@@ -320,9 +345,7 @@ These faults stay as residual risk. The part (0.6 kg) then falls inside the guar
 during automatic operation) onto belt, carrier or floor: material damage, no injury. A gripper that holds even then
 would need a self-locking stage (worm or lead screw), which is outside this design.
 
-**Brake test instead of running-in.** Nanotec asks for a maintenance running-in of the BKE every 4 weeks when it is
-only used as a holding brake, because its torque can drop otherwise. Our motor cannot slip it (0.20 N·m holding
-against 0.4 N·m). Instead the controller runs a cyclic brake test at rest, as robot controllers do: with the jaws
+**Brake test.** The brake is only used as a holding brake, so its torque is never seen in operation. The controller runs a cyclic brake test at rest, as robot controllers do: with the jaws
 open and the brake closed, the motor puts its full 0.20 N·m on the shaft; the encoder must not move. That proves
 ≥ 0.20 N·m, 1.6 times the 0.126 N·m the 44.5 N preload needs at the motor.
 

@@ -1,0 +1,184 @@
+{
+ "limits": {
+  "nominal": 2.0,
+  "corner": 1.5,
+  "estop": 1.0
+ },
+ "grip": [
+  {
+   "case": "lift, 4.96 m/s2 upwards",
+   "S": 2.0,
+   "S_min": 2.0,
+   "kind": "nominal",
+   "ok": true
+  },
+  {
+   "case": "transfer, 4.96 m/s2 along the pad, with twist",
+   "S": 2.5296244676646045,
+   "S_min": 2.0,
+   "kind": "nominal",
+   "ok": true
+  },
+  {
+   "case": "lift, force -5 %, mass +3 %",
+   "S": 1.8446601941747574,
+   "S_min": 1.5,
+   "kind": "tolerance corner",
+   "ok": true
+  },
+  {
+   "case": "e-stop, worst instant of the cycle (e_stop.py)",
+   "S": 1.2947764849335668,
+   "S_min": 1.0,
+   "kind": "emergency stop",
+   "ok": true
+  },
+  {
+   "case": "e-stop 17.1 m/s2 along the pad, with twist",
+   "S": 1.3768095519823884,
+   "S_min": 1.0,
+   "kind": "emergency stop",
+   "ok": true
+  },
+  {
+   "case": "e-stop 17.1 m/s2 straight down (bound, axis 1 cannot do it)",
+   "S": 1.097733184689706,
+   "S_min": 1.0,
+   "kind": "emergency stop",
+   "ok": true
+  }
+ ],
+ "overload": [
+  {
+   "case": "setpoint",
+   "f_jaw": 44.493886499999995,
+   "t_bevel": 0.9361221649484536,
+   "p0": 246.9964962602148,
+   "s0": 5.546637384510438,
+   "s0_min": 2.0,
+   "radial_gearbox": 78.15933524836062,
+   "use_radial": 0.25626011556839545,
+   "axial_gearbox": 62.244244973255974,
+   "use_torque": 0.12823591300663748,
+   "s0_rail": 8.475804602903791,
+   "s0_rail_min": 5.0,
+   "rare": false,
+   "ok": true
+  },
+  {
+   "case": "full current",
+   "f_jaw": 63.63000000000001,
+   "t_bevel": 1.3387334315169368,
+   "p0": 353.22576410665937,
+   "s0": 3.8785392777473544,
+   "s0_min": 2.0,
+   "radial_gearbox": 111.77442325370224,
+   "use_radial": 0.3664735188645975,
+   "axial_gearbox": 89.01450556917025,
+   "use_torque": 0.18338814130368997,
+   "s0_rail": 5.983227494432437,
+   "s0_rail_min": 5.0,
+   "rare": false,
+   "ok": true
+  },
+  {
+   "case": "part blocked, built closing profile, one jaw takes all",
+   "f_jaw": 88.98777299999999,
+   "t_bevel": 0.9361221649484536,
+   "p0": 358.2347811093184,
+   "s0": 3.8243076112197287,
+   "s0_min": 1.0,
+   "radial_gearbox": 78.15933524836062,
+   "use_radial": 0.25626011556839545,
+   "axial_gearbox": 62.244244973255974,
+   "use_torque": 0.06411795650331874,
+   "s0_rail": 4.305424360172384,
+   "s0_rail_min": 1.0,
+   "rare": true,
+   "ok": true
+  },
+  {
+   "case": "direct close, wrong profile (166 N impact)",
+   "f_jaw": 165.54184305483884,
+   "t_bevel": 3.4828917116524054,
+   "p0": 918.963444989315,
+   "s0": 1.4908101159735785,
+   "s0_min": 1.0,
+   "radial_gearbox": 290.79591437701555,
+   "use_radial": 0.9534292274656248,
+   "axial_gearbox": 231.5829846068781,
+   "use_torque": 0.23855422682550723,
+   "s0_rail": 2.331579810041018,
+   "s0_rail_min": 1.0,
+   "rare": true,
+   "ok": true
+  },
+  {
+   "case": "LC5 power off, both jaws pushed until the brake slips",
+   "f_jaw": 141.4,
+   "t_bevel": 2.828,
+   "p0": 746.1698030217561,
+   "s0": 1.8360432095374608,
+   "s0_min": 1.0,
+   "radial_gearbox": 236.11725943326516,
+   "use_radial": 0.7741549489615251,
+   "axial_gearbox": 188.03819776456274,
+   "use_torque": 0.1936986301369863,
+   "s0_rail": 2.725645358618326,
+   "s0_rail_min": 1.0,
+   "rare": true,
+   "ok": true
+  },
+  {
+   "case": "LC5 power off, one jaw pushed until the brake slips",
+   "f_jaw": 282.8,
+   "t_bevel": 2.828,
+   "p0": 1111.951491700867,
+   "s0": 1.2320681344690818,
+   "s0_min": 1.0,
+   "radial_gearbox": 236.11725943326516,
+   "use_radial": 0.7741549489615251,
+   "axial_gearbox": 188.03819776456274,
+   "use_torque": 0.1936986301369863,
+   "s0_rail": 1.3697306949385577,
+   "s0_rail_min": 1.0,
+   "rare": true,
+   "ok": true
+  }
+ ],
+ "life": {
+  "grips": 28800000.0,
+  "bevel": {
+   "torque_KA": 1.170152706185567,
+   "use_surface": 0.3372198000534775,
+   "use_bending": 0.2854030990696505,
+   "z_nt": 1.0,
+   "y_nt": 1.0
+  },
+  "bearing": {
+   "p": 250.35767885758105,
+   "l10_rev": 2616824130.8509083,
+   "need_rev": 7333859.777674537,
+   "reserve": 356.81403928896304
+  },
+  "rail": {
+   "f_comb": 674.9116595734973,
+   "l10_km": 1382.9429056794752,
+   "need_km": 460.79999999999995,
+   "reserve": 3.001178180728028,
+   "stroke_mm": 8.0
+  }
+ },
+ "heat": {
+  "t_motor": 0.1471196235971167,
+  "current": 1.0298373651798167,
+  "p_motor": 5.514937993346638,
+  "p_total": 11.81493799334664,
+  "area": 0.065126,
+  "dt_hood": 22.677075963030585,
+  "dt_winding": 43.28836729471458,
+  "t_winding": 105.96544325774516,
+  "limit": 130.0,
+  "t_hood": 62.67707596303059
+ }
+}

@@ -7,11 +7,18 @@ Kinematics and layout in `cell_params.py`, shared with MuJoCo (`04_Simulation`).
 | File | What |
 |---|---|
 | `cell_view.FCMacro` | builds the cell at the pick pose (closed-form IK, tool down) -> `out/cell.FCStd` |
-| `cell_play.FCMacro` | builds the cell and adds a dock with play/pause and a time slider: the pick-and-place cycle (lower over the belt, grip, lift, transfer, lower, release, lift, return; 6 s), jaws open and close, part B rides along while gripped and stays on the carrier, turned 180 deg (axis 6 at the place pose found from the tool yaw) |
+| `cell_play.FCMacro` | builds the cell and adds a dock with play/pause, a time slider and a switch between chain 2 and chain 1: plays the simulated E4 cycle with jaws, part B and supply cable |
+| `cell_path.json` | the cycle for the macro: joint angles, jaw opening and cable shape every 40 ms, written by `04_Simulation/cable.py` |
+| `CELL_SAFETY.md` | safety concept: hazards, guards and distances, stopping, performance levels |
+
+![cell in FreeCAD](figures/cell_play.png)
+
+![supply cable at the pick](figures/cell_cable.png)
 
 Interfaces shown in `cell_play.FCMacro`:
-- hybrid cable (motor, brake, encoder, OD 9 mm) from the gripper's cable gland (Lapp SKINTOP ST-M 16x1.5) to the
-  customer connectors **R2 on the tubular** of the arm, recomputed every frame;
+- hybrid cable (motor, brake, encoder, OD 9.1 mm) from the gripper's cable gland (Lapp SKINTOP ST-M 16x1.5) to the
+  customer connector **R2 on the tubular** of the arm (position assumed), 660 mm free length; its shape in every frame is the
+  one computed by `04_Simulation/cable.py`;
 - inside the arm the integrated customer cabling (IRB 1300 product spec 1.10: R2.C1 12 wires 30 V 1.5 A, R2.C2 8 wires
   / Ethernet, R2.C3 4 wires 42 V 4 A) to **R1 at the base**;
 - cable from R1 down the pedestal and over the floor to the control cabinet outside the fence (controller CL4-E,

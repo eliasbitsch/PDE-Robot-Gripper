@@ -1,0 +1,126 @@
+{
+ "straight swing (before)": {
+  "fence_left": {
+   "min_mm": -316.74816601794055,
+   "step": 41,
+   "label": 41,
+   "body": "link4"
+  },
+  "fence_right": {
+   "min_mm": 461.00402564780904,
+   "step": 0,
+   "label": 0,
+   "body": "link2"
+  },
+  "plant": {
+   "min_mm": 149.99999641188012,
+   "step": 59,
+   "label": 59,
+   "body": "gripper_frame"
+  },
+  "belt": {
+   "min_mm": 92.9999998010298,
+   "step": 0,
+   "label": 0,
+   "body": "slide_L"
+  },
+  "chain_1": {
+   "min_mm": 472.7386223442802,
+   "step": 59,
+   "label": 59,
+   "body": "link2"
+  },
+  "chain_2": {
+   "min_mm": 109.03096539320265,
+   "step": 56,
+   "label": 56,
+   "body": "slide_L"
+  },
+  "carrier": {
+   "min_mm": 76.27942929898836,
+   "step": 55,
+   "label": 55,
+   "body": "slide_L"
+  },
+  "carrier_1": {
+   "min_mm": 461.8634708637723,
+   "step": 59,
+   "label": 59,
+   "body": "link2"
+  },
+  "pedestal": {
+   "min_mm": 443.54693770954685,
+   "step": 51,
+   "label": 51,
+   "body": "link2"
+  },
+  "floor": {
+   "min_mm": 500.0,
+   "step": -1,
+   "label": -1,
+   "body": ""
+  }
+ },
+ "cycle with vias": {
+  "fence_left": {
+   "min_mm": 100.23193824162372,
+   "step": 75,
+   "label": "transfer u=0.82",
+   "body": "gripper_frame"
+  },
+  "fence_right": {
+   "min_mm": 101.688642387509,
+   "step": 54,
+   "label": "transfer u=0.56",
+   "body": "link3"
+  },
+  "plant": {
+   "min_mm": 149.38375252178824,
+   "step": 95,
+   "label": "lower 5",
+   "body": "gripper_frame"
+  },
+  "belt": {
+   "min_mm": 32.999999801029524,
+   "step": 0,
+   "label": "lift 0",
+   "body": "slide_L"
+  },
+  "chain_1": {
+   "min_mm": 429.0480649687833,
+   "step": 45,
+   "label": "transfer u=0.44",
+   "body": "link2"
+  },
+  "chain_2": {
+   "min_mm": 62.999999801030214,
+   "step": 99,
+   "label": "lower 9",
+   "body": "slide_L"
+  },
+  "carrier": {
+   "min_mm": 32.99999980103041,
+   "step": 99,
+   "label": "lower 9",
+   "body": "slide_L"
+  },
+  "carrier_1": {
+   "min_mm": 422.6486774119708,
+   "step": 45,
+   "label": "transfer u=0.44",
+   "body": "link2"
+  },
+  "pedestal": {
+   "min_mm": 433.5710140103087,
+   "step": 40,
+   "label": "transfer u=0.38",
+   "body": "link2"
+  },
+  "floor": {
+   "min_mm": 500.0,
+   "step": -1,
+   "label": -1,
+   "body": ""
+  }
+ }
+}

@@ -1,6 +1,6 @@
 """E3, step 1 (FreeCAD): views of the gripper assembly as 2D line data for the drawing sheet.
 
-fc.sh drawing_export.py  ->  out/views.json
+scripts/fcrun.py drawing_export.py  ->  out/views.json
 
 Views as on the sheet (first-angle projection, gripper hanging as on the robot: flange up):
   A-A    full section in the plane y = 0 (front view, seen from -y): own parts and bearings cut and hatched;
@@ -25,7 +25,8 @@ OUT = os.path.join(HERE, "out")
 V = App.Vector
 VIEWS = {"A-A": V(0, -1, 0), "top": V(0, 0, 1), "left": V(-1, 0, 0), "iso": V(1, -1, 1)}
 UNCUT = ("Screw", "Dowel", "Washer", "Setscrew", "Key", "Pinion_Shaft", "Gearbox", "Motor", "Brake", "Encoder",
-         "Thumbscrew", "Circlip", "Cable_Gland")
+         "Thumbscrew", "Circlip", "Cable_Gland", "Plug")
+CUT = ("Brake_Adapter", "Encoder_Support")                       # own parts whose names start like a bought one
 DEFL = 0.05
 
 
@@ -76,8 +77,8 @@ def main():
     half = Part.makeBox(1000, 1000, 1000, V(-500, 0, -500))          # keeps y >= 0
     cut, faces = {}, []
     for n, s in parts.items():
-        if n.startswith(UNCUT):
-            if s.BoundBox.Center.y >= -1e-6 or s.BoundBox.YMax > 0 and n.startswith("Pinion_Shaft"):
+        if (n.startswith(UNCUT) and n not in CUT):
+            if s.BoundBox.Center.y >= -1e-6 or s.BoundBox.YMax > 0 and n.startswith(("Pinion_Shaft", "Motor", "Encoder")):
                 cut[n] = s
             continue
         if s.BoundBox.YMax <= 0:

@@ -1,14 +1,13 @@
-"""Export the jaw train of the right side (slide + jaw holder + mock jaw) as STEP for the FEM.
+"""Export the jaw train of the right side (slide + jaw holder + T-jaw) as STEP for the FEM.
 
-Run with FreeCAD: fc.sh export_train.py  ->  train.step (three solids, order: slide, holder, jaw)
-The jaw is the CAD placeholder until Viktoriia's jaw (V3) replaces it; only its load path matters here.
+Run with FreeCAD: scripts/fcrun.py export_train.py  ->  train.step (three solids, order: slide, holder, jaw)
 """
 import os
 import sys
 
 import Part
 
-HERE = os.path.dirname(os.path.abspath(sys.argv[0]))   # fc.sh passes the script path, no __file__
+HERE = os.path.dirname(os.path.abspath(sys.argv[0]))   # scripts/fcrun.py passes the script path, no __file__
 sys.path.insert(0, os.path.join(HERE, "..", "02_CAD_Body"))
 import gripper_params as P  # noqa: E402
 import parts.core as C  # noqa: E402

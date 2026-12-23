@@ -1,5 +1,6 @@
 out/mesh/
 out/fem/
+legacy/out/fem/
 onshape/endpoints.json
 *.pyc
 __pycache__/
@@ -7,6 +8,9 @@ moodle/
 robotiq.jpg
 videos/
 onshape/oscall.py
+**/onshape/endpoints.json
+**/onshape/oscall.py
+**/onshape_session/
 out/onshape_session/
 # Course material and other courses: kept out of the public repo
 Angabe*.pdf
@@ -21,3 +25,8 @@ __marimo__/
 # generated: manim cache, notebook html exports
 Elias/07_Render/explainer/media/
 out/presentation/
+
+.venv/
+
+shared/submission/*.zip
+shared/report/out/

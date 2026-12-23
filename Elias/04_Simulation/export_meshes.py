@@ -1,11 +1,11 @@
-"""Robot links (ABB STEP) and part B (FH STEP) as STL for MuJoCo. Run with FreeCAD: fc.sh export_meshes.py
+"""Robot links (ABB STEP) and part B (FH STEP) as STL for MuJoCo. Run with FreeCAD: scripts/fcrun.py export_meshes.py
 Both are third-party data, so meshes/ is gitignored. Gripper meshes come from 02_CAD_Body/out/stl (build.py)."""
 import os
 import sys
 
 import Part
 
-HERE = os.path.dirname(os.path.abspath(sys.argv[0]))   # fc.sh passes the script path, no __file__
+HERE = os.path.dirname(os.path.abspath(sys.argv[0]))   # scripts/fcrun.py passes the script path, no __file__
 sys.path.insert(0, os.path.join(HERE, "..", "06_Cell"))
 import cell_params as CP  # noqa: E402
 

@@ -1,4 +1,4 @@
-"""Power failure while the part hangs in the jaws: does it stay until the spring-applied brake engages?
+"""Power failure while the part hangs in the jaws: does it stay until the holding brake engages?
 
 python power_fail.py  ->  out/power_fail.json, figures/power_fail.png
 
@@ -75,7 +75,7 @@ def main():
     f_hold = GP.B_MASSE * GP.G / (GP.N_BACKEN * GP.MU_OILY)
     print(f"detent holds {F_DETENT:.1f} N per jaw; the part needs {f_hold:.1f} N per jaw against its weight (mu {GP.MU_OILY})")
     out, logs = [], {}
-    for tb in (0.0, 0.002, 0.005, 0.010, 0.020, 0.050):
+    for tb in (0.0, 0.002, 0.005, GP.BRAKE_T_CLOSE, 0.050):
         r, lg = run(tb)
         out.append(r)
         logs[f"brake after {tb * 1000:.0f} ms"] = lg

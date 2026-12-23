@@ -13,7 +13,7 @@ MM = 0.001
 PINION_X, DRIVE_Z, R_PIN = P.PINION_X, P.DRIVE_Z, KIN["pinion_r_mm"]
 D_OPEN, D_GRIP = KIN["d_open"], KIN["d_grip"]
 JAWS = ("Jaw_", "PadPlate_", "Pad_", "Screw_ISO4762-M3x6_Pad", "Washer_ISO7089-3_Pad")   # V3 jaws, shown since 21 Nov
-SHELL = ("Housing", "Hood", "Cover", "Screw_ISO4762-M3x10_Cover", "Screw_ISO4762-M4x12_Hood", "Adapter",
+SHELL = ("Housing", "Hood", "Cover", "Screw_ISO10642-M5x12_Cover", "Screw_DIN7984-M5x12_Hood", "Adapter",
          "Screw_ISO10642", "Window", "Cable", "Screw_ISO4762-M3x6_Window")
 FPS = 30
 SHOT_A = (1, 150)     # hero, holders open/close while the gripper turns
@@ -395,20 +395,22 @@ ASSEMBLY = [
     (("Rail",), DOWN, 70), (("Screw_ISO4762-M3x8_Rail",), "head", 40),
     (("Pinion_Shaft", "Bearing_608_lower", "Circlip_DIN471"), DOWN, 70),
     (("Bearing_608_upper", "Circlip_DIN472"), UP_, 60), (("Shim_", "Key_"), UP_, 50), (("Bevel_Wheel",), UP_, 60),
-    (("Setscrew",), LEFT_, 35),
+    (("Setscrew",), LEFT_, 35), (("Insert_",), UP_, 30),
     (("Bracket", "Gearbox", "Bevel_Pinion"), RIGHT_, 140),
-    (("Motor",), RIGHT_, 110), (("Brake",), RIGHT_, 90), (("Encoder",), RIGHT_, 70),
+    (("Motor",), RIGHT_, 110), (("Brake",), RIGHT_, 90), (("Screw_ISO10642-M3x6_Brake",), "head", 30),
+    (("Encoder",), RIGHT_, 70), (("Screw_DIN7984-M5x12_Encoder",), "head", 35),
     (("Screw_ISO4762-M4x12_Gearbox",), "head", 40),   # after the sandwich: no turn back and forth
-    (("Screw_ISO4762-M3x10_Bracket",), "head", 40),
-    (("Hood",), UP_, 90), (("Screw_ISO4762-M4x12_Hood",), "head", 45),
+    (("Screw_ISO4762-M5x10_Bracket",), "head", 40),
+    (("Hood",), UP_, 90), (("Screw_DIN7984-M5x12_Hood",), "head", 45), (("Seal_", "Plug_"), UP_, 40),
     (("Carriage_",), DOWN, 60), (("Rack_",), DOWN, 60), (("Slide_",), DOWN, 60),
     (("Screw_ISO4762-M3x8_Carriage", "Screw_ISO4762-M3x10_Rack"), "head", 40), (("Dowel_ISO8734-3x14_Rack",), DOWN, 40),
-    (("Cover",), DOWN, 70), (("Screw_ISO10642-M3x10_Cover",), "head", 40),
-    (("Holder_",), DOWN, 60), (("Screw_ISO4762-M4x25_Holder",), "head", 50),
+    (("Cover", "Brush_"), DOWN, 70), (("Screw_ISO10642-M5x12_Cover",), "head", 40),
+    (("Holder_",), DOWN, 60), (("Screw_ISO4762-M5x30_Holder",), "head", 50),
     (("Dowel_ISO8734-4x12",), "in", 30), (("Thumbscrew_",), "out", 50),
-    (("Jaw_",), "in", 28), (("PadPlate_", "Pad_"), "in", 18), (("Screw_ISO4762-M3x6_Pad", "Washer_"), "head", 25),
-    (("Window_Plate",), FRONT_, 60), (("Screw_ISO10642-M3x8_Window",), "head", 40), (("Cable_Gland",), FRONT_, 60),
-    (("Adapter_ISO9409",), UP_, 80), (("Screw_ISO10642-M4x16_Adapter",), "head", 45),
+    (("Jaw_",), "in", 28), (("PadPlate_", "Pad_"), "in", 18), (("Screw_ISO4762-M5x6_Pad",), "head", 25),
+    (("Window_Plate",), FRONT_, 60), (("Screw_ISO10642-M5x8_Window",), "head", 40), (("Cable_Gland",), FRONT_, 60),
+    (("Adapter_ISO9409",), UP_, 80), (("Screw_ISO10642-M5x16_Adapter",), "head", 45),
+    (("Screw_ISO4762-M6x10_Flange", "Dowel_ISO8734-6x14"), UP_, 60),
 ]
 
 
@@ -884,13 +886,13 @@ elif mode == "explode":
 
     UP, BACK, FRONT = Vector((0, 0, 1)), Vector((0, 1, 0)), Vector((0, -1, 0))
     GROUPS = [  # (name prefixes, offset mm, start frame, frames to settle)
-        (("Screw_ISO10642-M4x16_Adapter",), UP * 175, 40, 26),
-        (("Screw_ISO10642-M3x8_Window",), UP * 110 + FRONT * 45, 44, 26),
-        (("Screw_ISO4762-M4x12_Hood",), UP * 110, 66, 34),   # leave with the hood
+        (("Screw_ISO10642-M5x16_Adapter",), UP * 175, 40, 26),
+        (("Screw_ISO10642-M5x8_Window",), UP * 110 + FRONT * 45, 44, 26),
+        (("Screw_DIN7984-M5x12_Hood",), UP * 110, 66, 34),   # leave with the hood
         (("Window_Plate", "Cable_Gland"), UP * 110 + FRONT * 28, 56, 30),
         (("Adapter_ISO9409",), UP * 150, 62, 32),
         (("Hood",), UP * 110, 70, 34),
-        (("Housing", "Rail", "Screw_ISO4762-M3x8_Rail", "Cover", "Screw_ISO10642-M3x10_Cover"), BACK * 200, 92, 38),
+        (("Housing", "Rail", "Screw_ISO4762-M3x8_Rail", "Cover", "Screw_ISO10642-M5x12_Cover"), BACK * 200, 92, 38),
     ]
     OPEN_AT, CLOSE_AT = (40, 135), (330, 395)          # explode window, close-up window
     for prefixes, off, f0, dur in GROUPS:

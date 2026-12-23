@@ -1,0 +1,358 @@
+% Source of the project report; numbers <name> are filled in by build_report.py
+\documentclass[11pt,a4paper]{scrartcl}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[ngerman]{babel}
+\usepackage{lmodern,microtype,textcomp,amsmath,graphicx,booktabs,longtable,array,tabularx,siunitx,caption,float}
+\usepackage[a4paper,left=25mm,right=22mm,top=25mm,bottom=24mm]{geometry}
+\usepackage{scrlayer-scrpage}
+\usepackage[hidelinks]{hyperref}
+\sisetup{locale=DE,per-mode=symbol}
+\clearpairofpagestyles
+\ihead{Robotergreifer Bauteil B}
+\ohead{Gruppe 10: Bitsch, Ovdiienko}
+\ifoot{PDE, MRE WS 2026/27}
+\ofoot{\pagemark}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\bild}[2][0.8]{\includegraphics[width=#1\linewidth]{@ROOT@/#2}}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}p{17mm}}
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{20mm}
+{\large Produktdesign und Produktentwicklung, MRE WS 2026/27\par}
+\vspace{12mm}
+{\Huge\bfseries Robotergreifer für Bauteil B\par}
+\vspace{4mm}
+{\Large Projektbericht der Gruppe 10\par}
+\vspace{12mm}
+\bild[0.72]{shared/handover_viktoriia/images/gripper_assembled.png}
+\vfill
+{\large Elias Bitsch \qquad Viktoriia Ovdiienko\par}
+\vspace{4mm}
+FH Technikum Wien
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+\section{Aufgabe und Ergebnis}
+
+Ein Roboter entnimmt Bauteil B alle \SI{5}{s} von einem Pufferband (Höhe \SI{1000}{mm}) und legt es abwechselnd auf die
+Werkstückträger zweier paralleler Förderketten (Höhe \SI{1300}{mm}, waagrechter Abstand \SI{1800}{mm}). Das Teil darf am Band nur seitlich gegriffen werden. Auszuwählen ist der Roboter, zu konstruieren und
+nachzuweisen ist der Greifer mit Backen-Schnellwechsel \cite{angabe}.
+
+Bauteil B: PA~6, $95\times100\times\SI{80}{mm}$, \SI{<<masse_b>>}{kg}, Ra 1,6. Gegriffen wird an den zwei parallelen
+Seitenflächen im Abstand von \SI{70}{mm}.
+
+\begin{table}[H]\centering\small
+\caption{Hauptergebnisse}
+\begin{tabular}{@{}lll@{}}\toprule
+Größe & Ergebnis & Vorgabe bzw.\ Grenze \\ \midrule
+Roboter & ABB IRB 1300-7/1.4 & Reichweite \SI{1400}{mm}, nötig \SI{<<reach>>}{mm} \\
+Roboterzyklus & \SI{<<zyklus>>}{s} & \SI{5.0}{s} \\
+Greifkraft je Backe (Sollwert) & \SI{<<F_soll>>}{N} & Sicherheit $S\ge2$ bei \SI{<<a_real>>}{m/s^2} \\
+Verfügbare Kraft je Backe & \SI{<<F_verf>>}{N} & \SI{<<F_soll>>}{N} \\
+Hub je Backe & \SI{<<hub>>}{mm} & Bauteil mit \SI{5}{mm} Lageabweichung \\
+Masse des Greifers & \SI{<<m_greifer>>}{kg} & mit Bauteil \SI{<<nutzlast>>}{kg} von \SI{7}{kg} Nutzlast \\
+Kleinste Sicherheit gegen Streckgrenze & <<fem_S>> & auch an der Rutschgrenze der Bremse \\
+Analytik gegen FEM (Backe) & höchstens <<v4_max>>\,\% & 5\,\% \\
+Kollisionen im Zyklus & keine & beide Ketten \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\section{Roboterauswahl und Aufstellung}
+
+Die Aufstellung wurde über ein Raster aus Basisversatz und Sockelhöhe untersucht. Für jeden Punkt wurden alle Wegpunkte des Zyklus
+über die geschlossene Rückwärtskinematik geprüft. Gewählt ist ein Sockel von \SI{<<pl_h>>}{mm} mit
+\SI{<<pl_x>>}{mm} Versatz zum Werkstückträger: kleinster Abstand einer Achse zu ihrer Grenze <<pl_m>>$^\circ$, Arm zu <<pl_s>>\,\%
+gestreckt. Der niedrigste mögliche Sockel (\SI{<<low_h>>}{mm}) ließe <<low_m>>$^\circ$ bei <<low_s>>\,\% Streckung.
+
+\begin{figure}[H]\centering
+\bild[0.62]{Elias/01_Robot/figures/placement_map.png}
+\caption{Aufstellungsstudie: kleinster Achsabstand zur Grenze über Basisversatz und Sockelhöhe}
+\end{figure}
+
+\begin{table}[H]\centering\small
+\caption{Kandidaten (Herstellerdaten; Bahngeschwindigkeit aus Achse 1 beim nötigen Radius)}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Roboter & Reichweite [mm] & Nutzlast [kg] & Achse 1 [$^\circ$/s] & $v$ [m/s] \\ \midrule
+<<robots>>
+\bottomrule
+\end{tabular}
+\end{table}
+
+Alle Kandidaten erfüllen Reichweite und Nutzlast. Gewählt ist der ABB IRB 1300-7/1.4: aktuelle Baureihe, kleine Aufstandsfläche und
+im Lastdiagramm nur zu <<diag_use>>\,\% ausgenutzt \cite{abb}. Der Schwerpunkt von Greifer und Bauteil liegt \SI{<<Zcog>>}{mm} vor dem Flansch.
+
+\begin{table}[H]\centering\small
+\caption{Belastung des Roboters durch Greifer und Bauteil}
+\begin{tabular}{@{}lrrr@{}}\toprule
+Prüfung & Wert & Grenze & Ausnutzung \\ \midrule
+<<checks_robot>>
+\bottomrule
+\end{tabular}
+\end{table}
+
+Die Schranke für Achse 4/5 gilt für ein waagrechtes Werkzeug, das im Zyklus nicht vorkommt. Entlang des Zyklus sind es höchstens
+\SI{<<t5>>}{N.m} (<<t5p>>\,\%).
+
+\section{Greifkonzept}
+
+Verglichen wurden vier elektrische Übertragungen auf zwei parallele Backen, bewertet nach VDI~2225 \cite{vdi2225}: Zahnstange mit Ritzel (technische Wertigkeit 0,89),
+Rechts-Links-Spindel (0,72), Parallelogrammgestänge und Keilhaken. Ein Vakuumgreifer scheidet aus, weil die Angabe Greiferzangen mit
+Schnellwechselsystem verlangt.
+
+Zahnstange und Ritzel führen beide Backen gerade und synchron, die Kraft ist über den Hub konstant und lässt sich über den Motorstrom
+einstellen. Das Getriebe ist nicht selbsthemmend, deshalb hält eine spielfreie Permanentmagnetbremse die Backen bei
+Stromausfall.
+
+\begin{figure}[H]\centering
+\bild[0.92]{Viktoriia/01_Concept/konzeptskizze_v1.png}
+\caption{Konzeptskizze}
+\end{figure}
+
+\section{Auslegung}
+
+Die vollständige Handrechnung mit allen Formeln liegt als eigenes Dokument \emph{Handrechnung} bei. Dieser Abschnitt fasst die Ergebnisse zusammen.
+
+\subsection{Greifkraft}
+
+Das Bauteil kann ölig sein. Gerechnet wird mit $\mu=<<mu>>$. Je Backe gilt für Beschleunigung nach oben
+\[ F_G=\frac{S\,m\,(g+a)}{n\,\mu},\qquad n=2. \]
+Mit $S=<<S>>$ \cite{berger} und der mittleren Beschleunigung aus dem Taktzeitbudget von \SI{<<a_hand>>}{m/s^2} folgen \SI{<<F_hand>>}{N}. Der
+wirkliche Bahnverlauf verlangt mehr; das Roboterprogramm begrenzt die Beschleunigung auf \SI{<<a_real>>}{m/s^2}. Daraus folgt der
+Sollwert von \SI{<<F_soll>>}{N} je Backe. Er wird bei der Inbetriebnahme kalibriert.
+
+\begin{table}[H]\centering\small
+\caption{Sicherheit gegen Rutschen beim Sollwert}
+\begin{tabular}{@{}llrr@{}}\toprule
+Fall & Art & $S$ & gefordert \\ \midrule
+<<grip_rows>>
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Antrieb und Nachweise}
+
+Ein Schrittmotor mit Lageregelung (Nanotec ST4118S1404-B) treibt über ein Planetengetriebe ($i=<<i>>$), ein Kegelradpaar 1:1 und ein Ritzel
+$m=1$, $d=\SI{<<d_ritzel>>}{mm}$ zwei Zahnstangen. Verzahnung, Lager und Passfeder sind nach Roloff/Matek \cite{rm} nachgerechnet. Verfügbar sind \SI{<<F_verf>>}{N} je Backe. Die Bremse
+(Kendrion 86\,61103K00) hält \SI{<<brems>>}{N} je Backe.
+
+\begin{table}[H]\centering\small
+\caption{Statische Sicherheiten von Ritzellager und Kugelschiene, Ausnutzung der Getriebewelle}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Fall & $F$ [N] & Lager $s_0$ & Radial Getriebe & Schiene $S_0$ \\ \midrule
+<<over_rows>>
+\bottomrule
+\end{tabular}
+\end{table}
+
+Bei \num{<<grips>>} Mio.\ Griffen in zehn Jahren ist die Kegelradflanke zu <<bevel_use>>\,\% ausgenutzt; die Kugelschiene
+erreicht rechnerisch \SI{<<rail_l10>>}{km} bei einem Bedarf von \SI{<<rail_need>>}{km}. Im Dauerbetrieb erreicht die Motorwicklung etwa \SI{<<t_wick>>}{\celsius} (Grenze
+\SI{130}{\celsius}), die Haube etwa \SI{<<t_haube>>}{\celsius}; sie wird mit einem Warnzeichen für heiße Oberflächen versehen.
+
+\section{Konstruktion}
+
+\begin{figure}[H]\centering
+\bild[0.55]{shared/handover_viktoriia/images/gripper_exploded.png}
+\caption{Aufbau des Greifers}
+\end{figure}
+
+Das Gehäuse aus EN AW-6082 trägt eine Kugelschiene mit zwei hängenden Führungswagen. Jeder Wagen trägt einen Schlitten mit Zahnstange und Backenhalter. Motor,
+Getriebe und Bremse liegen unter einer flachen Haube. Der Anschluss an den Roboter folgt ISO 9409-1-40-4-M6.
+
+\begin{itemize}\setlength\itemsep{1pt}
+\item \textbf{Schnellwechsel:} zwei Zylinderstifte positionieren die Backe, eine Rändelschraube mit Klemmbeschichtung hält sie. Wechsel ohne Werkzeug.
+\item \textbf{Backe:} EN AW-7075, T-Form. Der breite, niedrige Belag aus NBR 70 Shore A nimmt das Moment auf, das der
+unter den Belägen liegende Schwerpunkt des Bauteils erzeugt.
+\item \textbf{Fertigung:} alle Innenecken der Frästeile haben Radien, die Zahnenden sind gefast, das Material um Bohrungen ist mindestens \SI{1.5}{mm} stark.
+\item \textbf{Schmierung:} Kegelradpaar und Zahnstangen werden über einen Anschluss in der Haube nachgeschmiert.
+\item \textbf{Härte:} Härteangaben für alle gehärteten Teile stehen in den Einzelteilzeichnungen.
+\end{itemize}
+
+Alle Teile sind als Volumenmodell mit Werkstoffdichte aufgebaut. Masse \SI{<<m_greifer>>}{kg}, Schwerpunkt vom Flansch
+$x/y/z = <<cog>>$\,mm. Die Durchdringungsprüfung in den Stellungen geschlossen, gegriffen und offen ist ohne Befund.
+
+Die Stückliste (Anhang) umfasst <<n_pos>> Positionen; Bezugsquellen mit Links zu den Kaufteilen stehen in der beiliegenden Excel-Stückliste.
+Die geschätzten Herstellkosten für einen Greifer samt Schaltschrankkomponenten betragen \SI{<<kosten>>}{EUR} ohne USt., Montage und Oberflächenbehandlung, davon
+\SI{<<eigen>>}{EUR} für Eigenfertigungsteile und \SI{<<schrank>>}{EUR} für den Schaltschrank.
+
+\section{Festigkeit der Greiferzange}
+
+\subsection{Analytische Berechnung und Vergleich}
+
+Die Backe wird als Kragbalken mit veränderlichem Querschnitt gerechnet, die Nachgiebigkeit der Einspannung nach Weber. Verglichen wird bei vollem Motorstrom (\SI{<<F_max>>}{N}) mit einem FEM-Modell der Backe
+gleicher Randbedingung.
+
+\begin{table}[H]\centering\small
+\caption{Analytische Rechnung gegen FEM (<<v4_el>>\,000 Elemente)}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Größe & Einheit & Analytik & FEM & Abweichung \\ \midrule
+<<v4_rows>>
+\bottomrule
+\end{tabular}
+\end{table}
+
+Alle drei Größen liegen innerhalb der geforderten 5\,\%. Die Lastausbreitung vom Steg in die Platte ($45^\circ$ ab dem Radienauslauf) wurde nach einem ersten Vergleich mit dieser
+FEM festgelegt; die Durchbiegung ist deshalb eine abgestimmte, die Spannung eine unabhängige Vergleichsgröße.
+
+\subsection{Numerische Berechnung}
+
+Schlitten, Backenhalter und Backe wurden als verbundene Kette mit quadratischen Tetraedern gerechnet (gmsh, CalculiX; <<fem_el>>\,000 Elemente).
+
+\begin{table}[H]\centering\small
+\caption{Backenkette: größte Vergleichsspannung [MPa] / Sicherheit gegen Streckgrenze}
+\begin{tabular}{@{}llrrrrrr@{}}\toprule
+ & Lastfall & $F$ [N] & $u$ [\textmu m] & Neigung [$^\circ$] & Schlitten & Halter & Backe \\ \midrule
+<<fem_rows>>
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\bild[0.55]{Elias/05_FEM/figures/train_lc2_von_mises.png}
+\caption{Vergleichsspannung bei vollem Motorstrom, Verformung 300-fach überhöht}
+\end{figure}
+
+\textbf{Netzkonvergenz (LF2):} Bei der letzten Verfeinerung auf <<conv_el>>\,000 Elemente ändern sich Verzerrungsenergie, Neigung und Verschiebung um
+<<conv_e>>\,\%, <<conv_t>>\,\% und <<conv_u>>\,\%. Die Spitzenspannungen sitzen an scharfen Kanten und steigen mit jeder Verfeinerung. Sie sind kein Nachweiswert,
+der Abstand zur Streckgrenze ist aber groß genug, um den beobachteten Anstieg abzudecken.
+
+\textbf{Neigung:} Mit der Nachgiebigkeit des Führungswagens neigt sich der Belag beim Sollwert um \SI{<<tilt_soll>>}{\degree}, im Not-Halt um
+\SI{<<tilt_stop>>}{\degree}. Der Belag trägt dadurch nicht auf der ganzen Höhe. In der Rutschsicherheit ist das berücksichtigt.
+
+\section{Bewegungsanalyse und Kollisionskontrolle}
+
+Die Zelle wurde in MuJoCo aus denselben Parametern aufgebaut wie das CAD-Modell. Die Bahn bildet die dokumentierte Interpolation der Robotersteuerung nach
+(Gelenkbewegung mit Überschleifzone); mit der Originalsteuerung wurde sie nicht abgeglichen.
+
+\begin{table}[H]\centering\small
+\caption{Zyklus}
+\begin{tabular}{@{}lr@{}}\toprule
+Abschnitt & Dauer [s] \\ \midrule
+<<seg_rows>>
+\midrule
+\textbf{Summe} (Vorgabe 5,0) & \textbf{<<zyklus>>} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Kleinster Abstand von Roboter und Greifer [mm] (Werte ab 500 nicht weiter aufgelöst)}
+\begin{tabular}{@{}lrr@{}}\toprule
+Hindernis & Kette 2 & Kette 1 \\ \midrule
+<<dist_rows>>
+\bottomrule
+\end{tabular}
+\end{table}
+
+Über den ganzen Zyklus gibt es auf beiden Ketten keine Berührung außerhalb des Greifens. Kleinster Abstand einer Achse zu ihrer Grenze entlang der Bahn <<achs>>$^\circ$, größte
+Achsgeschwindigkeit <<tempo>>\,\% des Datenblattwerts.
+
+\begin{figure}[H]\centering
+\bild[0.95]{Elias/04_Simulation/figures/e4_clearance.png}
+\caption{Abstände über den Zyklus, Kette 2}
+\end{figure}
+
+\subsection{Halten des Bauteils}
+
+Im simulierten Zyklus bleibt das Bauteil beim Sollwert in den Backen; die kleinste Sicherheit ist <<S_eff>> beim Anheben (rechnerisch 2,0; der simulierte Roboter
+überschreitet die Sollbeschleunigung kurz). In <<mc_n>> Zyklen mit gestreuter Lage (\SI{\pm5}{mm}), Reibung (0,2 bis 0,3), Kraft
+($\pm5\,\%$) und Masse (bis $+3\,\%$) hielten <<mc_h>>; die kleinste Sicherheit war <<mc_S>>. Von den <<ck_n>> Eckkombinationen hielten <<ck_h>>.
+
+\textbf{Schließen:} schnell bis kurz vor das Teil, dann mit \SI{20}{mm/s}. Die Greifkraft steht nach \SI{<<t_greif>>}{ms}, die größte
+Belagkraft beträgt \SI{<<f_peak>>}{N}. Direktes Schließen ergäbe einen Stoß von \SI{<<f_dir>>}{N}.
+
+\textbf{Not-Halt:} Im ungünstigsten Zeitpunkt wirken bis zu \SI{<<es_a>>}{m/s^2} einschließlich Schwerkraft; nötig sind \SI{<<es_N>>}{N} je Backe, das Teil bleibt gegriffen.
+
+\textbf{Stromausfall:} Ohne Strom öffnet die elastische Vorspannung die Backen in rund \SI{2}{ms}, schneller als die Bremse einfällt (\SI{13}{ms}). Die Steuerung
+hält den Motor deshalb über einen \SI{24}{V}-Puffer bestromt, bis die Bremse geschlossen ist. Fällt der Motorstrom schlagartig aus (z.\,B.\ Bruch des
+Motorkabels), fällt das Teil innerhalb der geschlossenen Zelle.
+
+\subsection{Versorgungsleitung zwischen Greifer und Roboter}
+
+Eine Leitung für Motor, Bremse und Drehgeber (Lapp ÖLFLEX ROBOT 900 DP, \O~\SI{9.1}{mm}) führt von der Verschraubung am Greifer zum Kundenanschluss R2
+am Oberarm und von dort im Arm zum Sockel. Pneumatik gibt es nicht. Für jeden Zeitschritt wurde die Form der frei hängenden Leitung als elastischer Stab mit Eigengewicht
+und Beschleunigung berechnet.
+
+\begin{table}[H]\centering\small
+\caption{Leitung, beide Ketten; in Klammern der kleinste Wert bei halber und doppelter Biegesteifigkeit}
+\begin{tabular}{@{}lrr@{}}\toprule
+Prüfung & Ergebnis & Grenze \\ \midrule
+größter Abstand der Enden bei \SI{<<kab_l>>}{mm} freier Länge & \SI{<<kab_max>>}{mm} & \SI{<<kab_l>>}{mm} \\
+Längenreserve (reißt nicht ab) & \SI{<<kab_res>>}{mm} & \SI{50}{mm} \\
+kleinster Biegeradius & \SI{<<kab_r>>}{mm} (\SI{<<kab_rs>>}{mm}) & \SI{<<kab_rz>>}{mm} \\
+Verdrehung & \SI{<<kab_tor>>}{\degree/m} & \SI{180}{\degree/m} \\
+Abstand zum Roboterarm & \SI{<<kab_robot>>}{mm} & \SI{20}{mm} \\
+Abstand zum Schutzzaun & \SI{<<kab_zaun>>}{mm} & \SI{20}{mm} \\
+kleinster Abstand überhaupt, alle Steifigkeiten & \SI{<<kab_min>>}{mm} & \SI{20}{mm} \\ \bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]\centering
+\bild[1.0]{Elias/04_Simulation/figures/cable.png}
+\caption{Leitung über den Zyklus: Abstand der Enden, Biegeradius, Abstand zur Umgebung}
+\end{figure}
+
+\begin{figure}[H]\centering
+\bild[0.55]{Elias/06_Cell/figures/cell_cable.png}
+\caption{Leitung zwischen Greifer und Anschluss R2 beim Greifen am Band}
+\end{figure}
+
+Annahmen: Biegesteifigkeit der Leitung \SI{0.03}{N.m^2}, Lage und Richtung des Anschlusses R2 am Oberarm. Beide sind vor dem Aufbau am Roboter zu prüfen.
+
+\section{Sicherheit der Zelle}
+
+\begin{table}[H]\centering\small
+\caption{Gefährdungen und Maßnahmen (nach ISO 12100 \cite{iso12100})}
+\begin{tabularx}{\linewidth}{@{}p{42mm}X@{}}\toprule
+Gefährdung & Maßnahme \\ \midrule
+Stoß und Quetschen durch den Roboter & geschlossene Einhausung aus Vollwandplatten; Tür mit Verriegelung und Zuhaltung, Freigabe erst im Stillstand \\
+Hineingreifen am Pufferband & Tunnel um das Band, Öffnung höchstens \SI{120}{mm}, mindestens \SI{850}{mm} lang (ISO 13857 \cite{iso13857}) \\
+Übergreifen der Einhausung & Höchster bewegter Punkt \SI{<<top>>}{mm} bei \SI{2100}{mm} Zaunhöhe: Abdeckung oben mit Vollwandplatten \\
+Roboter verlässt seine Bahn & sicher überwachte Achs- und Raumgrenzen in der Robotersteuerung \\
+Quetschen in den Backen & nur im Einrichtbetrieb erreichbar: reduzierte Geschwindigkeit, Zustimmtaster; Greifkraft \SI{<<F_soll>>}{N} \\
+Herabfallendes Bauteil & Bremse und Pufferung; Restrisiko nur innerhalb der Einhausung \\
+Heiße Haube (\SI{<<t_haube>>}{\celsius}) & Warnzeichen \\ \bottomrule
+\end{tabularx}
+\end{table}
+
+Für die Sicherheitsfunktionen (Türverriegelung, Not-Halt, Raumgrenzen) wird Performance Level d, Kategorie 3 nach ISO 13849-1 angesetzt \cite{iso13849}.
+
+Im Zellenmodell und im Video sind die Seitenwände noch als Gitter dargestellt und die obere Abdeckung ist weggelassen, damit der Roboter sichtbar bleibt.
+
+\textbf{Anhalteweg:} Bei einem Stopp der Kategorie 0 verlässt der Arm seine Bahn. Der Stopp wurde für jeden Zeitpunkt des Zyklus mit den Verzögerungen der ABB-Produktspezifikation
+nachgerechnet. Achse 1 läuft höchstens <<stop_deg>>$^\circ$ nach; der kleinste Abstand zum Zaun beträgt dabei \SI{<<stop_min>>}{mm}, zur Produktionsanlage \SI{<<stop_plant>>}{mm}.
+Die Werte gelten für den programmierten Zyklus. Für Fehlbewegungen mit voller Geschwindigkeit sind die sicher überwachten Raumgrenzen maßgebend. Die Risikobeurteilung ist mit dem Betreiber abzuschließen.
+
+\section{Grenzen der Nachweise}
+
+\begin{itemize}\setlength\itemsep{1pt}
+\item Alle Nachweise sind virtuell. Reibzahl, Belagsteifigkeit und Leitungssteifigkeit sind Literatur- oder Annahmewerte.
+\item Die Streuung in der Robustheitsstudie ist angenommen und keine gemessene Fertigungsverteilung.
+\item Die Simulation rechnet den Kontakt nachgiebig; bewertet wird deshalb Rutschen relativ zu einem Referenzlauf.
+\end{itemize}
+
+\begin{thebibliography}{9}
+\bibitem{angabe} \emph{Projekt-Angabe Virtuelle Produktentwicklung: Robotergreifer}, FH Technikum Wien, MRE WS 2026/27.
+\bibitem{berger} M. Berger, \emph{Material zu den Projektaufgaben -- Greifer Konstruktion}, Technische Universität Chemnitz, 2024.
+\bibitem{rm} H. Wittel, D. Muhs, D. Jannasch und J. Voßiek, \emph{Roloff/Matek Maschinenelemente}, 22. Aufl. Wiesbaden: Springer Vieweg, 2015, doi: 10.1007/978-3-658-09082-1.
+\bibitem{abb} ABB, \emph{Product specification IRB 1300}, 3HAC070393-001, Rev. M, 2023.
+\bibitem{vdi2225} \emph{Konstruktionsmethodik -- Technisch-wirtschaftliches Konstruieren}, VDI-Richtlinie 2225 Blatt 3, 1998.
+\bibitem{iso12100} \emph{Sicherheit von Maschinen -- Allgemeine Gestaltungsleitsätze}, ISO 12100:2010.
+\bibitem{iso13857} Pilz GmbH \& Co. KG, \emph{Sicherheit von Maschinen -- Sicherheitsabstände} (Werte nach EN ISO 13857 und EN ISO 13855). [Online]. Verfügbar: \url{https://www.pilz.com/mam/pilz/content/editors_subsidiaries/tg-de/presentations/booklet_safety_distance.pdf}
+\bibitem{iso13849} \emph{Sicherheit von Maschinen -- Sicherheitsbezogene Teile von Steuerungen}, ISO 13849-1:2023.
+\end{thebibliography}
+
+\appendix
+\section{Stückliste}
+{\footnotesize
+\begin{longtable}{@{}rrp{80mm}p{42mm}r@{}}\toprule
+Pos. & Stk. & Benennung & Werkstoff & Masse [g] \\ \midrule\endhead
+\bottomrule\endfoot
+<<bom_rows>>
+\end{longtable}}
+\end{document}

@@ -1,0 +1,9 @@
+Pos;Qty;Designation;Standard / supplier;Purpose
+1;1;Closed-loop stepper controller, 12-58 V, 3 A / 6 A peak, encoder input, brake output, 4 DI / 2 DO, NanoJ;Nanotec CL4-E-1-12;"drives motor, encoder and brake; current limit = grip force (setpoint 44.5 N per jaw, calibrated at commissioning)"
+2;1;Power supply 24 V DC, 5 A (120 W), DIN rail;Mean Well SDR-120-24;about 2.5x the peak load, recharges the buffer
+3;1;Buffer module 24 V, >= 200 ms at 20 A (> 1 s at the 2 A of the gripper), capacitive;PULS UF20.241;keeps the drive powered on power loss until the brake has closed (04_Simulation/power_fail.py)
+4;1;Circuit breaker 1-pole, C6 A, 230 V AC feed of the power supply;ABB S201-C6;line protection
+5;1;Fuse terminal 24 V with 4 A slow-blow fuse, controller supply;Phoenix Contact UT 4-HESI (5x20) 3046032;protects the hybrid cable and the controller
+6;1;Robot cable 5 x 2 x 0.34 mm2, shielded, OD 9.1 mm, torsion +-180 deg/m, 5 m through the dress pack: 2 pairs motor, 1 pair brake, 2 pairs encoder (5 V / 0 V, A / B);Lapp OELFLEX ROBOT 900 DP 0028136;"fits the SKINTOP M16 on the gripper (4.5 ... 10 mm); bend radius moving >= 15 x OD = 137 mm; encoder index not wired, the controller finds the commutation at power-on"
+7;1;Control cable 4 x 0.25 mm2, shielded, 3 m: OmniCore DO close / open -> CL4-E, CL4-E DO gripped / fault -> OmniCore;LiYCY 4 x 0.25, e.g. Rautronic;24 V I/O handshake, no fieldbus option on the robot needed
+8;10;DIN rail terminal blocks 2.5 mm2 (24 V, 0 V, PE, I/O);Phoenix Contact PT 2,5 3209510;distribution in the cabinet

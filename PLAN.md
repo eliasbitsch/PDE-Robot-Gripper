@@ -4,7 +4,7 @@
 **Group:** 10 · **Part:** B (PA 6, Ra 1.6)
 **Team:** Bitsch Elias · Ovdiienko Viktoriia
 **Course groups:** split (BB-1 / BB-2) - interim report and final submission run **together on BB-2** (decided 19 Oct 2026)
-**Status:** 18 Sep 2026 - proposal, not yet agreed
+**Status:** historical - project plan of 18 Sep 2026 with later notes. Current state: [README.md](README.md) and [docs/HANDOVER.md](docs/HANDOVER.md)
 
 > **Working language is English** - this plan, the repo, folder names and commit
 > messages. Two exceptions, both deliberate: the submission folder names under
@@ -95,7 +95,7 @@ pinion from a catalogue, an industrial drive.
 - Robot: **ABB IRB 1300-7/1.4** (changed 10 Nov 2026 from the IRB 1600-6/1.45: current generation, OmniCore, axis 5 ±130° instead of ±115°; selection calculation and placement study redone 20 Nov 2026: `Elias/01_Robot`)
 - Finding with the IRB 1600: from the floor the sequence was **not executable** because of axis 5 (±115°); hence
   **500 mm pedestal + 100 mm base offset**. With the IRB 1300 (±130°) axis 5 stays below 91° and 200 mm would do;
-  500 mm is kept for the larger axis margin (20.6° instead of 12.5°).
+  500 mm is kept for the larger axis margin (20.6° instead of 13.7°).
 
 ### Vacuum was considered and rejected
 
@@ -170,7 +170,7 @@ MuJoCo is the better fit:
   real argument in the report.
 - **Headless rendering** in good quality → images for the report and the video
   come out of the same run
-- **It already runs.** `sim/aufstellung.py` and `sim/ablauf.py` work, including
+- **It already runs.** `legacy/sim/aufstellung.py` and `legacy/sim/ablauf.py` work, including
   Levenberg-Marquardt IK with configuration continuity.
 
 Against MuJoCo, Gazebo here has only downsides: heavier, ROS-dependent, on
@@ -258,8 +258,8 @@ the **later** dates - one extra week before each:
 
 | | Date | Note |
 |---|---|---|
-| 🔴 **Interim report** | **Thu 3 Dec 2026, 17:50, on site** | BB-2 instead of BB-1 (26 Nov) |
-| 🔴 **Final review** | **Fri 22 Jan 2027, 17:50, on site** | BB-2 instead of BB-1 (15 Jan) |
+| **Interim report** | **Thu 3 Dec 2026, 17:50, on site** | BB-2 instead of BB-1 (26 Nov) |
+| **Final review** | **Fri 22 Jan 2027, 17:50, on site** | BB-2 instead of BB-1 (15 Jan) |
 
 Only one person per group has to be present. Mail to Saliger sent 19 Oct,
 confirmed by her on 19 Oct.
@@ -276,8 +276,8 @@ We put our packages behind the lectures, not in front of them:
 | Sat 24 Oct | Assemblies, data exchange | Lands right inside the CAD phase |
 | Wed 4 Nov | Digital validation, simulation | Directly before the simulation phase |
 | Wed 2 Dec | CAE-CAD-CAP-CAM process chain | - |
-| **Thu 3 Dec** | **Interim report** (BB-2) | 🔴 |
-| **Fri 22 Jan** | **Final review, Q&A** (BB-2) | 🔴 |
+| **Thu 3 Dec** | **Interim report** (BB-2) | |
+| **Fri 22 Jan** | **Final review, Q&A** (BB-2) | |
 
 ### Milestones
 
@@ -287,11 +287,11 @@ We put our packages behind the lectures, not in front of them:
 | **M1 - Concept fixed** | Sun 4 Oct | Robot chosen (E1), gripping concept + sketch (V1), force calculated (V2) → **design freeze** | both |
 | **M2 - CAD closes** | Sun 1 Nov | Jaws (V3) and body (E2) designed separately, assembly closes without collisions, interface frozen | both |
 | **M3 - Proofs** | Sun 22 Nov | Analytical done (V4), FEM computed incl. mesh convergence (E5), both paths compared, deviation ≤ 5 % | both |
-| 🔴 **Interim report** | **Thu 3 Dec** | Presentation: concept, sizing, CAD, first proofs | both |
+| **Interim report** | **Thu 3 Dec** | Presentation: concept, sizing, CAD, first proofs | both |
 | **M4 - Drawing + simulation + print** | Sun 20 Dec | Cell assembly (E7), assembly drawing + BOM (E3), MuJoCo sequence + grip analysis + collision log + video (E4), jaw printed and measured (V5) | parallel |
 | *Christmas break* | 21 Dec - 3 Jan | - | - |
 | **M5 - Merge** | Sun 11 Jan | Documentation merged, cross-review, ZIP packed | both |
-| 🔴 **Final review** | **Fri 22 Jan** | ZIP uploaded, on-site date | both |
+| **Final review** | **Fri 22 Jan** | ZIP uploaded, on-site date | both |
 
 **Buffer:** 11 days before the interim report, 11 days before the final review
 (milestones kept, the BB-2 week went into buffer). The FEM chain still sits **before** the interim report and
@@ -335,7 +335,7 @@ These need clearing early, because they get expensive later:
    the dovetail slot takes the moment. Size guide length and clearance so the
    jaws stay parallel under 44.5 N and under the motor's maximum force. [Rail size 12; tilt criterion in `Elias/05_FEM/tilt_check.py`]
 6. ~~**Onshape FEM.**~~ **Cleared 11 Nov 2026:** FEM runs in the scripted
-   gmsh + CalculiX chain (`fem/`), not in Onshape.
+   gmsh + CalculiX chain (`Elias/05_FEM`), not in Onshape.
 7. **Onshape licence.** The free plan makes documents public. For student work
    that is usually fine, but it should be a conscious choice - the education
    plan is free and private.
@@ -391,7 +391,7 @@ PDE/
 ├─ shared/           ← parameters, templates, submission ZIP
 │  ├─ submission/    ← final structure per Fig. 2 - German names, prescribed
 │  └─ references/
-├─ cad/ fem/ sim/    ← existing script chain (preliminary work, kept as reference)
+├─ legacy/           ← preliminary script chain, not maintained
 └─ PLAN.md
 ```
 

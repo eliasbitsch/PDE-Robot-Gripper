@@ -70,7 +70,7 @@ def camera(u, centre, span):
 
 
 def fmt(v, nd=1):
-    return f"{v:.{nd}f}".replace(".", ",")
+    return f"{v:.{nd}f}"
 
 
 def legend(dr, F1, F2, seat_max, mid_dev):
@@ -78,16 +78,16 @@ def legend(dr, F1, F2, seat_max, mid_dev):
     k = H / 1080
     x0, y0, bw, bh = 48 * k, H - 230 * k, 420 * k, 22 * k
     dr.rounded_rectangle((x0 - 24 * k, y0 - 70 * k, x0 + bw + 24 * k, H - 36 * k), 14 * k, fill=(12, 12, 14, 175))
-    dr.text((x0, y0 - 56 * k), "Querversatz von Bauteil B", font=F1, fill=(240, 240, 240))
+    dr.text((x0, y0 - 56 * k), "lateral offset of part B", font=F1, fill=(240, 240, 240))
     for i in range(int(bw)):
         u = i / (bw - 1)
         dr.line((x0 + i, y0, x0 + i, y0 + bh), fill=tuple(int(255 * v) for v in CREAM + (RED - CREAM) * u))
     dr.text((x0, y0 + bh + 4 * k), "0 mm", font=F2, fill=(200, 200, 200))
     dr.text((x0 + bw - 70 * k, y0 + bh + 4 * k), f"{fmt(OFF_MAX)} mm", font=F2, fill=(200, 200, 200))
-    dr.text((x0, y0 + 64 * k), f"auf dem Band: bis ±{fmt(OFF_MAX)} mm", font=F2, fill=(235, 235, 235))
-    dr.text((x0, y0 + 96 * k), f"in den Backen: max. {fmt(seat_max, 2)} mm", font=F2, fill=(235, 235, 235))
+    dr.text((x0, y0 + 64 * k), f"on the belt: up to ±{fmt(OFF_MAX)} mm", font=F2, fill=(235, 235, 235))
+    dr.text((x0, y0 + 96 * k), f"in the jaws: max. {fmt(seat_max, 2)} mm", font=F2, fill=(235, 235, 235))
     if mid_dev is not None:
-        dr.text((x0, y0 + 128 * k), f"mittlere Zelle jetzt: {fmt(mid_dev, 2)} mm", font=F2, fill=(255, 200, 120))
+        dr.text((x0, y0 + 128 * k), f"centre cell now: {fmt(mid_dev, 2)} mm", font=F2, fill=(255, 200, 120))
 
 
 def main(nx=10, ny=10):

@@ -1,6 +1,6 @@
 """Rough concept: wedge-hook gripper (only to compare the size with the rack-and-pinion versions).
 
-fc.sh concepts/wedge_hook.py  ->  out_concepts/wedge_hook/*.stl, wedge_hook.step, wedge_hook.json (mass, bounding box)
+scripts/fcrun.py concepts/wedge_hook.py  ->  out_concepts/wedge_hook/*.stl, wedge_hook.step, wedge_hook.json (mass, bounding box)
 
 A piston (bore 20) on the gripper axis moves the wedge vertically; its flanks (30 deg) drive both jaw slides along x
 in a guide slot of the housing: wedge down = open, up = close, 10 mm per jaw need 17.3 mm of piston stroke. The jaws

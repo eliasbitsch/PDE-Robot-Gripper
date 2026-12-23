@@ -36,7 +36,6 @@ The GIFs come from `Elias/02_CAD_Body/render_media.py` (PyVista, headless) and a
 | Design decisions | [../../Elias/02_CAD_Body/CAD_PLAN.md](../../Elias/02_CAD_Body/CAD_PLAN.md) | D1-D10, manufacturing and assembly order |
 | Catalogue sources | [../../Elias/02_CAD_Body/vendor/SOURCES.md](../../Elias/02_CAD_Body/vendor/SOURCES.md) | links to the data sheets |
 | Calculation template (marimo, units, live recalculation) | [../calc_template/demo.py](../calc_template/demo.py) | `pip install marimo pint matplotlib`, then `marimo edit demo.py` |
-| Live to-do list with timeline (tick items off there) | https://claude.ai/artifact/3gQTn4NuiM27SdwwwSC6XU#viktoriia | shared with you as editor |
 | FEM pipeline (gmsh + CalculiX), to play with | [../../Elias/05_FEM/](../../Elias/05_FEM/README.md) | `marimo edit fem_notebook.py`: change load, mesh, clamp and compare with your V4 |
 | Existing force estimate | [../../Viktoriia/02_Sizing/greifkraft_abschaetzung.tex](../../Viktoriia/02_Sizing/greifkraft_abschaetzung.tex) | starting point for V2, still with mu = 0.5 |
 
@@ -53,7 +52,7 @@ Y = 0 through the jaws and the flange axis. d = travel per jaw from the closed e
 | Gripped width / contact area | 70 mm / 6200 mm² |
 | Cycle time | 5 s, of which 2.0 s per transfer move |
 | Path acceleration / peak speed | 2.05 m/s² / 1.37 m/s |
-| Safety factor (VDI 2860) | S = 2 |
+| Safety factor (Berger, RWE lecture ROE_3 sheet 87) | S = 2 |
 | Friction NBR pad on PA 6, **oily part** | mu = 0.2 (design value, source needed) |
 | Robot | ABB IRB 1300-7/1.4, gripper mass 2.54 kg, COG 67 mm below the flange |
 
@@ -64,9 +63,9 @@ Y = 0 through the jaws and the flange axis. d = travel per jaw from the closed e
 | Motor | Nanotec ST4118S1404-B, holding torque 0.20 Nm |
 | Gearbox | Nanotec GP42-S1-7-SR, i = 7.07, eta = 0.90, perm. shaft load 305 N radial / 890 N axial |
 | Brake | Nanotec BRAKE-BWA-0,35-5, 0.35 Nm, spring-applied, 24 V |
-| Bevel pair | Mädler m = 1, z = 20, i = 1, b = 5 mm, C45 |
+| Bevel pair | KHK SMSG1.5-20 R/L, m = 1.5, z = 20, i = 1, S45C, teeth 50 ... 60 HRC |
 | Pinion | m = 1, z = 20, d = 20 mm, b = 10 mm, on the shaft, 16MnCr5 case hardened |
-| Racks | Mädler m = 1, 10 x 12 mm, C45, 35 and 14 teeth (different lengths, offset pinion) |
+| Racks | KHK SRF1-500, m = 1, 10 x 12 mm, S45C, teeth >= 50 HRC, 35 and 14 teeth (different lengths, offset pinion) |
 | Bearings | 2 x DIN 625 608-2Z (8 x 22 x 7), centres at z = 3.5 and z = 13 |
 | Pinion mesh | teeth z = -11 ... -1 (load at z ≈ -6, overhung below the lower bearing) |
 | Bevel mesh | on top of the shaft, contact roughly at z ≈ 24 (check in drive_train.step) |
@@ -91,7 +90,7 @@ Deadlines are proposals; M3 (22 Nov) is fixed in the plan.
 - [ ] **Dynamic load case**: path acceleration 2.05 m/s², plus an emergency stop of the IRB 1300 (take the braking deceleration from the ABB product manual or argue a value)
 - [ ] **Surface pressure** pad on PA 6
 - [ ] **Tooth root and flank strength** pinion/rack (DIN 3990 or Roloff/Matek), both at 35.7 N and at 63.6 N
-- [ ] **Bevel gear** check at the same torque (Mädler permissible torque table is enough)
+- [ ] **Bevel gear** check at the same torque (KHK permissible torque table is enough)
 - [ ] **Tilting moment on the guide**: grip force at pad centre (z = -77.5) against carriage (z ≈ -8, y = -32.5) -> compare with MT0 / ML0, static safety
 - [ ] **Bearing check 608-2Z**: static (DIN ISO 76, s0) is decisive, since the shaft only swings about 80°; one sentence on the dynamic life
 - [ ] **Gearbox shaft load** from the bevel pinion against 305 N / 890 N

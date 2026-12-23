@@ -21,13 +21,12 @@ def _():
 @app.cell
 def _(mo):
     mo.md(r"""
-    # Jaw train FEM - slide + jaw holder + mock jaw
+    # Jaw train FEM - slide + jaw holder + T-jaw
     **Robot gripper, part B (PA 6) - group 10 - Ovdiienko / Bitsch**
 
 
     Right side of the gripper. The slide is fixed on its contact patch with the ball carriage, slide, holder and
-    jaw are bonded, the load acts on the pad area of the jaw. The jaw is a **mock** until Viktoriia's jaw (V3)
-    exists; it only carries the pad load into the holder at the right place.
+    jaw are bonded, the load acts on the pad area of the jaw. The jaw is the T-jaw of the final model.
 
     The last results are shown straight away. **Run** meshes once and solves all five load cases
     (about 5 min at 3 mm, longer when finer - plug the laptop in).

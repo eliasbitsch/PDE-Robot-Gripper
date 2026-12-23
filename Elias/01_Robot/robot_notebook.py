@@ -113,7 +113,7 @@ from axis 1 alone at that radius.
 |---|---|---|---|---|---|---|---|---|
 {_rows}
 
-All industrial candidates qualify; the UR10e is short on reach and speed. **IRB 1300-7/1.4** because it is the
+Every candidate without a ✗ qualifies. **IRB 1300-7/1.4** because it is the
 current ABB generation (OmniCore, 220 × 220 mm footprint, 27 % shorter cycle times than the IRB 1600 per ABB), has
 the fastest axis 1 of the list, and its load diagram is met with ≥ 30 % margin everywhere.
 """)

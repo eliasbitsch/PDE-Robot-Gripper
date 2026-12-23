@@ -1,0 +1,1143 @@
+{
+ "cycle_time": 4.483482917596779,
+ "budget": 5.0,
+ "any_contact": false,
+ "chain_2": {
+  "chain": "chain_2",
+  "a6_place_deg": -20.556045219583467,
+  "cycle_time": 4.483482917596779,
+  "budget": 5.0,
+  "segments": [
+   {
+    "segment": "close on the belt",
+    "t_start": 0.0,
+    "duration": 0.4,
+    "loaded": true,
+    "a_lim": null
+   },
+   {
+    "segment": "lift",
+    "t_start": 0.4,
+    "duration": 0.22001784740735286,
+    "loaded": true,
+    "a_lim": 4.96
+   },
+   {
+    "segment": "transfer (loaded)",
+    "t_start": 0.6200178474073529,
+    "duration": 1.863790444252989,
+    "loaded": true,
+    "a_lim": 4.96
+   },
+   {
+    "segment": "lower onto the carrier",
+    "t_start": 2.483808291660342,
+    "duration": 0.2200356800856161,
+    "loaded": true,
+    "a_lim": 4.96
+   },
+   {
+    "segment": "open",
+    "t_start": 2.703843971745958,
+    "duration": 0.2,
+    "loaded": false,
+    "a_lim": null
+   },
+   {
+    "segment": "lift (empty)",
+    "t_start": 2.903843971745958,
+    "duration": 0.12652848810531886,
+    "loaded": false,
+    "a_lim": 15.0
+   },
+   {
+    "segment": "transfer back (empty)",
+    "t_start": 3.030372459851277,
+    "duration": 1.3265922240762766,
+    "loaded": false,
+    "a_lim": 15.0
+   },
+   {
+    "segment": "lower around the next part",
+    "t_start": 4.356964683927553,
+    "duration": 0.1265182336692264,
+    "loaded": false,
+    "a_lim": 15.0
+   }
+  ],
+  "collision_log": [
+   {
+    "segment": "close on the belt",
+    "obstacle": "fence_left",
+    "min_mm": 461.0046868118522,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "fence_right",
+    "min_mm": 461.00402564780904,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "plant",
+    "min_mm": 500.0,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "belt",
+    "min_mm": 32.999999801029524,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "chain_1",
+    "min_mm": 500.0,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "chain_2",
+    "min_mm": 500.0,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "carrier",
+    "min_mm": 500.0,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "carrier_1",
+    "min_mm": 500.0,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "pedestal",
+    "min_mm": 448.7055886886745,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 0.0
+   },
+   {
+    "segment": "lift",
+    "obstacle": "fence_left",
+    "min_mm": 461.0046868118522,
+    "t": 0.4
+   },
+   {
+    "segment": "lift",
+    "obstacle": "fence_right",
+    "min_mm": 461.0040256478089,
+    "t": 0.46
+   },
+   {
+    "segment": "lift",
+    "obstacle": "plant",
+    "min_mm": 500.0,
+    "t": 0.4
+   },
+   {
+    "segment": "lift",
+    "obstacle": "belt",
+    "min_mm": 32.999999801029524,
+    "t": 0.4
+   },
+   {
+    "segment": "lift",
+    "obstacle": "chain_1",
+    "min_mm": 500.0,
+    "t": 0.4
+   },
+   {
+    "segment": "lift",
+    "obstacle": "chain_2",
+    "min_mm": 500.0,
+    "t": 0.4
+   },
+   {
+    "segment": "lift",
+    "obstacle": "carrier",
+    "min_mm": 500.0,
+    "t": 0.4
+   },
+   {
+    "segment": "lift",
+    "obstacle": "carrier_1",
+    "min_mm": 500.0,
+    "t": 0.4
+   },
+   {
+    "segment": "lift",
+    "obstacle": "pedestal",
+    "min_mm": 447.54726091961254,
+    "t": 0.62
+   },
+   {
+    "segment": "lift",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 0.4
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "fence_left",
+    "min_mm": 100.24470569259456,
+    "t": 2.0500178474073527
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "fence_right",
+    "min_mm": 101.68448953207253,
+    "t": 1.6500178474073528
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "plant",
+    "min_mm": 150.02876049178283,
+    "t": 2.480017847407353
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "belt",
+    "min_mm": 92.9999998010298,
+    "t": 0.6200178474073529
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "chain_1",
+    "min_mm": 428.9896414473089,
+    "t": 1.450017847407353
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "chain_2",
+    "min_mm": 123.00791795204489,
+    "t": 2.480017847407353
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "carrier",
+    "min_mm": 93.00791795204512,
+    "t": 2.480017847407353
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "carrier_1",
+    "min_mm": 422.6577817476084,
+    "t": 1.4400178474073528
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "pedestal",
+    "min_mm": 433.56928583678143,
+    "t": 1.3600178474073528
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 0.6200178474073529
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "fence_left",
+    "min_mm": 217.02906162248752,
+    "t": 2.5938082916603418
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "fence_right",
+    "min_mm": 500.0,
+    "t": 2.483808291660342
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "plant",
+    "min_mm": 149.37605617169504,
+    "t": 2.5938082916603418
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "belt",
+    "min_mm": 500.0,
+    "t": 2.483808291660342
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "chain_1",
+    "min_mm": 472.7386223442802,
+    "t": 2.483808291660342
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "chain_2",
+    "min_mm": 62.99999983638327,
+    "t": 2.703808291660342
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "carrier",
+    "min_mm": 32.999999836383466,
+    "t": 2.703808291660342
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "carrier_1",
+    "min_mm": 461.8634708637723,
+    "t": 2.483808291660342
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "pedestal",
+    "min_mm": 443.6455779353414,
+    "t": 2.483808291660342
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 2.483808291660342
+   },
+   {
+    "segment": "open",
+    "obstacle": "fence_left",
+    "min_mm": 217.323148815787,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "fence_right",
+    "min_mm": 500.0,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "plant",
+    "min_mm": 149.99999641188032,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "belt",
+    "min_mm": 500.0,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "chain_1",
+    "min_mm": 472.8775164123575,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "chain_2",
+    "min_mm": 62.999999801030214,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "carrier",
+    "min_mm": 32.99999980103041,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "carrier_1",
+    "min_mm": 462.0243806319817,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "pedestal",
+    "min_mm": 443.64921025190387,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "fence_left",
+    "min_mm": 217.03055578586378,
+    "t": 2.973843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "fence_right",
+    "min_mm": 500.0,
+    "t": 2.903843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "plant",
+    "min_mm": 149.38237178255335,
+    "t": 2.963843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "belt",
+    "min_mm": 500.0,
+    "t": 2.903843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "chain_1",
+    "min_mm": 472.73936259287467,
+    "t": 3.023843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "chain_2",
+    "min_mm": 62.999999801030214,
+    "t": 2.903843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "carrier",
+    "min_mm": 32.99999980103041,
+    "t": 2.903843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "carrier_1",
+    "min_mm": 461.86432839843377,
+    "t": 3.023843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "pedestal",
+    "min_mm": 443.64559711133467,
+    "t": 3.023843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 2.903843971745958
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "fence_left",
+    "min_mm": 100.23887892048693,
+    "t": 3.310372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "fence_right",
+    "min_mm": 101.68595615907832,
+    "t": 3.6203724598512768
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "plant",
+    "min_mm": 149.99999641188012,
+    "t": 3.030372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "belt",
+    "min_mm": 93.14492098939354,
+    "t": 4.350372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "chain_1",
+    "min_mm": 428.93683122377524,
+    "t": 3.760372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "chain_2",
+    "min_mm": 122.99999980103004,
+    "t": 3.030372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "carrier",
+    "min_mm": 92.99999980103026,
+    "t": 3.030372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "carrier_1",
+    "min_mm": 422.6782748677694,
+    "t": 3.770372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "pedestal",
+    "min_mm": 433.5685936999516,
+    "t": 3.840372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 3.030372459851277
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "fence_left",
+    "min_mm": 461.0046868118522,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "fence_right",
+    "min_mm": 461.00402564780904,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "plant",
+    "min_mm": 500.0,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "belt",
+    "min_mm": 33.318382932971296,
+    "t": 4.476964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "chain_1",
+    "min_mm": 500.0,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "chain_2",
+    "min_mm": 500.0,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "carrier",
+    "min_mm": 500.0,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "carrier_1",
+    "min_mm": 500.0,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "pedestal",
+    "min_mm": 447.547260919573,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 4.356964683927553
+   }
+  ],
+  "worst_unexpected": {
+   "segment": "transfer (loaded)",
+   "obstacle": "belt",
+   "min_mm": 92.9999998010298,
+   "t": 0.6200178474073529
+  },
+  "axis_margin_min": [
+   20.556045219583467,
+   28.800673209260296,
+   16.13990171631753,
+   230.0,
+   22.28309228980595,
+   379.44395478041656
+  ],
+  "axis_speed_use_max": [
+   0.8000913600829361,
+   0.8000247360275486,
+   0.43977704742342905,
+   0.0,
+   0.17678128132768847,
+   0.061469116704563585
+  ],
+  "any_contact": false
+ },
+ "chain_1": {
+  "chain": "chain_1",
+  "a6_place_deg": 20.556045219583467,
+  "cycle_time": 4.483482917596779,
+  "budget": 5.0,
+  "segments": [
+   {
+    "segment": "close on the belt",
+    "t_start": 0.0,
+    "duration": 0.4,
+    "loaded": true,
+    "a_lim": null
+   },
+   {
+    "segment": "lift",
+    "t_start": 0.4,
+    "duration": 0.22001784740735286,
+    "loaded": true,
+    "a_lim": 4.96
+   },
+   {
+    "segment": "transfer (loaded)",
+    "t_start": 0.6200178474073529,
+    "duration": 1.863790444252989,
+    "loaded": true,
+    "a_lim": 4.96
+   },
+   {
+    "segment": "lower onto the carrier",
+    "t_start": 2.483808291660342,
+    "duration": 0.2200356800856161,
+    "loaded": true,
+    "a_lim": 4.96
+   },
+   {
+    "segment": "open",
+    "t_start": 2.703843971745958,
+    "duration": 0.2,
+    "loaded": false,
+    "a_lim": null
+   },
+   {
+    "segment": "lift (empty)",
+    "t_start": 2.903843971745958,
+    "duration": 0.12652848810531886,
+    "loaded": false,
+    "a_lim": 15.0
+   },
+   {
+    "segment": "transfer back (empty)",
+    "t_start": 3.030372459851277,
+    "duration": 1.3265922240762766,
+    "loaded": false,
+    "a_lim": 15.0
+   },
+   {
+    "segment": "lower around the next part",
+    "t_start": 4.356964683927553,
+    "duration": 0.1265182336692264,
+    "loaded": false,
+    "a_lim": 15.0
+   }
+  ],
+  "collision_log": [
+   {
+    "segment": "close on the belt",
+    "obstacle": "fence_left",
+    "min_mm": 461.0046868118522,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "fence_right",
+    "min_mm": 461.00402564780904,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "plant",
+    "min_mm": 500.0,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "belt",
+    "min_mm": 32.999999801029524,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "chain_1",
+    "min_mm": 500.0,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "chain_2",
+    "min_mm": 500.0,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "carrier",
+    "min_mm": 500.0,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "carrier_1",
+    "min_mm": 500.0,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "pedestal",
+    "min_mm": 448.7055886886745,
+    "t": 0.0
+   },
+   {
+    "segment": "close on the belt",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 0.0
+   },
+   {
+    "segment": "lift",
+    "obstacle": "fence_left",
+    "min_mm": 461.0046868118522,
+    "t": 0.4
+   },
+   {
+    "segment": "lift",
+    "obstacle": "fence_right",
+    "min_mm": 461.0040256478089,
+    "t": 0.46
+   },
+   {
+    "segment": "lift",
+    "obstacle": "plant",
+    "min_mm": 500.0,
+    "t": 0.4
+   },
+   {
+    "segment": "lift",
+    "obstacle": "belt",
+    "min_mm": 32.999999801029524,
+    "t": 0.4
+   },
+   {
+    "segment": "lift",
+    "obstacle": "chain_1",
+    "min_mm": 500.0,
+    "t": 0.4
+   },
+   {
+    "segment": "lift",
+    "obstacle": "chain_2",
+    "min_mm": 500.0,
+    "t": 0.4
+   },
+   {
+    "segment": "lift",
+    "obstacle": "carrier",
+    "min_mm": 500.0,
+    "t": 0.4
+   },
+   {
+    "segment": "lift",
+    "obstacle": "carrier_1",
+    "min_mm": 500.0,
+    "t": 0.4
+   },
+   {
+    "segment": "lift",
+    "obstacle": "pedestal",
+    "min_mm": 447.54726091961254,
+    "t": 0.62
+   },
+   {
+    "segment": "lift",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 0.4
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "fence_left",
+    "min_mm": 101.65432472940861,
+    "t": 1.6500178474073528
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "fence_right",
+    "min_mm": 99.76748263949729,
+    "t": 1.270017847407353
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "plant",
+    "min_mm": 150.02782773528858,
+    "t": 2.480017847407353
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "belt",
+    "min_mm": 92.9999998010298,
+    "t": 0.6200178474073529
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "chain_1",
+    "min_mm": 123.00791795204489,
+    "t": 2.480017847407353
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "chain_2",
+    "min_mm": 428.9835934335746,
+    "t": 1.450017847407353
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "carrier",
+    "min_mm": 422.6662987705255,
+    "t": 1.4400178474073528
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "carrier_1",
+    "min_mm": 93.00791795204512,
+    "t": 2.480017847407353
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "pedestal",
+    "min_mm": 433.5692858367815,
+    "t": 1.3600178474073528
+   },
+   {
+    "segment": "transfer (loaded)",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 0.6200178474073529
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "fence_left",
+    "min_mm": 500.0,
+    "t": 2.483808291660342
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "fence_right",
+    "min_mm": 224.98349037025605,
+    "t": 2.5938082916603418
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "plant",
+    "min_mm": 149.37605617169504,
+    "t": 2.5938082916603418
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "belt",
+    "min_mm": 500.0,
+    "t": 2.483808291660342
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "chain_1",
+    "min_mm": 62.99999983638327,
+    "t": 2.703808291660342
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "chain_2",
+    "min_mm": 470.1598497805521,
+    "t": 2.483808291660342
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "carrier",
+    "min_mm": 459.6212018417252,
+    "t": 2.483808291660342
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "carrier_1",
+    "min_mm": 32.999999836383466,
+    "t": 2.703808291660342
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "pedestal",
+    "min_mm": 443.64557793534146,
+    "t": 2.483808291660342
+   },
+   {
+    "segment": "lower onto the carrier",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 2.483808291660342
+   },
+   {
+    "segment": "open",
+    "obstacle": "fence_left",
+    "min_mm": 500.0,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "fence_right",
+    "min_mm": 225.2776032937035,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "plant",
+    "min_mm": 149.99999641188012,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "belt",
+    "min_mm": 500.0,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "chain_1",
+    "min_mm": 62.999999801030214,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "chain_2",
+    "min_mm": 470.29697144092404,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "carrier",
+    "min_mm": 459.7804397718813,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "carrier_1",
+    "min_mm": 32.99999980103041,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "pedestal",
+    "min_mm": 443.64921025190404,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "open",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 2.703843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "fence_left",
+    "min_mm": 500.0,
+    "t": 2.903843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "fence_right",
+    "min_mm": 224.98498039718572,
+    "t": 2.973843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "plant",
+    "min_mm": 149.38237178255335,
+    "t": 2.963843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "belt",
+    "min_mm": 500.0,
+    "t": 2.903843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "chain_1",
+    "min_mm": 62.999999801030214,
+    "t": 2.903843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "chain_2",
+    "min_mm": 470.1605805916899,
+    "t": 3.023843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "carrier",
+    "min_mm": 459.6220504747284,
+    "t": 3.023843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "carrier_1",
+    "min_mm": 32.99999980103041,
+    "t": 2.903843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "pedestal",
+    "min_mm": 443.64559711133467,
+    "t": 3.023843971745958
+   },
+   {
+    "segment": "lift (empty)",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 2.903843971745958
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "fence_left",
+    "min_mm": 101.6504703703825,
+    "t": 3.6203724598512768
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "fence_right",
+    "min_mm": 99.82462800016833,
+    "t": 3.920372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "plant",
+    "min_mm": 149.99999641188012,
+    "t": 3.030372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "belt",
+    "min_mm": 93.14492098939353,
+    "t": 4.350372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "chain_1",
+    "min_mm": 122.99999980103004,
+    "t": 3.030372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "chain_2",
+    "min_mm": 428.9410809652195,
+    "t": 3.760372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "carrier",
+    "min_mm": 422.6731526167451,
+    "t": 3.770372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "carrier_1",
+    "min_mm": 92.99999980103026,
+    "t": 3.030372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "pedestal",
+    "min_mm": 433.5685936999517,
+    "t": 3.840372459851277
+   },
+   {
+    "segment": "transfer back (empty)",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 3.030372459851277
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "fence_left",
+    "min_mm": 461.0046868118522,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "fence_right",
+    "min_mm": 461.00402564780904,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "plant",
+    "min_mm": 500.0,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "belt",
+    "min_mm": 33.318382932971296,
+    "t": 4.476964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "chain_1",
+    "min_mm": 500.0,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "chain_2",
+    "min_mm": 500.0,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "carrier",
+    "min_mm": 500.0,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "carrier_1",
+    "min_mm": 500.0,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "pedestal",
+    "min_mm": 447.547260919573,
+    "t": 4.356964683927553
+   },
+   {
+    "segment": "lower around the next part",
+    "obstacle": "floor",
+    "min_mm": 500.0,
+    "t": 4.356964683927553
+   }
+  ],
+  "worst_unexpected": {
+   "segment": "transfer (loaded)",
+   "obstacle": "belt",
+   "min_mm": 92.9999998010298,
+   "t": 0.6200178474073529
+  },
+  "axis_margin_min": [
+   20.556045219583467,
+   28.800673209260296,
+   16.13990171631753,
+   230.0,
+   22.28309228980595,
+   379.44395478041656
+  ],
+  "axis_speed_use_max": [
+   0.8000913600829361,
+   0.8000247360275486,
+   0.43977704742342905,
+   0.0,
+   0.17678128132768847,
+   0.061469116704563585
+  ],
+  "any_contact": false
+ }
+}

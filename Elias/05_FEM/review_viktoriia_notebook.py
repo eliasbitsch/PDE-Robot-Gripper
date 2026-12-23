@@ -115,7 +115,7 @@ def _(P, V4C, mo, np, plt, v4, v4_store):
     _fig.tight_layout()
     _old = v4["FEM"]
     mo.vstack([mo.md("\n".join(_rows)), _fig,
-               mo.md(f"V4 still quotes the FEM of the old mock jaw (σ {_old['sigma_check']} MPa, {_old['w_rigid']} / "
+               mo.md(f"V4 still quotes the FEM of the old placeholder jaw (σ {_old['sigma_check']} MPa, {_old['w_rigid']} / "
                      f"{_old['w_std']} µm); the table above uses the V3 jaw. Peak von Mises of the V3 jaw (finest mesh): "
                      f"**{v4_store[min(v4_store, key=float)]['standard']['vm_peak']:.1f} MPa** - her R1 pocket corners.")])
     return (an,)
@@ -410,7 +410,7 @@ Her notebook: `Viktoriia/06_Review/review_elias_response.py`.
 Without the pocket the beam meets the FEM within 5 %. With the pocket the FEM sits between "rims fully carrying"
 and "rims not carrying": the 1 mm rims work only about half. This is a 3D effect of the pocket that beam theory cannot
 see; it is not a shear problem. Result for the report: V4 is validated within 5 % on the plain bar, and for the
-pocketed jaw the two beam bounds bracket the FEM (±7.5 %). No model parameter is tuned to hit 5 %.
+pocketed jaw the two beam bounds bracket the FEM (±7.5 %).
 """)
     return
 

@@ -1,8 +1,8 @@
-"""Load cases for the jaw train FEM (slide + jaw holder + mock jaw, one jaw side).
+"""Load cases for the jaw train FEM (slide + jaw holder + T-jaw, one jaw side).
 
 python load_cases.py      prints the table that goes into the report.
 
-The jaw is a mock until Viktoriia's jaw (V3) exists: it only carries the pad load into the holder at the
+The jaw is the T-jaw of the final model. It carries the pad load into the holder at the
 right place. All forces act at the pad centre, per jaw; signs in the gripper frame (CAD_PLAN.md):
 x = grip direction (positive = towards the part for the left jaw), y = along the robot path, z = up.
 """
@@ -59,7 +59,7 @@ PARTS = {"slide": "EN AW-6082 T6", "holder": "EN AW-6082 T6", "jaw": "EN AW-7075
 BC = [
     "slide: fixed on its contact face with the ball carriage (carriage taken as rigid, steel vs aluminium)",
     "slide - holder and holder - jaw: bonded (screws and dowels preloaded, no gap opening checked here)",
-    "load: uniform traction on the pad area of the mock jaw, resultant at the pad centre",
+    "load: uniform traction on the pad area of the jaw, resultant at the pad centre",
 ]
 
 # Acceptance criteria

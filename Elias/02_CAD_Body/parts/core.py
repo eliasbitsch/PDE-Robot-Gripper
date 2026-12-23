@@ -165,6 +165,7 @@ def housing_body():
         tools += [cylz(2.6, P.PLATE_T - 5.0, P.PLATE_T + 1, x, y) for x, y in D.bracket_screws()]   # HELICOIL M5 x 1 d (STI 5.2), 2 mm floor
         tools += [cylz(2.75, -1, P.PLATE_T + 1, x, y) for x, y in D.hood_screws()]                   # hood M5 from below
         tools += [cylz(4.5, -1, P.HOOD_SCREW_CBORE, x, y) for x, y in D.hood_screws()]                # DIN 7984 head
+        tools += [cylz(r, -1, z, x, y) for x, y in D.encoder_support_screws() for r, z in ((2.75, P.PLATE_T + 1), (4.5, P.HOOD_SCREW_CBORE))]
     else:
         from parts import pneumatic as PN
         tools += PN.plate_tools()
@@ -440,3 +441,20 @@ def rack_dowel(side):
     px, py = rack_pin(side)
     z0 = P.SLIDE_Z_TOP - P.SLIDE_T
     return cylz(1.5, z0, z0 + 14.0, px, py)
+
+
+def thread_insert(x, y, z0, length):
+    """HELICOIL plus M5 (wire thread insert, DIN 8140) as a sleeve between the tapped hole and the screw core."""
+    return cylz(2.59, z0, z0 + length, x, y).cut(cylz(2.15, z0 - 1, z0 + length + 1, x, y))
+
+
+BRUSH_X0, BRUSH_BODY, BRUSH_H, BRUSH_L = 69.0, 8.0, 6.0, 42.0      # aluminium holder 8 x 6 [assumed], cut to 42
+
+
+def brush_strip(side):
+    """Strip brush under the cover at the outer end of each holder slot: 10 mm PA bristles point at the holder and
+    close the opening it leaves on its 10 mm of travel."""
+    z1 = P.POCKET_Z - P.COVER_T
+    body = box(side * BRUSH_X0, side * (BRUSH_X0 + BRUSH_BODY), -BRUSH_L / 2, BRUSH_L / 2, z1 - BRUSH_H, z1)
+    hair = box(side * (BRUSH_X0 - 10.0), side * BRUSH_X0, -BRUSH_L / 2, BRUSH_L / 2, z1 - 3.0, z1 - 1.0)
+    return body.fuse(hair)

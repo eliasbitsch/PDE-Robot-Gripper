@@ -30,7 +30,7 @@ SCALE = 0.5                                        # 1:2
 LW_THICK, LW_THIN = 0.5, 0.25                      # mm, ISO 128 line widths
 PT = 72 / 25.4                                     # points per mm
 FONT = "DejaVu Sans"
-DATE = "2026-12-12"
+DATE = "2026-12-23"
 DRAWING_NO = "PDE-G10-E3-001"
 TITLE = "Robotergreifer für Bauteil B"
 SUBTITLE = "Baugruppe, elektrischer Antrieb (Zahnstange/Ritzel)"
@@ -390,7 +390,7 @@ def sheet1(pdf):
              "Hinweise", "Dargestellt in Greifstellung (Beläge 70 mm); Hub 2 x 10 mm",
              f"Masse {json.load(open(os.path.join(CAD, 'out', 'checks.json')))['mass_kg']:.2f} kg; Stückliste auf Blatt 2".replace(".", ","), "Schrauben ISO 4762 / ISO 10642 / DIN 7984, 8.8, mittelfest gesichert; Rändelschraube mit Polyamid-Klemmbeschichtung",
              "Schmierung: Kegelradstufe über Verschlussschraube DIN 908 M8x1 in der Haube, Zahnstangen durch die Halterschlitze",
-             "Verzahnung: Ritzelwelle 16MnCr5 einsatzgeh. 58...62 HRC, Zahnstangen C45 induktionsgeh. >= 50 HRC, Zahnenden 0,3x45°"]
+             "Verzahnung: Ritzelwelle 16MnCr5 einsatzgeh. 58...62 HRC, Zahnstangen S45C induktionsgeh. >= 50 HRC, Zahnenden 0,3x45°"]
     for i, s in enumerate(notes):
         sh.text(x0, y0 + 40 - i * 4.6, s, 3.5 if s not in ("Passungen", "Hinweise") else 3.8,
                 weight="bold" if s in ("Passungen", "Hinweise") else "normal")
@@ -403,7 +403,7 @@ def sheet2(pdf):
     rows = list(csv.reader(open(os.path.join(CAD, "out", "bom.csv"), encoding="utf-8"), delimiter=";"))
     head, body = rows[0], rows[1:]
     import de
-    body = [[r[0], r[1], de.designation(r[2]), de.supplier(r[3]), de.material(r[4]), r[5]] for r in body]
+    body = [[r[0], r[1], de.designation(r[2]), de.supplier(r[3]), de.material(r[4]), r[5].replace(".", ",")] for r in body]
     cols = [(22, "Pos.", 10), (32, "Menge", 12), (45, "Benennung", 146), (191, "Norm / Hersteller", 92), (283, "Werkstoff", 78), (361, "Masse [g]", 20)]
     top = H - 22
     sh.text(22, top + 3, "Stückliste (ISO 7573) zur Baugruppe " + DRAWING_NO, 5, weight="bold")

@@ -1,0 +1,278 @@
+{
+ "https://www.sp-spareparts.com/en/p/r044421301-bosch-rexroth": {
+  "list": "bom",
+  "pos": "13",
+  "designation": "Ball carriage SLS size 12, long, preload",
+  "status": "blocked"
+ },
+ "https://buerklin.com/en/p/lapp/cable-glands/53111010/12H6804": {
+  "list": "bom",
+  "pos": "14",
+  "designation": "Cable gland SKINTOP ST-M 16x1.5, clamping range 4.5 ... 10 mm",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Rillenkugellager-608-2Z-abgedichtet-SKF-1063704.html": {
+  "list": "bom",
+  "pos": "15",
+  "designation": "Deep groove ball bearing 608-2Z",
+  "status": "ok"
+ },
+ "https://www.nanotec.com/eu/de/produkte/8466-high-resolution-magnetic-encoder": {
+  "list": "bom",
+  "pos": "16",
+  "designation": "Magnetic encoder NME2 (on the brake), for the external closed-loop controller",
+  "status": "ok"
+ },
+ "https://eltra-trade.com/products/bosch-rexroth-r044520331": {
+  "list": "bom",
+  "pos": "17",
+  "designation": "Miniature ball rail size 12, L = 125, T1 = 12.5",
+  "status": "ok"
+ },
+ "https://de.rs-online.com/web/p/gummimatten/2035139": {
+  "list": "bom",
+  "pos": "18",
+  "designation": "Pad plate, rubber-metal (steel 3 + NBR 70 Sh A 3)",
+  "status": "blocked"
+ },
+ "https://www.kendrion.com/en/productfinder/group/product/brakes/86-61103k00-0002": {
+  "list": "bom",
+  "pos": "19",
+  "designation": "Permanent-magnet brake 86 61103K00, 24 V, 0.4 N*m, zero backlash, hub bore 5",
+  "status": "ok"
+ },
+ "https://www.nanotec.com/eu/de/produkte/2725-gp42-s1-7-sr": {
+  "list": "bom",
+  "pos": "20",
+  "designation": "Planetary gearbox GP42-S1-7-SR",
+  "status": "ok"
+ },
+ "https://catalog.khkgears.us/item/racks/steel-racks-w-machined-ends-srf/srf1-500": {
+  "list": "bom",
+  "pos": "21",
+  "designation": "Rack m = 1, 10 x 12, 14 teeth, cut to 44.0, tooth ends chamfered",
+  "status": "ok"
+ },
+ "https://catalog.khkgears.us/item/miter-gears/ground-spiral-miter-gears-smsg/smsg1-5-20l": {
+  "list": "bom",
+  "pos": "23",
+  "designation": "Spiral miter gear m = 1.5, z = 20, left hand, bore 8 H7 + key 2, hub turned to D16, faced to mounting dist. 19",
+  "status": "ok"
+ },
+ "https://catalog.khkgears.us/item/miter-gears/ground-spiral-miter-gears-smsg/smsg1-5-20r": {
+  "list": "bom",
+  "pos": "24",
+  "designation": "Spiral miter gear m = 1.5, z = 20, right hand, bore 8 H7 + keyway 2 JS9 for the gearbox shaft key, M4 set screw, hub turned to D16 x 5",
+  "status": "ok"
+ },
+ "https://www.nanotec.com/eu/de/produkte/250-st4118-schrittmotor-nema-17": {
+  "list": "bom",
+  "pos": "25",
+  "designation": "Stepper motor ST4118S1404-B, long B shaft through brake and encoder",
+  "status": "ok"
+ },
+ "https://www.enobi.de/buersten/gerade-streifenbuersten/en0210": {
+  "list": "bom",
+  "pos": "26",
+  "designation": "Strip brush, aluminium holder, PA 6 bristles 10 mm, cut to 42, at the holder slots of the cover",
+  "status": "blocked"
+ },
+ "https://www.hoffmann-group.com/AT/de/hoa/p/082810-M5": {
+  "list": "bom",
+  "pos": "27",
+  "designation": "Wire thread insert HELICOIL plus M5 x 1 d, top plate for the drive bracket screws",
+  "status": "ok"
+ },
+ "https://www.hoffmann-group.com/AT/de/hoa/p/082812-M5": {
+  "list": "bom",
+  "pos": "28",
+  "designation": "Wire thread insert HELICOIL plus M5 x 1.5 d, hood seat for the adapter screws",
+  "status": "ok"
+ },
+ "https://ehorst.de/en/Hexagon-socket-screw-DIN-7984-08-8-M-5x12-mm-galvanised-1163326.html": {
+  "list": "bom",
+  "pos": "29",
+  "designation": "DIN 7984 M5x12",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Senkschraube-ISK-ISO-10642-08-8-M-3x6-mm-roh-1131626.html": {
+  "list": "bom",
+  "pos": "30",
+  "designation": "ISO 10642 M3x6",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Senkschraube-ISK-ISO-10642-08-8-M-5x12-mm-verzinkt-DIN-7991-1053145.html": {
+  "list": "bom",
+  "pos": "31",
+  "designation": "ISO 10642 M5x12",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Senkschraube-ISK-ISO-10642-08-8-M-5x16-mm-verzinkt-DIN-7991-1053146.html": {
+  "list": "bom",
+  "pos": "32",
+  "designation": "ISO 10642 M5x16",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Senkschraube-ISK-ISO-10642-08-8-M-5x8-mm-verzinkt-DIN-7991-1053143.html": {
+  "list": "bom",
+  "pos": "33",
+  "designation": "ISO 10642 M5x8",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Gewindestift-DIN-916-45H-M-4x4-mm-roh-Ringschneide-1226884.html": {
+  "list": "bom",
+  "pos": "34",
+  "designation": "ISO 4029 M4x4",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Innensechskantschraube-DIN-912-8-8-M-3x10-mm-verzinkt-1052844.html": {
+  "list": "bom",
+  "pos": "35",
+  "designation": "ISO 4762 M3x10",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Innensechskantschraube-DIN-912-8-8-M-3x8-mm-verzinkt-1052843.html": {
+  "list": "bom",
+  "pos": "36",
+  "designation": "ISO 4762 M3x8",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Innensechskantschraube-DIN-912-8-8-M-4x12-mm-verzinkt-1052855.html": {
+  "list": "bom",
+  "pos": "37",
+  "designation": "ISO 4762 M4x12",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Innensechskantschraube-DIN-912-8-8-M-5x10-mm-verzinkt-1052867.html": {
+  "list": "bom",
+  "pos": "38",
+  "designation": "ISO 4762 M5x10",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Innensechskantschraube-DIN-912-8-8-M-5x30-mm-verzinkt-1052874.html": {
+  "list": "bom",
+  "pos": "39",
+  "designation": "ISO 4762 M5x30",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Innensechskantschraube-DIN-912-8-8-M-5x6-mm-verzinkt-1052868.html": {
+  "list": "bom",
+  "pos": "40",
+  "designation": "ISO 4762 M5x6",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Innensechskantschraube-DIN-912-8-8-M-6x10-mm-verzinkt-1052889.html": {
+  "list": "bom",
+  "pos": "41",
+  "designation": "ISO 4762 M6x10",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Zylinderstifte-DIN-6325-3-0x14-mm-gehaertet-Passung-m6-1055695.html": {
+  "list": "bom",
+  "pos": "42",
+  "designation": "ISO 8734 3x14",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Zylinderstifte-DIN-6325-4-0x12-mm-gehaertet-Passung-m6-1055702.html": {
+  "list": "bom",
+  "pos": "43",
+  "designation": "ISO 8734 4x12",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Zylinderstifte-DIN-6325-6-0x14-mm-gehaertet-Passung-m6-1055711.html": {
+  "list": "bom",
+  "pos": "44",
+  "designation": "ISO 8734 6x14",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/en/Raendelschraube-flach-DIN-653-M5-20-Stahl-brueniert-5-8-1210868.html": {
+  "list": "bom",
+  "pos": "45",
+  "designation": "Knurled thumb screw DIN 653 M5x20 with polyamide locking patch DIN 267-28 (jaw retention, by hand)",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/en/Passfeder-DIN-6885-A-2x2x12-mm-1291937.html": {
+  "list": "bom",
+  "pos": "46",
+  "designation": "Parallel key DIN 6885 A 2 x 2 x 12 (bevel wheel)",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Sicherungsring-DIN-471-A-8x0-8-Federstahl-1075088.html": {
+  "list": "bom",
+  "pos": "47",
+  "designation": "Retaining ring DIN 471 8 x 0.8 (fixed bearing, shaft)",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Sicherungsring-DIN-472-I-22x1-0-Federstahl-1075184.html": {
+  "list": "bom",
+  "pos": "48",
+  "designation": "Retaining ring DIN 472 22 x 1 (fixed bearing, bore)",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/en/Verschlussschraube-Stahl-DIN-908-ST-M8X1-A-1224717.html": {
+  "list": "bom",
+  "pos": "49",
+  "designation": "Screw plug DIN 908 M8x1, grease port over the bevel pair",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Kupferdichtring-08x12x1-0-DIN-7603-A-1123857.html": {
+  "list": "bom",
+  "pos": "50",
+  "designation": "Sealing ring DIN 7603 A 8 x 12 x 1 (grease port)",
+  "status": "ok"
+ },
+ "https://www.ehorst.de/Passscheibe-DIN-988-blank-PS-8x14x0-5-mm-1075364.html": {
+  "list": "bom",
+  "pos": "51",
+  "designation": "Shim ring DIN 988 8 x 14 x 0.1 / 0.2 / 0.5 (set the bevel mesh)",
+  "status": "ok"
+ },
+ "https://nanotec.com/us/en/products/2695-cl4-e-1-12": {
+  "list": "bom_cabinet",
+  "pos": "1",
+  "designation": "Closed-loop stepper controller, 12-58 V, 3 A / 6 A peak, encoder input, brake output, 4 DI / 2 DO, NanoJ",
+  "status": "ok"
+ },
+ "https://www.digikey.de/en/products/detail/mean-well-usa-inc/SDR-120-24/7706556": {
+  "list": "bom_cabinet",
+  "pos": "2",
+  "designation": "Power supply 24 V DC, 5 A (120 W), DIN rail",
+  "status": "blocked"
+ },
+ "https://www.digikey.ie/en/products/detail/puls-lp/UF20-241/6591523": {
+  "list": "bom_cabinet",
+  "pos": "3",
+  "designation": "Buffer module 24 V, >= 200 ms at 20 A (> 1 s at the 2 A of the gripper), capacitive",
+  "status": "blocked"
+ },
+ "https://www.zaehlerschrank24.de/abb-leitungsschutzschalter-s201-c6-1polig-6ka.html": {
+  "list": "bom_cabinet",
+  "pos": "4",
+  "designation": "Circuit breaker 1-pole, C6 A, 230 V AC feed of the power supply",
+  "status": "ok"
+ },
+ "https://www.buerklin.com/en/PHOENIX-CO-3046032/p/60P5686": {
+  "list": "bom_cabinet",
+  "pos": "5",
+  "designation": "Fuse terminal 24 V with 4 A slow-blow fuse, controller supply",
+  "status": "ok"
+ },
+ "https://www.buerklin.com/en/p/lapp/control-cables/0028136/33P5081": {
+  "list": "bom_cabinet",
+  "pos": "6",
+  "designation": "Robot cable 5 x 2 x 0.34 mm2, shielded, OD 9.1 mm, torsion +-180 deg/m, 5 m through the dress pack: 2 pairs motor, 1 pair brake, 2 pairs encoder (5 V / 0 V, A / B)",
+  "status": "ok"
+ },
+ "https://www.buerklin.com/en/p/-/control-cables/liycy-04x0-25-grau/94F3234": {
+  "list": "bom_cabinet",
+  "pos": "7",
+  "designation": "Control cable 4 x 0.25 mm2, shielded, 3 m: OmniCore DO close / open -> CL4-E, CL4-E DO gripped / fault -> OmniCore",
+  "status": "ok"
+ },
+ "https://buerklin.com/en/p/phoenix-contact/series-terminals/3209510/09H8800": {
+  "list": "bom_cabinet",
+  "pos": "8",
+  "designation": "DIN rail terminal blocks 2.5 mm2 (24 V, 0 V, PE, I/O)",
+  "status": "ok"
+ }
+}

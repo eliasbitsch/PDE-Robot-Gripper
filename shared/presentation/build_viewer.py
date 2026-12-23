@@ -43,8 +43,10 @@ def assembly_order():
     return ns["ASSEMBLY"]
 
 
-def b(pos):
-    r = BOM[str(pos)]
+def b(name):
+    """BOM line of the first position whose designation starts with name (positions change with the model)"""
+    r = next(r for r in BOM.values() if r["Designation"].startswith(name))
+    pos = r["Pos"]
     mat = f", {r['Material']}" if r["Material"].strip() not in ("-", "") else ""
     return f"pos. {pos}: {r['Qty']} × {r['Designation']} ({r['Standard / supplier']}{mat})"
 
@@ -63,52 +65,52 @@ GROUPS = {  # group -> (colour, label)
 
 # cards: (id, group, title, part prefixes, kind/what, why, key values, notebook section)
 CARDS = [
-    ("housing", "body", "Gear housing", ("Housing",), b(5),
+    ("housing", "body", "Gear housing", ("Housing",), b("Gear housing"),
      "Carries everything: rail, both bearings of the pinion shaft and the gearbox. Milled from one block of the "
      "standard machining alloy.",
-     [f"length {P.HOUSING_X:.0f} mm (grew from 164 mm: brake and encoder bracket on both sides, kept symmetric)",
-      f"wall {P.WALL:.0f} mm - the M3 cover screws sit on the wall centre line",
+     [f"length {P.HOUSING_X:.0f} mm (brake and encoder at one end, kept symmetric)",
+      f"wall {P.WALL:.0f} mm",
       f"top plate {P.PLATE_T:.0f} mm (thinned on 11 Nov; the bearings sit in a boss above it)",
       f"at least {P.WALL_MIN} mm of material around every hole, checked for every own part",
       f"{g('Housing'):.0f} g"], "4"),
-    ("hood", "body", "Drive hood", ("Hood",), b(4),
+    ("hood", "body", "Drive hood", ("Hood",), b("Drive hood"),
      "Closes the drive train and carries the robot adapter. The adapter screws go into wire thread inserts, because "
      "a thread in aluminium that is opened again and again wears out.",
-     [b(40), f"{g('Hood'):.0f} g"], "4"),
-    ("cover", "body", "Bottom cover", ("Cover",), b(1),
+     [b("Wire thread insert HELICOIL plus M5 x 1.5"), f"{g('Hood'):.0f} g"], "4"),
+    ("cover", "body", "Bottom cover", ("Cover", "Brush_"), b("Bottom cover"),
      "Closes the housing from below; the two slots let the jaw holders through. Brush strips in the slots keep oil "
      "and dirt from the oily parts out of the rail.",
-     [b(42), "ISO 10642 countersunk screws: the underside stays flat", f"{g('Cover'):.0f} g"], "4"),
-    ("window", "body", "Cable window and gland", ("Window_Plate", "Cable_Gland"), b(2) + "; " + b(12),
+     [b("Strip brush"), "ISO 10642 countersunk screws: the underside stays flat", f"{g('Cover'):.0f} g"], "4"),
+    ("window", "body", "Cable window and gland", ("Window_Plate", "Cable_Gland"), b("Cable window plate") + "; " + b("Cable gland"),
      "The motor, brake and encoder cable leaves the hood through a sealed gland in the side window.",
      ["SKINTOP M16 × 1.5: strain relief and seal in one part"], "4"),
-    ("adapter", "flange", "Robot adapter ISO 9409-1-40-4-M6", ("Adapter_ISO9409",), b(9),
+    ("adapter", "flange", "Robot adapter ISO 9409-1-40-4-M6", ("Adapter_ISO9409",), b("Robot adapter"),
      "The standard flange of the ABB IRB 1300: any tool with this flange fits, and the dowel pin fixes the angle so "
      "the gripper always sits the same way on the robot.",
      [f"Ø {P.ADAPTER_D:.0f} mm, {P.ADAPTER_T:.0f} mm thick, spigot Ø {P.ISO_SPIGOT_D:.0f} × {P.ISO_SPIGOT_H} mm",
-      b(43), b(44), "to the hood: 4 × ISO 10642 M4x16 countersunk from the top, into wire thread inserts",
+      b("ISO 4762 M6x10"), b("ISO 8734 6x14"), "to the hood: 4 × ISO 10642 M5x16 countersunk from the top, into wire thread inserts",
       f"gripper + part {ROBOT['payload']['mass']:.2f} kg of the robot's 7 kg"], "4"),
-    ("motor", "drive", "Stepper motor", ("Motor",), b(23),
+    ("motor", "drive", "Stepper motor", ("Motor",), b("Stepper motor"),
      "The motor current sets the grip force: limit the current and the gripper can never squeeze harder than "
      "intended. Closed loop: the encoder tells the controller where the jaws are.",
      [f"holding torque {P.MOTOR_T_HOLD} N·m (NEMA 17)",
       f"available at the jaws at full current, all losses: {P.F_JAW_AVAIL:.1f} N per jaw against the setpoint "
       f"{P.F_GRIP_SET:.1f} N", "the current limit is set to the setpoint"], "3"),
-    ("brake", "drive", "Permanent-magnet brake", ("Brake",), b(17),
+    ("brake", "drive", "Permanent-magnet brake", ("Brake", "Screw_ISO10642-M3x6_Brake"), b("Permanent-magnet brake"),
      "On a power failure the grip force would be gone in about 2 ms and the part would fall. The brake holds the "
      "drive; it must be free of play, because every degree of play at the motor shaft releases grip force.",
      [f"holding torque {P.BRAKE_T} N·m",
       f"allowed play at the motor shaft: {BRAKE['play_allowed_deg_S1']:.2f}° before nothing is left against the weight",
       "the spring brake BWA we had first allowed up to 2° → replaced by this zero-backlash brake (review 21 Nov)",
       "brake-first shutdown: the brake closes before the motor current drops (MuJoCo, power_fail.py)"], "6"),
-    ("encoder", "drive", "Encoder", ("Encoder",), b(14),
+    ("encoder", "drive", "Encoder", ("Encoder", "Screw_DIN7984-M5x12_Encoder"), b("Magnetic encoder"),
      "Closes the loop for the stepper: the controller knows the motor angle and so the jaw position.",
      [], "4"),
-    ("gearbox", "drive", "Planetary gearbox", ("Gearbox", "Bracket"), b(18) + "; " + b(3),
+    ("gearbox", "drive", "Planetary gearbox", ("Gearbox", "Bracket"), b("Planetary gearbox") + "; " + b("Drive bracket"),
      "Multiplies the small motor torque so the pinion reaches the grip force; the bracket holds the motor-brake "
      "stack beside it.",
      [f"ratio i = {P.GEAR_I}, efficiency η = {P.GEAR_ETA}", f"{g('Gearbox') + g('Bracket'):.0f} g with the bracket"], "3"),
-    ("bevel", "gear", "Spiral bevel pair", ("Bevel_Pinion", "Bevel_Wheel"), b(21) + "; " + b(22),
+    ("bevel", "gear", "Spiral bevel pair", ("Bevel_Pinion", "Bevel_Wheel"), b("Spiral miter gear m = 1.5, z = 20, left") + "; " + b("Spiral miter gear m = 1.5, z = 20, right"),
      "Turns the drive by 90°: the motor lies flat along the housing instead of standing on top of it - a short "
      "gripper keeps the payload lever and the wrist torque small.",
      [f"m = 1 pair (before 21 Nov) used {bev_old['rows']['datasheet']['use_surface'] * 100:.0f} % of its allowed "
@@ -116,53 +118,52 @@ CARDS = [
       f"built m = 1.5 pair: {bev_new['rows']['datasheet']['use_surface'] * 100:.0f} % of {bev_new['t_surf']} N·m",
       "DIN 988 shim rings under the wheel hub set the mesh at assembly"], "4"),
     ("pinion", "gear", "Pinion shaft with bearings", ("Pinion_Shaft", "Bearing_608", "Circlip", "Key_", "Shim_", "Setscrew"),
-     b(8) + "; " + b(13),
+     b("Pinion shaft") + "; " + b("Deep groove"),
      "One pinion drives both racks. Fixed-loose bearing: the upper 608 is held by the two retaining rings, the lower "
      "one can slide, so heat and tolerances cannot jam the shaft.",
      [f"m = {P.MODUL}, z = {P.Z_RITZEL} → d = {P.PINION_D:.0f} mm; z = 20 lies above the undercut limit of 17 teeth",
-      "case-hardened 16MnCr5 teeth", b(37), b(38), b(36)], "4"),
-    ("racks", "gear", "Racks", ("Rack_",), b(19) + "; " + b(20),
+      "case-hardened 16MnCr5 teeth", b("Retaining ring DIN 471"), b("Retaining ring DIN 472"), b("Parallel key")], "4"),
+    ("racks", "gear", "Racks", ("Rack_",), b("Rack m = 1, 10 x 12, 14") + "; " + b("Rack m = 1, 10 x 12, 35"),
      "Rack and pinion keep the jaws parallel and the force constant over the whole stroke; with one pinion between "
      "two racks the jaws always move together, so the part is centred.",
      [f"m = 1, 10 × 12 mm (DIN 867 profile), screwed through ±{P.RACK_SLOT:.0f} mm slots along the stroke",
       f"stroke {P.D_OPEN:.0f} mm per jaw: pads {2 * (P.PAD_X0 + P.D_OPEN):.0f} mm apart when open, 70 mm part"], "2"),
-    ("rail", "guide", "Ball rail and carriages", ("Rail", "Carriage_"), b(15) + "; " + b(11),
+    ("rail", "guide", "Ball rail and carriages", ("Rail", "Carriage_"), b("Miniature ball rail") + "; " + b("Ball carriage"),
      "A preloaded ball rail guides both jaws without play and takes the moments of the jaw lever.",
      [f"size 12: static load safety S0 5.1 - 7.8 (Rexroth asks 5 - 8; size 9 gave only 2.5 - 3.7) ({sheet('rexroth_s0')})",
       f"C0 {P.CARRIAGE_C0:.0f} N, Mt0 {P.CARRIAGE_MT0} N·m, ML0 {P.CARRIAGE_ML0} N·m per carriage ({sheet('rexroth_size12')})",
       f"rail L = {P.RAIL_L:.0f} mm, pitch {P.RAIL_PITCH:.0f} mm"], "4"),
-    ("slides", "guide", "Slides", ("Slide_",), b(10),
+    ("slides", "guide", "Slides", ("Slide_",), b("Slide"),
      "Connect carriage, rack and jaw holder on each side.",
      [f"{P.SLIDE_EDGE} mm wider than the carriage on each side, so the M3 counterbores keep a wall",
       f"{g('Slide_') / 2:.0f} g each"], "4"),
     ("holders", "jaw", "Jaw holders and quick change", ("Holder_", "Thumbscrew_", "Dowel_ISO8734-4x12"),
-     b(7) + "; " + b(35) + "; " + b(34),
+     b("Jaw holder") + "; " + b("Knurled thumb") + "; " + b("ISO 8734 4x12"),
      "Jaws can be changed by hand: two dowels locate the jaw, a knurled thumb screw from outside holds it against "
      "pulling off - no tool, no loose parts.",
      [f"holder {P.HOLDER_T_TOP:.0f} / {P.HOLDER_T_LOW:.0f} mm thick above / below the cover, {P.HOLDER_W:.0f} mm wide "
-      "(2 mm wall beside the screw counterbores)", "to the slide: 2 × ISO 4762 M4x25 per side",
+      "(2 mm wall beside the screw counterbores)", "to the slide: 2 × ISO 4762 M5x30 per side",
       "the thumb screw replaced a spring plunger that sat in the wrong direction (review 23 Nov)"], "4"),
-    ("jaw", "jaw", "T-jaw", ("Jaw_",), b(6),
+    ("jaw", "jaw", "T-jaw", ("Jaw_",), b("Jaw"),
      "The wide, low pad sits on the flat zone of part B. Its centre of mass is below the pads, so when the robot "
      "accelerates the part wants to twist; the wide pad gives the friction a long lever against that twist.",
      [f"web {P.JAW_T:.0f} × {P.JAW_W:.0f} mm, {P.JAW_W_PAD:.0f} mm wide at the pad",
       f"FEM at full current ({F2:.1f} N): {TRAIN['parts']['jaw']['vm_peak']:.1f} MPa in the jaw, safety "
       f"{TRAIN['parts']['jaw']['safety']:.0f}; pad tilt {TRAIN['tilt_deg']:.3f}°",
       "EN AW-7075 T6: high strength, light - the jaws move with every grip", f"{g('Jaw_') / 2:.0f} g each"], "5"),
-    ("pad", "jaw", "Pad plate", ("PadPlate_", "Pad_", "Screw_ISO4762-M3x6_Pad", "Washer_"), b(16),
+    ("pad", "jaw", "Pad plate", ("PadPlate_", "Pad_", "Screw_ISO4762-M5x6_Pad"), b("Pad plate"),
      "NBR is oil resistant and grips oily PA 6. Vertical grooves let the oil run off the contact face.",
      [f"steel {P.PAD_PLATE_T:.0f} mm + NBR 70 Shore A {P.PAD_T:.0f} mm, pad face {P.PAD_W:.0f} mm wide",
       f"grooves {P.PAD_GROOVE[0]} mm wide, {P.PAD_GROOVE[1]} mm deep, every {P.PAD_GROOVE[2]:.0f} mm",
       f"design friction µ = {P.MU_OILY} (oily part); µ = {P.MU_PAD_EXPECTED} expected with the grooves, to be measured",
-      "2 × ISO 4762 M3x6 from the back: the pad can be replaced"], "3"),
-    ("screws", "std", "Standard parts", ("Screw_", "Dowel_ISO8734-3x14"),
+      "2 × ISO 4762 M5x6 from the back: the pad can be replaced"], "3"),
+    ("screws", "std", "Standard parts", ("Screw_", "Dowel_ISO8734-3x14", "Insert_", "Plug_", "Seal_"),
      "ISO 4762 socket head cap screws, ISO 10642 countersunk screws, ISO 8734 dowel pins, ISO 4029 set screws - all "
      "strength class 8.8 or better",
-     "Only standard sizes M3 and M4 (M6 at the robot flange, M5 thumb screws), all off the shelf. Countersunk "
-     "screws wherever a face must stay flat (cover, window, adapter); dowel pins wherever a part must come back to "
-     "exactly the same place (racks, jaws, flange).",
-     [f"{BOM['30']['Qty']} × ISO 4762 M3x8, {BOM['28']['Qty']} × M3x10, {BOM['31']['Qty']} × M4x12, "
-      f"{BOM['32']['Qty']} × M4x25", "M3 for plates on 7 mm walls, M4 for the loaded joints (gearbox, hood, holders)",
+     "M5 wherever the joint allows it; M3 and M4 only where the bought part gives the thread (rail, carriages, racks, gearbox, brake). "
+     "Countersunk screws wherever a face must stay flat (cover, window, adapter); dowel pins wherever a part must come "
+     "back to exactly the same place (racks, jaws, flange).",
+     [b(n) for n in ("ISO 4762 M3x8", "ISO 4762 M3x10", "ISO 4762 M4x12", "ISO 4762 M5x30")] + [
       "wire thread inserts where screws in aluminium are opened often (hood, top plate)"], "4"),
 ]
 

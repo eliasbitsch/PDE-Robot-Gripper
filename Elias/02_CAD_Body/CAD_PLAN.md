@@ -1,6 +1,6 @@
 # CAD Plan - 2-finger rack-and-pinion gripper
 
-Status: 10 Nov 2026, proposal. Replaces "Onshape is the leading CAD model" in PLAN.md § 2.
+Status: built, last change 23 Dec 2026 (first version 10 Nov 2026). Replaces "Onshape is the leading CAD model" in PLAN.md § 2.
 
 ## 1. Decisions
 
@@ -11,7 +11,7 @@ Status: 10 Nov 2026, proposal. Replaces "Onshape is the leading CAD model" in PL
 | D3 | Standard parts | **Standard or catalogue part wherever one exists**, from large, well-known (preferably German) manufacturers, metric; own parts only where the geometry is specific to part B or to our layout | Shorter BOM, ratings come from datasheets instead of own proofs, cheaper to justify. |
 | D4 | Guide | **Miniature ball rail size 12, one rail, two carriages** (Bosch Rexroth: carriage SLS long **R0444 213 01**, rail **R0445 203 31**, L = 125), carriages hang under the base plate, rail aligned to a straightedge; C0 = 5630 N, Mt0 = 33.5 N·m, ML0 = 29.2 N·m (catalogue R999001206). V2 § 6: S0 = 8.4 at the 44.5 N setpoint, 7.5 at the calibrated setpoint +5 % with the e-stop, 5.7 at full current plus e-stop (size 9 gave 2.5 ... 3.7). **Hanging arrangement (review 1.9):** Rexroth asks S0 ≥ 12 for overhead arrangements (R999001206 p. 9) because a failed carriage drops the load. Here the slide hangs 2 mm above the bottom cover and is wider than the holder slot: a slide that loses its carriage rests on the cover (≈ 2800 ... 3300 mm²) and its rack stays 7 of 10 mm in mesh - nothing falls out. With this catch the "normal design" row S0 5 ... 8 applies (V2 § 6a); SLS 15 would be needed for ≥ 12. The catch is checked in every build (`carriage_loss_check`) | Catalogue part with rated static moments; changed from size 9 back to size 12 for the tilting moment of the long jaw. One shared rail keeps both jaws parallel by construction. |
 | D5 | Gear | **m = 1, pinion z = 20 (d = 20 mm), steel racks, both catalogue** | z = 20 is above the undercut limit (17), no profile shift. Stroke 10 mm per jaw (D_OPEN) = 57° pinion rotation. Pinion torque at the 44.5 N setpoint: 2 · 44.5 N · 10 mm = **0.89 N·m** (first estimate: 14 mm / 80° / 14.3 N / 0.29 N·m, superseded). |
-| D6 | Drive | **Lying drive under a flat hood** (variant 4, decided 10 Nov 2026): Nanotec ST4118S1404-B + GP42-S1-7-SR + brake (BRAKE-BKE-0,4-5,0 since 21 Nov, before BWA-0,35-5) along X; a 1:1 bevel pair (KHK SMSG1.5-20 R/L since 21 Nov, ground spiral teeth, m = 1.5, z = 20) turns it onto a pinion shaft (own part, two DIN 625 608-2Z) at x = -56. Racks of 35 and 14 teeth keep jaws, hood and flange centred because both racks always run at the same speed in opposite directions. | Stem 63 mm instead of 124 mm, flange to grip centre 148 mm instead of 208 mm, nothing overhangs; COG 3 mm off the flange axis. GPLE22 rejected: 20 N permissible shaft load against ≈ 30 N from the bevel pinion. Static torque at the pinion 1.27 N·m (63.6 N per jaw), brake 2.83 N·m. |
+| D6 | Drive | **Lying drive under a flat hood** (variant 4, decided 10 Nov 2026): Nanotec ST4118S1404-B + GP42-S1-7-SR + brake Kendrion 86 61103K00 (since 23 Dec; first a Nanotec brake that is no longer sold) along X; a 1:1 bevel pair (KHK SMSG1.5-20 R/L since 21 Nov, ground spiral teeth, m = 1.5, z = 20) turns it onto a pinion shaft (own part, two DIN 625 608-2Z) at x = -56. Racks of 35 and 14 teeth keep jaws, hood and flange centred because both racks always run at the same speed in opposite directions. | Stem 63 mm instead of 124 mm, flange to grip centre 148 mm instead of 208 mm, nothing overhangs; COG 3 mm off the flange axis. GPLE22 rejected: 20 N permissible shaft load against ≈ 30 N from the bevel pinion. Static torque at the pinion 1.27 N·m (63.6 N per jaw), brake 2.83 N·m. |
 | D7 | Jaw quick change | **2 dowel pins ISO 8734 + 1 knurled thumb screw DIN 653 M5x20 per jaw** in the holder | The assignment requires quick-change jaws ("Greiferzangen ... mit einem Schnellwechselsystem"), not a tool changer. Pins locate, the thumb screw holds the jaw on them in the pull-off direction, turned by hand. Until 23 Nov a GN 617 indexing plunger: it lay along the dowel axis and did not stop the jaw sliding off when the gripper opens (review). |
 | D8 | Robot interface | **Round adapter Ø76 to ISO 9409-1-40-4-M6** (ABB IRB 1300-7/1.4), fixed to the motor housing lid from the top with 4 × ISO 10642 M4 on PCD 62 | Prescribed by the robot; screw heads stay reachable outside the robot flange. |
 | D9 | Visuals | **Blender** (glTF from FreeCAD) for materials, renders and the open/close animation | FreeCAD has no proper material rendering. Same parameters drive the Blender rig. |
@@ -36,9 +36,9 @@ Standard / catalogue parts:
 | Part | Standard / source |
 |---|---|
 | Miniature ball rail size 12 R0445 203 31 + 2 carriages SLS long R0444 213 01 | Bosch Rexroth |
-| Rack m = 1, steel, 10 × 12 mm (pitch line 11 mm), cut to length x2 | Mädler |
-| Pinion m = 1, z = 20, d = 20 mm, b = 10 mm, bored to the gearbox shaft | Mädler |
-| Stepper ST4118S1404-B + gearbox GP42-S1-7-SR + permanent-magnet brake BRAKE-BKE-0,4-5,0 (adapter plate) | Nanotec (supplied assembled) |
+| Rack m = 1, S45C, 10 × 12 mm (pitch line 11 mm), KHK SRF1-500, both racks cut from one bar | KHK |
+| Pinion m = 1, z = 20, d = 20 mm, b = 10 mm, on the pinion shaft | own part |
+| Stepper ST4118S1404-B + gearbox GP42-S1-7-SR + permanent-magnet brake 86 61103K00 (own adapter plate) | Nanotec, brake Kendrion |
 | Cap screws | ISO 4762 |
 | Washers | ISO 7089 |
 | Dowel pins | ISO 8734 |
@@ -85,7 +85,7 @@ Rules (from the build123d lessons, `pde-werkzeugkette-stolperfallen`):
 
 | # | Step | Result | Done when |
 |---|---|---|---|
-| 0 | Setup | Fasteners + Gears workbenches installed, folder skeleton, `fc.sh` build runs empty | `build.py` writes an empty FCStd |
+| 0 | Setup | Fasteners + Gears workbenches installed, folder skeleton, `scripts/fcrun.py` build runs empty | `build.py` writes an empty FCStd |
 | 1 | Freeze inputs | Gear, rail, motor, jaw retention chosen with catalogue numbers; vendor STEP downloaded; jaw interface (carriage plate ↔ jaw) dimensioned in `params.py` | Viktoriia has seen the interface |
 | 2 | Layout | 2 layouts (motor axis vertical beside flange vs. motor coaxial under flange with offset pinion) as boxes only, pick one | one layout picked, reason written down |
 | 3 | Core | housing, rail, carriages, racks, pinion, motor, flange adapter | checks 1-3 pass |
@@ -118,7 +118,7 @@ December: drawing + BOM in TechDraw (E3), cell (E7), MuJoCo sequence (E4).
 1. **Placement orientation on the workpiece carrier** (PLAN § 8.2) - still the only point that can change the grip direction.
 
 2. **D11 drive electronics (chosen 15 Nov 2026, to be confirmed against the CL4-E manual):**
-   - Gripper: ST4118S1404-B with long B shaft, BRAKE-BKE-0,4-5,0 on a 3 mm adapter plate, NME2 incremental encoder (5 V)
+   - Gripper: ST4118S1404-B with long B shaft, Kendrion 86 61103K00 on a 3 mm adapter plate, NME2 incremental encoder (5 V)
      on its own bracket 1 mm behind the brake's turning armature; body 200 mm (192 mm with the BWA). Assumed
      (virtual design, datasheet gaps): adapter plate for the d33.5 hole circle, rear shaft long enough, zero backlash.
    - Cabinet: **Nanotec CL4-E-1-12** (12-58 V, 3 A rated / 6 A peak, encoder input, brake output, 4 DI / 2 DO,
@@ -136,17 +136,16 @@ December: drawing + BOM in TechDraw (E3), cell (E7), MuJoCo sequence (E4).
      non-e-stop-switched supply (the e-stop stops the robot, it must not open the jaws).
    - **Brake play:** the BWA's hex hub has up to 2° play at the motor = 49 µm per jaw, against 40 ... 42 µm stored
      elastically at 44.5 N: nothing would be left, the part (14.8 N) drops even with brake-first. Changed to the
-     **permanent-magnet brake BRAKE-BKE-0,4-5,0** (diaphragm-spring armature, hub clamped, no play; 0.4 N·m; engages
-     ≤ 10 ms): the full 44.5 N stays. The brake output must give the full 24 V (+6 / -10 %); no PWM holding-voltage
+     **permanent-magnet brake**, first Nanotec BKE (no longer sold), since 23 Dec **Kendrion 86 61103K00** (the BKE is no longer
+     in the Nanotec shop; 0.4 N·m static, 0° backlash, engages in 13 ms, releases in 24 ms): the full 44.5 N stays. The brake output must give the full 24 V (+6 / -10 %); no PWM holding-voltage
      reduction, since a PM brake starts to grip again at reduced voltage.
    - Shutdown on power loss (NanoJ): undervoltage detected -> motor keeps its current (preload stays) -> brake output
-     off, the magnet closes the brake -> wait 50 ms (≥ 5 × the 10 ms switching time) -> motor current off, the brake
+     off, the magnet closes the brake -> wait 50 ms (3.8 × the 13 ms coupling time) -> motor current off, the brake
      holds the preload. Encoder fault: error reaction "keep open-loop holding current, close brake, then disable".
    - **Not covered (single faults, residual risk):** motor cable / connector, controller power-stage trip, fuse behind
      the buffer take the current away at once, and the part drops inside the guarded cell (material damage only).
      Only a self-locking stage would hold then. Full table in `04_Simulation/README.md`, "Power failure".
-   - **Brake test:** the BKE would need a running-in every 4 weeks as a pure holding brake, which the 0.20 N·m motor
-     cannot do (it cannot slip 0.4 N·m). Instead a cyclic brake test at rest (jaws open, brake closed, full motor
+   - **Brake test:** the brake only holds, so its torque is never seen in operation. A cyclic brake test at rest (jaws open, brake closed, full motor
      torque, encoder must not move) proves ≥ 0.20 N·m, 1.6 × the 0.126 N·m the preload needs.
    - **Cabinet BOM** (`parts/cabinet.py` -> `out/bom_cabinet.csv`, written by every build):
 
@@ -188,39 +187,31 @@ Rules the build checks or the layout follows:
   flush with the housing on the +y side and with the Ø76 robot adapter; 1.5 mm chamfer on the top edges
 - visible screw heads are countersunk (ISO 10642) or sit in counterbores, nothing stands proud of the outer faces
 
-**Fastener variants** (as in the model): ISO 4762 M3×6 (pad plates), M3×8 (rail, carriages), M3×10 (racks, bracket into HELICOIL plus M3 × 1.5 d),
-M4×12 (gearbox, hood), M4×25 (jaw holders); ISO 10642 M3×8 (window plate), M3×10 (cover), M4×16 (adapter, into
-HELICOIL plus M4 × 1.5 d inserts in the hood seat); ISO 4029 M4×4; ISO 7089 3; ISO 8734 3×14 and 4×12;
-DIN 6885 A 2×2×8; DIN 471 8; DIN 472 22; DIN 988 8×14.
-Thread engagement in aluminium is at least 1.5 × d with an insert or 2 × d without (window plate 1.7 × d on 2 mm bosses). Brake and encoder are fixed with the screws Nanotec specifies
-for them (3 × M3 brake to motor, 2 × M2.5 encoder to brake). The Rexroth hole pattern fixes M3 at rail and carriages.
-
-**Why not fewer lengths** (checked 23 Nov): each length follows from a bought part or a wall.
-Rail and carriages stay M3×8 (Rexroth counterbore in the rail, 3.5 mm thread in the carriage), the bracket M3×10
-(M3×8 leaves 2 mm in the HELICOIL; a thinner or counterbored foot breaks the 1.5 mm wall), the pad plates M3×6
-(M3×8 would reach the rubber), M4×12 / ×16 / ×25 follow the clamped thickness. Two lengths could be merged: racks
-M3×10 to M3×8 (3.2 mm in C45, > 1 × d) and cover ISO 10642 M3×10 to M3×8 (1.7 × d, as the window plate). That saves
-one variant out of eight, so the design was left as it is.
+**Fastener variants** (as in the model and the parts list): ISO 4762 M3×8 (rail, carriages), M3×10 (racks), M4×12 (gearbox), M5×6
+(pad plates), M5×10 (bracket, into HELICOIL plus M5 × 1 d), M5×30 (jaw holders), M6×10 (robot flange); DIN 7984 M5×12 (hood,
+encoder support); ISO 10642 M3×6 (brake), M5×8 (window plate), M5×12 (cover), M5×16 (adapter, into HELICOIL plus
+M5 × 1.5 d); ISO 4029 M4×4; ISO 8734 3×14, 4×12 and 6×14; DIN 6885 A 2×2×12; DIN 471 8; DIN 472 22; DIN 988 8×14.
+M3 and M4 remain where a bought part fixes the thread (rail, carriages, racks, gearbox, brake).
 
 **Assembly order** (every screw reachable with a straight hex key at its step; same text as the FreeCAD demo and
 the assembly GIF, kept in `parts/demo_seq.py`):
 
 1. Housing upside down: rail against the reference edge, 5 × M3×8 (Rexroth asks for all holes)
 2. Drive bracket with the gearbox (4 × M4×12), motor, brake, encoder and bevel pinion onto the top plate;
-   bracket 4 × M3×10 from the top into HELICOIL inserts
+   bracket 4 × M5×10 from the top into HELICOIL inserts
 3. Pinion shaft with the two 608 bearings from below: the lower one is the floating bearing (inner ring on the
    shaft collar, outer ring slides in the bore), the upper one the fixed bearing (DIN 471 on the shaft, DIN 472 in the
    bore). Shim DIN 988 on the upper inner ring, bevel wheel with key DIN 6885 and the M4×4 set screw (axial only).
    Set the mesh with the shim thickness (0.1 / 0.2 / 0.5) until the flank backlash is right. Before the hood:
    the wheel sits under it.
-4. Hood over the drive, 4 × M4×12 from below through the top plate, heads flush
+4. Hood over the drive, 4 × M5×12 (DIN 7984) from below through the top plate, heads flush
 5. Carriages onto the rail, slides onto the carriages (4 × M3×8 each), racks onto the slides
    (2 × M3×10 each in slots, jaws aligned symmetric, then drilled and pinned with a dowel 3×14)
-6. Jaw holders with pressed-in dowels onto the slides, 2 × M4×25 each
-7. Bottom cover, 4 × M3×10 countersunk
-8. Jaws onto the dowels, thumb screw in by hand (6 mm of thread in the jaw); pad plates 2 × M3×6 in the counterbores
-9. Window plate with cable gland, 4 × M3×8 countersunk; one hybrid cable (motor, encoder, brake)
-10. Adapter onto the robot (ISO screws, robot side), gripper onto the adapter with 4 × M4×16 countersunk
+6. Jaw holders with pressed-in dowels onto the slides, 2 × M5×30 each
+7. Bottom cover, 4 × M5×12 countersunk
+8. Jaws onto the dowels, thumb screw in by hand (6 mm of thread in the jaw); pad plates 2 × M5×6 in the counterbores
+9. Window plate with cable gland, 4 × M5×8 countersunk; one hybrid cable (motor, encoder, brake)
+10. Adapter onto the robot (ISO screws, robot side), gripper onto the adapter with 4 × M5×16 countersunk
     from the top (heads lie outside the robot flange)
 
 Jaw change in the cell: unscrew the thumb screw by hand, pull the jaw off the dowels, push the new one on, screw in. The jaw has one
@@ -280,13 +271,13 @@ scatter of the current setting. Life: one load cycle per grip on the same few te
 
 Rare overloads against the static capacity (ISO 6336 life factors, induction hardened: flank Z_NT 1.6, root
 Y_NT 2.5) with the m 1.5 pair: full current if the current limit is lost 1.48 N·m (use 0.17), direct close in 0.12 s
-without the two-stage profile, 160 N impact (`closing_time.py`) 3.36 N·m (0.38), LC5 jaw pushed with the power off until the brake slips 2.83 N·m with the BKE (0.32; 2.47 N·m with the BWA, where the
-m 1 pair was at 1.00). Key DIN 6885 A 2×2×12 in the S45C hub: 32 MPa in operation, 88 MPa at LC5 (static limit
+without the two-stage profile, 166 N impact (`closing_time.py`) 3.48 N·m (0.39), LC5 jaw pushed with the power off until the brake
+slips 2.83 N·m (0.32). Key DIN 6885 A 2×2×12 in the S45C hub: 32 MPa in operation, 88 MPa at LC5 (static limit
 310 MPa).
 
 Consequences: bevel pair m 1.5 (bore 8 as bought, hubs turned to Ø16, wheel faced to mounting distance 19), drive
 axis 32.5 → 36 mm, hood 2 mm higher, gearbox shaft reaches 5 mm from the pinion shaft axis so motor, brake and
-encoder stay where they were; gripper 3.053 kg (3.036 kg with the BKE brake and the 200 mm body, review 1.10). The grip force is calibrated once at commissioning with a grip
+encoder stay where they were; gripper mass at that time 3.053 kg (today 3.104 kg). The grip force is calibrated once at commissioning with a grip
 force gauge (current setting from the data sheets alone may give 35.6 N). The current limit is now the motor at full
 current (60.5 N per jaw), no longer the bevel pair.
 
@@ -334,7 +325,7 @@ principles (kinematics), all with the electric drive.
 |---|---|---|
 | Housing: printed instead of milled? | Stays milled (EN AW-6082 T6). The housing carries the two 608 seats (22 H7), the rail land (rail aligned to a straightedge) and the tapped holes of rail, carriages and cover; a printed housing would need metal inserts and machined bearing seats anyway, and PA12 creeps under the bearing preload. For a prototype a printed housing with HELICOIL/press-fit inserts and reamed seats would be fine and cheaper. | this table |
 | Module 1.5 bevel small, chamfer the teeth | m 1.5 kept (KHK catalogue gear, rating with K_A 1.25 in drive_margin.py). Tooth ends chamfered 0.3 x 45 deg: racks in the model, pinion shaft as a note on its drawing (OCC refuses the chamfer on the involute flanks). | `TOOTH_CHAMFER`, BOM |
-| Hardness, from Roloff/Matek | Pinion shaft 16MnCr5 case hardened 58 ... 62 HRC (RM TB 20-1 Nr. 29); racks C45 teeth induction hardened >= 50 HRC (RM TB 20-1 Nr. 19: 50 ... 56 HRC; course leader: about 51 HRC); bevel gears S45C induction hardened 45 ... 55 HRC (KHK); dowels ISO 8734 550 ... 650 HV. Pinion harder than the racks, as usual for a pair. Marked copy: `vendor/marked/roloff_matek_marked.pdf` via `mark_literature.py`, values in `literature_values.json`. | BOM, `mark_literature.py` |
+| Hardness, from Roloff/Matek | Pinion shaft 16MnCr5 case hardened 58 ... 62 HRC (RM TB 20-1 Nr. 29); racks S45C (= C45) teeth induction hardened >= 50 HRC (RM TB 20-1 Nr. 19: 50 ... 56 HRC; course leader: about 51 HRC); bevel gears S45C induction hardened 50 ... 60 HRC (KHK); dowels ISO 8734 550 ... 650 HV. Pinion harder than the racks, as usual for a pair. Marked copy: `vendor/marked/roloff_matek_marked.pdf` via `mark_literature.py`, values in `literature_values.json`. | BOM, `mark_literature.py` |
 | Motor mount very thin | The wall cannot grow towards -X (bevel pinion hub 1.6 mm away). Ribs from the wall onto both feet (beside the gearbox) and R2 fillets wall/feet/ribs stiffen it; the ribs stop before the x = -10 foot screws. | `drive.bracket`, `BRACKET_RIB_*` |
 | Fillets everywhere (cutter is round) | Inner corners of milled outlines and pockets R3 (d6 end mill), inner edges between milled faces R2: cover slots, slides, holders, housing (bosses, rail land), bracket. Housing and hood pockets were R6 / R9 already. The wall check now skips fillet arcs. | `core.fillet_concave`, `CUTTER_R`, `FILLET_R` |
 | Thin cover cannot be milled | Cover is laser cut from 3 mm EN AW-6082 sheet (outline, slots with R3 corners, holes), countersinks drilled; no milling. | BOM pos. cover |

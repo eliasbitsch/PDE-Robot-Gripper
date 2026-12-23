@@ -1,0 +1,54 @@
+{
+ "f_set": 44.493886499999995,
+ "f_hold": 14.776067249999999,
+ "cases": {
+  "NBR E 4.5 MPa": {
+   "compliance_um_per_N": 0.8760383350813068,
+   "parts": {
+    "train": 0.5848897587587605,
+    "pad": 0.10816951366288258,
+    "shaft": 0.18297906265966363
+   },
+   "stored_um": 38.97835025075663,
+   "t_open_ms": 2.08380727136627,
+   "play_allowed_deg_S1": 1.054586224912362,
+   "play_allowed_deg_S15": 0.7924095683895473,
+   "residual": {
+    "BWA-0,35-5 (spring-applied, hex hub, until 21 Nov)": 0.0,
+    "86 61103K00 (permanent magnet, 0 deg by catalogue, built)": 44.493886499999995
+   }
+  },
+  "NBR E 5.5 MPa": {
+   "compliance_um_per_N": 0.8565757166901009,
+   "parts": {
+    "train": 0.5848897587587605,
+    "pad": 0.08870689527167686,
+    "shaft": 0.18297906265966363
+   },
+   "stored_um": 38.1123827170655,
+   "t_open_ms": 2.0605296715625543,
+   "play_allowed_deg_S1": 1.0311568743529635,
+   "play_allowed_deg_S15": 0.774804899254064,
+   "residual": {
+    "BWA-0,35-5 (spring-applied, hex hub, until 21 Nov)": 0.0,
+    "86 61103K00 (permanent magnet, 0 deg by catalogue, built)": 44.493886499999995
+   }
+  },
+  "NBR E 8.0 MPa": {
+   "compliance_um_per_N": 0.8292064095774678,
+   "parts": {
+    "train": 0.5848897587587605,
+    "pad": 0.06133758815904382,
+    "shaft": 0.18297906265966363
+   },
+   "stored_um": 36.89461587281236,
+   "t_open_ms": 2.0273434057903654,
+   "play_allowed_deg_S1": 0.9982093501288096,
+   "play_allowed_deg_S15": 0.750048333282291,
+   "residual": {
+    "BWA-0,35-5 (spring-applied, hex hub, until 21 Nov)": 0.0,
+    "86 61103K00 (permanent magnet, 0 deg by catalogue, built)": 44.493886499999995
+   }
+  }
+ }
+}

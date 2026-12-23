@@ -19,6 +19,7 @@ import mujoco
 import numpy as np
 import warp as wp
 import mujoco_warp as mjw
+from mujoco_warp._src.math import quat_to_mat
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -122,7 +123,7 @@ def per_world(fn: wp.array2d(dtype=float), ft: wp.array2d(dtype=wp.vec3), mu: wp
 
 
 @wp.kernel
-def log_row(util_now: wp.array(dtype=float), xpos: wp.array2d(dtype=wp.vec3), xmat: wp.array2d(dtype=wp.mat33),
+def log_row(util_now: wp.array(dtype=float), xpos: wp.array2d(dtype=wp.vec3), xquat: wp.array2d(dtype=wp.quat),
             bg: int, bp: int, kk: wp.array(dtype=int), fn: wp.array2d(dtype=float), util_log: wp.array2d(dtype=float),
             rel_log: wp.array2d(dtype=wp.vec3), z_log: wp.array2d(dtype=float), fn_log: wp.array3d(dtype=float)):
     w = wp.tid()
@@ -130,7 +131,7 @@ def log_row(util_now: wp.array(dtype=float), xpos: wp.array2d(dtype=wp.vec3), xm
         return
     row = kk[0] // 10
     util_log[row, w] = util_now[w]
-    rel_log[row, w] = wp.transpose(xmat[w, bg]) * (xpos[w, bp] - xpos[w, bg])
+    rel_log[row, w] = wp.transpose(quat_to_mat(xquat[w, bg])) * (xpos[w, bp] - xpos[w, bg])
     z_log[row, w] = xpos[w, bp][2]
     fn_log[row, w, 0] = fn[w, 0]
     fn_log[row, w, 1] = fn[w, 1]
@@ -209,7 +210,7 @@ def run_batch(m0, pl, samples):
         wp.launch(pad_sum, dim=naconmax, inputs=[wd.nacon, wd.contact.geom, wd.contact.worldid, wd.contact.frame,
                                                  cforce, *ids, fn, ft])
         wp.launch(per_world, dim=n, inputs=[fn, ft, mu, kk, k0, k1, pad_raw, lost, util_now])
-        wp.launch(log_row, dim=n, inputs=[util_now, wd.xpos, wd.xmat, bg, bpart, kk, fn, util_log, rel_log, z_log,
+        wp.launch(log_row, dim=n, inputs=[util_now, wd.xpos, wd.xquat, bg, bpart, kk, fn, util_log, rel_log, z_log,
                                           fn_log])
         wp.launch(advance, dim=1, inputs=[kk])
     one_step()                                   # compile and warm up outside the capture (step 0)

@@ -6,7 +6,7 @@ importieren von hier, damit eine Iteration nur an einer Stelle passiert.
 Quellen:
   Angabe WS26.pdf, Abb.1  -> Anlagengeometrie, Taktzeit
   Angabe WS26.pdf, Tab.1  -> Werkstoff PA 6, Ra 1,6
-  scripts/analyze_B.py    -> Bauteilgeometrie aus Bauteil_B.STEP
+  legacy/scripts/analyze_B.py    -> Bauteilgeometrie aus Bauteil_B.STEP
 """
 from math import hypot, pi
 
@@ -61,7 +61,7 @@ V_BAHN = A_BAHN * _TA                               # m/s
 # ---------------------------------------------------------------- Grip force
 # Updated 21 Nov 2026 (review, section 2) to the current design. The authoritative design values are in
 # Elias/02_CAD_Body/gripper_params.py; the names below are kept for the early scripts in cad/, fem/, sim/, docs/.
-S_SICHERHEIT = 2.0                  # safety against slip (VDI 2860)
+S_SICHERHEIT = 2.0                  # safety against slip (Berger, RWE lecture ROE_3 sheet 87: 2 ... 3)
 N_BACKEN = 2                        # friction faces of a parallel gripper
 MU_BELAG = 0.20                     # NBR pad on oily PA 6, design value (gripper_params MU_OILY); 0.5 was dry, superseded
 
@@ -69,7 +69,7 @@ MU_BELAG = 0.20                     # NBR pad on oily PA 6, design value (grippe
 F_GREIF = S_SICHERHEIT * B_MASSE * (G + A_BAHN) / (N_BACKEN * MU_BELAG)   # N per jaw, 35.7 (hand calculation, 2.05 m/s2)
 
 # ---------------------------------------------------------------- Gripper
-M_GREIFER = 3.04                    # kg, from the CAD build (02_CAD_Body/out/checks.json, 21 Nov)
+M_GREIFER = 3.10                    # kg, from the CAD build (02_CAD_Body/out/checks.json)
 FLANSCH_NORM = "ISO 9409-1-40-4-M6"  # ABB IRB 1300 flange
 GREIFER_TYP = "Own design, rack and pinion, closed-loop stepper with brake"
 FREIGANG = 1.5                      # mm clearance per side (early sizing)
@@ -81,8 +81,8 @@ B_ZAHN = 10.0                       # mm pinion face width (gripper_params PINIO
 R_TEILKREIS = MODUL * Z_RITZEL / 2.0                 # mm
 ETA_GETRIEBE = 0.97                 # rack and pinion (V2 § 10); the bevel pair 0.98 is separate (gripper_params ETA_BEVEL)
 
-# Drive: Nanotec ST4118S1404-B + GP42-S1-7-SR + BRAKE-BKE-0,4-5,0 under the hood, KHK bevel pair 1:1 to the pinion
-MOTOR_TYP = "Stepper ST4118S1404-B, planetary GP42-S1-7-SR, permanent-magnet brake BKE-0,4-5,0"
+# Drive: Nanotec ST4118S1404-B + GP42-S1-7-SR + brake Kendrion 86 61103K00 under the hood, KHK bevel pair 1:1 to the pinion
+MOTOR_TYP = "Stepper ST4118S1404-B, planetary GP42-S1-7-SR, permanent-magnet brake 86 61103K00"
 MOTOR_M_NENN = 0.20                 # N*m holding torque
 GETRIEBE_I = 7.07
 GETRIEBE_ETA = 0.90
@@ -93,9 +93,9 @@ MOT_FLANSCH = 42.0                  # mm, NEMA 17
 
 M_ABTRIEB = MOTOR_M_NENN * GETRIEBE_I * GETRIEBE_ETA          # N*m at the pinion
 BREMSE_M_NOETIG = 2 * F_GREIF * R_TEILKREIS / 1000.0 / ETA_GETRIEBE   # N*m at the pinion
-BREMSE_M_NENN = 0.4                 # N*m at the motor (BKE), x 7.07 at the pinion
-BREMSE_L = 28.9                     # mm
-BREMSE_D = 39.0                     # mm
+BREMSE_M_NENN = 0.4                 # N*m at the motor, x 7.07 at the pinion
+BREMSE_L = 29.6                     # mm
+BREMSE_D = 32.0                     # mm
 GREIFER_F_MAX = M_ABTRIEB * 1000.0 / R_TEILKREIS / 2.0 * ETA_GETRIEBE   # N per jaw
 F_ZANGE_AUSLEGUNG = GREIFER_F_MAX   # load case of the early jaw sizing
 

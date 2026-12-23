@@ -1,6 +1,6 @@
-"""Headless GIFs of the gripper from out/stl + out/kinematics.json (run build.py first).
+"""Headless GIFs and stills of the gripper from out/stl + out/kinematics.json (run build.py first).
 
-python render_media.py [cycle|drive|explode|stills ...]   -> shared/handover_viktoriia/images/
+python render_media.py [cycle|drive|explode|stills|views ...]   -> shared/handover_viktoriia/images/
 """
 import json
 import math
@@ -20,7 +20,7 @@ DEST = os.path.join(HERE, "..", "..", "shared", "handover_viktoriia", "images")
 PART_B = os.path.join(HERE, "..", "..", "3D-Daten der Bauteile-20260904", "Bauteil_B.STEP")
 
 COLORS = {"EN AW-6082": "#b8bfc7", "EN AW-7075": "#c2410c", "steel": "#737a80", "vendor": "#2a2c2e",
-          "NBR": "#151515", "PA 6": "#ede6cc", "table": "#596066"}
+          "NBR": "#151515", "copper": "#b87333", "PA 6": "#ede6cc", "table": "#596066"}
 SEE_THROUGH = {"Housing", "Cover", "Hood"}
 GRIP_GREEN = "#26a540"
 FPS = 15
@@ -139,9 +139,9 @@ def cycle():
 
 def drive():
     """Housing, hood and cover hidden: motor -> bevel pair -> pinion -> racks -> jaws."""
-    s = Scene(with_part=False, see_through=False, hide=("Housing", "Hood", "Cover", "Screw_ISO10642-M3x10_Cover",
-                                                        "Screw_ISO4762-M4x12_Hood", "Adapter", "Screw_ISO10642",
-                                                        "Window", "Cable", "Screw_ISO10642-M3x8_Window"))
+    s = Scene(with_part=False, see_through=False, hide=("Housing", "Hood", "Cover", "Screw_ISO10642-M5x12_Cover",
+                                                        "Screw_DIN7984-M5x12_Hood", "Adapter", "Screw_ISO10642",
+                                                        "Window", "Cable", "Screw_ISO10642-M5x8_Window"))
     s.camera((-45, -5, -8), (-1, -1.3, 0.8), 300)
     n = 4 * FPS
 
@@ -180,9 +180,9 @@ def explode():
 
 def stills():
     for name, kw, cam in [("drive_train.png", {"with_part": False, "see_through": False,
-                                               "hide": ("Housing", "Hood", "Cover", "Screw_ISO10642-M3x10_Cover",
-                                                        "Screw_ISO4762-M4x12_Hood", "Adapter", "Screw_ISO10642",
-                                                        "Window", "Cable", "Screw_ISO10642-M3x8_Window")},
+                                               "hide": ("Housing", "Hood", "Cover", "Screw_ISO10642-M5x12_Cover",
+                                                        "Screw_DIN7984-M5x12_Hood", "Adapter", "Screw_ISO10642",
+                                                        "Window", "Cable", "Screw_ISO10642-M5x8_Window")},
                            ((-45, -5, -8), (-1, -1.3, 0.8), 300))]:
         s = Scene(size=(1200, 900), **kw)
         s.camera(*cam)
@@ -193,7 +193,23 @@ def stills():
         print(name)
 
 
+
+def views():
+    """Assembled and exploded view of the current model (report, handover)."""
+    for name, part, cam, expl in (("gripper_assembled.png", True, ((0, 0, -12), (1, -1.5, 0.7), 560), None),
+                                  ("gripper_exploded.png", False, ((0, 0, -10), (1, -1.5, 0.5), 1420), lambda n, side: demo_seq.explode(n, side)[1])):
+        s = Scene(size=(1500, 1500) if part else (1300, 2000), with_part=part, see_through=False)
+        s.pl.enable_parallel_projection()
+        s.camera(*cam)
+        s.pose(P.D_GRIP, explode=expl)
+        s.pl.camera.parallel_scale = 165 if part else 330
+        s.pl.render()
+        s.pl.screenshot(os.path.join(DEST, name))
+        s.pl.close()
+        print(name)
+
+
 if __name__ == "__main__":
-    jobs = {"cycle": cycle, "drive": drive, "explode": explode, "stills": stills}
+    jobs = {"cycle": cycle, "drive": drive, "explode": explode, "stills": stills, "views": views}
     for j in sys.argv[1:] or ["drive"]:
         jobs[j]()

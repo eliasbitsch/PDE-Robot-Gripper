@@ -1,0 +1,233 @@
+{
+ "t_req": 0.4,
+ "min_time": 0.046228511297848926,
+ "m_reflected": 3.1937436999999997,
+ "cases": [
+  {
+   "profile": "direct",
+   "t_fast": 0.25,
+   "offset_mm": 0.0,
+   "v_touch": 0.01,
+   "blocked": false,
+   "force": 44.493886499999995,
+   "t_contact": 0.17550000000000018,
+   "t_grip": 0.1955000000000002,
+   "f_peak": 53.69501774382988,
+   "overshoot": 1.007795189297024,
+   "v_contact": 0.052519024701058736,
+   "part_push_mm": 0.534548456248222,
+   "meets": true,
+   "torque": {
+    "v_max": 0.048,
+    "rpm": 324.0649289259936,
+    "torque_need": 0.018092283149026635,
+    "torque_avail": 0.1358
+   },
+   "f_impact_est": 504.08006494049596
+  },
+  {
+   "profile": "direct",
+   "t_fast": 0.12,
+   "offset_mm": 0.0,
+   "v_touch": 0.01,
+   "blocked": false,
+   "force": 44.493886499999995,
+   "t_contact": 0.08600000000000013,
+   "t_grip": 0.10100000000000015,
+   "f_peak": 165.54184305483884,
+   "overshoot": 2.9648284273200294,
+   "v_contact": 0.1102039595255464,
+   "part_push_mm": 0.5905430113923374,
+   "meets": true,
+   "torque": {
+    "v_max": 0.1,
+    "rpm": 675.1352685958201,
+    "torque_need": 0.030872186318448503,
+    "torque_avail": 0.1358
+   },
+   "f_impact_est": 1057.7427777941457,
+   "video": "out\\closing_direct_120ms.mp4",
+   "min_clearance_mm": 1.2741511518202566
+  },
+  {
+   "profile": "two-stage",
+   "t_fast": 0.12,
+   "offset_mm": 0.0,
+   "v_touch": 0.01,
+   "blocked": false,
+   "force": 44.493886499999995,
+   "t_contact": 0.16850000000000018,
+   "t_grip": 0.2655000000000003,
+   "f_peak": 45.22936681153334,
+   "overshoot": 1.0052805890806917,
+   "v_contact": 0.009927580216275267,
+   "part_push_mm": 0.5129406299954276,
+   "meets": true,
+   "torque": {
+    "v_max": 0.08750000000000001,
+    "rpm": 590.7433600213426,
+    "torque_need": 0.02879644840761465,
+    "torque_avail": 0.1358
+   },
+   "f_impact_est": 95.28538103300188,
+   "video": "out\\closing_two-stage_120ms.mp4",
+   "min_clearance_mm": 1.301144218849966
+  },
+  {
+   "profile": "two-stage",
+   "t_fast": 0.12,
+   "offset_mm": 5.0,
+   "v_touch": 0.01,
+   "blocked": false,
+   "force": 44.493886499999995,
+   "t_contact": 0.0510000000000001,
+   "t_grip": 0.2655000000000003,
+   "f_peak": 49.970545455792276,
+   "overshoot": 1.0052779411817905,
+   "v_contact": 0.08922572277016894,
+   "part_push_mm": 5.497371068895791,
+   "meets": true,
+   "torque": {
+    "v_max": 0.08750000000000001,
+    "rpm": 590.7433600213426,
+    "torque_need": 0.02879644840761465,
+    "torque_avail": 0.1358
+   },
+   "f_impact_est": 856.3926764512585
+  },
+  {
+   "profile": "two-stage",
+   "t_fast": 0.12,
+   "offset_mm": 5.0,
+   "v_touch": 0.01,
+   "blocked": true,
+   "force": 44.493886499999995,
+   "t_contact": 0.0515000000000001,
+   "t_grip": 0.06500000000000011,
+   "f_peak": 93.2529141024865,
+   "overshoot": 1.047929518389976,
+   "v_contact": 0.08884796092443636,
+   "part_push_mm": 0.0,
+   "meets": true,
+   "torque": {
+    "v_max": 0.08750000000000001,
+    "rpm": 590.7433600213426,
+    "torque_need": 0.02879644840761465,
+    "torque_avail": 0.1358
+   },
+   "f_impact_est": 852.7669005193402
+  },
+  {
+   "profile": "tolerant",
+   "t_fast": 0.05,
+   "offset_mm": 0.0,
+   "v_touch": 0.01,
+   "blocked": false,
+   "force": 44.493886499999995,
+   "t_contact": 0.5984999999999785,
+   "t_grip": 0.6954999999999678,
+   "f_peak": 45.12120360858601,
+   "overshoot": 1.0052812617801,
+   "v_contact": 0.009535791505201008,
+   "part_push_mm": 0.5196316355220536,
+   "meets": false,
+   "torque": {
+    "v_max": 0.06,
+    "rpm": 405.0811611574921,
+    "torque_need": 0.03817878376458367,
+    "torque_avail": 0.1358
+   },
+   "f_impact_est": 91.52497458894838
+  },
+  {
+   "profile": "tolerant",
+   "t_fast": 0.05,
+   "offset_mm": 5.0,
+   "v_touch": 0.01,
+   "blocked": false,
+   "force": 44.493886499999995,
+   "t_contact": 0.09850000000000014,
+   "t_grip": 0.6954999999999678,
+   "f_peak": 46.02017025793048,
+   "overshoot": 1.0052851217265255,
+   "v_contact": 0.010101788277474988,
+   "part_push_mm": 5.486326532607352,
+   "meets": false,
+   "torque": {
+    "v_max": 0.06,
+    "rpm": 405.0811611574921,
+    "torque_need": 0.03817878376458367,
+    "torque_avail": 0.1358
+   },
+   "f_impact_est": 96.95743818376886
+  },
+  {
+   "profile": "tolerant",
+   "t_fast": 0.05,
+   "offset_mm": 0.0,
+   "v_touch": 0.02,
+   "blocked": false,
+   "force": 44.493886499999995,
+   "t_contact": 0.32550000000000034,
+   "t_grip": 0.37300000000000033,
+   "f_peak": 45.18810122215413,
+   "overshoot": 1.0106479723522237,
+   "v_contact": 0.019237073634415847,
+   "part_push_mm": 0.5368216756719598,
+   "meets": true,
+   "torque": {
+    "v_max": 0.06,
+    "rpm": 405.0811611574921,
+    "torque_need": 0.03817878376458367,
+    "torque_avail": 0.1358
+   },
+   "f_impact_est": 184.63833595725472
+  },
+  {
+   "profile": "tolerant",
+   "t_fast": 0.05,
+   "offset_mm": 5.0,
+   "v_touch": 0.02,
+   "blocked": false,
+   "force": 44.493886499999995,
+   "t_contact": 0.07500000000000012,
+   "t_grip": 0.37300000000000033,
+   "f_peak": 45.25058058289422,
+   "overshoot": 1.0106828970795723,
+   "v_contact": 0.021266879290220864,
+   "part_push_mm": 5.534236862665466,
+   "meets": true,
+   "torque": {
+    "v_max": 0.06,
+    "rpm": 405.0811611574921,
+    "torque_need": 0.03817878376458367,
+    "torque_avail": 0.1358
+   },
+   "f_impact_est": 204.12050594458415,
+   "video": "out\\closing_tolerant_50ms_off5mm_slow20.mp4",
+   "min_clearance_mm": 1.2971508168095922
+  },
+  {
+   "profile": "tolerant",
+   "t_fast": 0.05,
+   "offset_mm": 5.0,
+   "v_touch": 0.02,
+   "blocked": true,
+   "force": 44.493886499999995,
+   "t_contact": 0.07650000000000012,
+   "t_grip": 0.1855000000000002,
+   "f_peak": 90.78530409847968,
+   "overshoot": 1.0201997537176224,
+   "v_contact": 0.01991088766603344,
+   "part_push_mm": 0.0,
+   "meets": true,
+   "torque": {
+    "v_max": 0.06,
+    "rpm": 405.0811611574921,
+    "torque_need": 0.03817878376458367,
+    "torque_avail": 0.1358
+   },
+   "f_impact_est": 191.1056346694634
+  }
+ ]
+}

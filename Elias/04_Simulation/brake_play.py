@@ -1,7 +1,7 @@
 """Brake-first shutdown on power loss: how much grip force survives the brake's rotational play? (review 1.10)
 
 Result: with the BWA's datasheet play the part drops even with the brake-first shutdown, hence the zero-backlash
-permanent-magnet BKE since 21 Nov.
+permanent-magnet brake since 21 Nov (Kendrion 86 61103K00 since 23 Dec).
 
 python brake_play.py  ->  out/brake_play.json, figures/brake_play.png
 
@@ -33,11 +33,12 @@ F_SET = GP.F_GRIP_SET
 F_HOLD = GP.B_MASSE * GP.G / (GP.N_BACKEN * GP.MU_OILY)       # per jaw against the weight alone (S 1)
 R_P = GP.PINION_D / 2                                         # mm
 
-U_TRAIN_LC1 = 29.2                 # µm at the pad centre, FEM LC1 (44.5 N), carriage rigid (05_FEM/README.md)
+U_TRAIN_LC1 = 1000 * next(c["u_pad"] for c in json.load(open(os.path.join(HERE, "..", "05_FEM", "out", "train_results.json")))["cases"]
+                          if c["case"].startswith("LC1"))   # µm at the pad centre, FEM LC1 (44.5 N), carriage rigid
 NBR_E = TC.NBR_E                   # MPa, NBR 70 Shore A: Gent from the hardness gives 5.5; 8 = stiff end (worst here)
 SHAFT_D, SHAFT_L, G_STEEL = 8.0, GP.DRIVE_Z - 12.2 + 6.0, 81000.0   # pinion shaft from the bevel contact to the teeth
 
-PLAY_MOTOR_DEG = {"BWA-0,35-5 (spring-applied, hex hub, until 21 Nov)": 2.0, "BKE-0,4-5,0 (permanent magnet, built)": 0.0}
+PLAY_MOTOR_DEG = {"BWA-0,35-5 (spring-applied, hex hub, until 21 Nov)": 2.0, "86 61103K00 (permanent magnet, 0 deg by catalogue, built)": 0.0}
 
 
 def chain_um_per_n(e_nbr):

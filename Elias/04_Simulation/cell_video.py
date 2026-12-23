@@ -1,7 +1,7 @@
 """Running cell at the plant takt: parts queue on the buffer line, the robot loads both chains in turn, the carriers
 index into the machine. Kinematic replay of the E4 motion (e4_cycle.segments, TimeLaw), no contact physics.
 
-python cell_video.py [n_cycles]  ->  figures/cell_takt.mp4
+python cell_video.py [n_cycles] [--de]  ->  figures/cell_takt.mp4, with --de German labels in figures/cell_takt_de.mp4
 
 Takt 5.0 s (Angabe), robot cycle from E4 (same poses and paths, sim.q_place / sim.transfer_path, both chains); the
 robot waits at the pick for the rest of the takt.
@@ -29,10 +29,15 @@ T_INDEX, T_ADVANCE = 1.0, 0.6
 RC = CPT.SPROCKET_R + CP.CARRIER[2] / 2 * MM             # carrier centre radius around the sprocket
 S_LOAD = CPT.X_WHEEL - CP.X_PLACE * MM
 N_PART, N_CARR = 14, 12
+DE = "--de" in sys.argv                                  # German labels for the submission
 NAMES_EN = ["close", "lift", "transfer (loaded)", "lower onto the carrier", "open", "lift (empty)", "return (empty)",
             "lower to the next part"]
 NAMES_DE = ["Greifen", "Anheben", "Transfer (beladen)", "Absenken auf Werkstückträger", "Öffnen", "Anheben (leer)",
             "Rückfahrt (leer)", "Absenken zum nächsten Teil"]
+HUD = dict(cycle="Zyklus", takt="Taktzeit 5,0 s (vorgegeben)   Roboterzyklus", chain="Kette", gripper="Greifer", closed="geschlossen", open="offen",
+           done="Teile übergeben", moving="Roboter in Bewegung", reserve="Reserve", wait="Warten auf Takt") if DE else \
+    dict(cycle="cycle", takt="takt time 5.0 s (given)   robot cycle", chain="chain", gripper="gripper", closed="closed", open="open",
+         done="parts delivered", moving="robot moving", reserve="reserve", wait="waiting for the takt")
 
 
 class Encoder:
@@ -261,6 +266,7 @@ def _main(n_cycles, clean, slow, hook, ts_given):
         ts = [i / FPS / slow for i in range(int((n_cycles * TAKT + 0.5) * FPS * slow))]
     ts = ts_given if ts_given is not None else ts
     look = None
+    cable = cable_paths()
 
     def robot_state(t):
         k = int(t // TAKT)
@@ -274,8 +280,8 @@ def _main(n_cycles, clean, slow, hook, ts_given):
                     jaw = GP.D_OPEN + (GP.D_GRIP - GP.D_OPEN) * (1 - (1 - u) ** 3)
                 else:
                     jaw = GP.D_GRIP + (GP.D_OPEN - GP.D_GRIP) * u * u * (3 - 2 * u)
-            return k, tc, T, seg, q, jaw, NAMES_DE[seg]
-        return k, tc, T, -1, q_wait, GP.D_OPEN, "Warten auf Takt"
+            return k, tc, T, seg, q, jaw, (NAMES_DE if DE else NAMES_EN)[seg]
+        return k, tc, T, -1, q_wait, GP.D_OPEN, HUD["wait"]
 
     d2 = mujoco.MjData(m)
     gfb = m.body("gripper_frame").id
@@ -348,6 +354,7 @@ def _main(n_cycles, clean, slow, hook, ts_given):
                         print(f"t {t:5.2f} part {np.round(d.mocap_pos[m.body(f'vp{FOLLOW}').mocapid[0]], 3)}")
                     continue
             r.update_scene(d, cam, scene_option=opt)
+            draw_cable(r.scene, cable[side_of(k)], tc if tc < T else 0.0)
             if clean:
                 vec = film_vectors(r.scene, m, d, cam.distance, grip_point, t, jaw)
             im = Image.fromarray(r.render())
@@ -360,7 +367,7 @@ def _main(n_cycles, clean, slow, hook, ts_given):
             else:
                 hud(im, t, k, tc, T, seg_name, jaw, done, f_big, f)
             if enc is None:
-                enc = Encoder(os.path.join(HERE, "figures", "cell_clean.mp4" if clean else "cell_takt.mp4"), W, H, FPS)
+                enc = Encoder(os.path.join(HERE, "figures", "cell_clean.mp4" if clean else "cell_takt_de.mp4" if DE else "cell_takt.mp4"), W, H, FPS)
             enc.add(np.asarray(im))
             if i % 60 == 0:
                 print(f"frame {i}/{len(ts)}", flush=True)
@@ -378,13 +385,32 @@ def _main(n_cycles, clean, slow, hook, ts_given):
                   open(os.path.join(S.B.OUT, "cell_clean_frames.json"), "w"))
 
 
+def cable_paths():
+    """Computed shape of the supply cable per chain side (cable.py): times and nodes [m]."""
+    import json
+    p = json.load(open(os.path.join(HERE, "..", "06_Cell", "cell_path.json"), encoding="utf-8"))
+    return {s: (np.array(p["chains"][c]["t"]), np.array(p["chains"][c]["cable"]) * MM, p["cable_od"] * MM) for s, c in ((1, "chain_2"), (-1, "chain_1"))}
+
+
+def draw_cable(scn, path, t):
+    ts, nodes, od = path
+    k = int(np.clip(np.searchsorted(ts, t) - 1, 0, len(ts) - 2))
+    u = np.clip((t - ts[k]) / (ts[k + 1] - ts[k]), 0, 1)
+    p = nodes[k] * (1 - u) + nodes[k + 1] * u
+    for a, b in zip(p[:-1], p[1:]):
+        g = scn.geoms[scn.ngeom]
+        mujoco.mjv_initGeom(g, mujoco.mjtGeom.mjGEOM_CAPSULE, np.zeros(3), np.zeros(3), np.eye(3).flatten(), np.array((0.76, 0.25, 0.05, 1), np.float32))
+        mujoco.mjv_connector(g, mujoco.mjtGeom.mjGEOM_CAPSULE, od / 2, a, b)
+        scn.ngeom += 1
+
+
 def hud(im, t, k, tc, T, seg_name, jaw, done, f_big, f):
     dr = ImageDraw.Draw(im, "RGBA")
     dr.rectangle([20, 20, 640, 250], fill=(255, 255, 255, 215), outline=(60, 60, 60, 255))
-    dr.text((36, 30), f"Takt {k + 1}    t = {t:5.2f} s", font=f_big, fill=(20, 20, 20))
-    dr.text((36, 74), f"Taktzeit 5,0 s (vorgegeben)   Roboterzyklus {T:.2f} s", font=f, fill=(40, 40, 40))
-    dr.text((36, 106), f"Kette {'2' if k % 2 == 0 else '1'}:  {seg_name}", font=f, fill=(40, 40, 40))
-    dr.text((36, 138), f"Greifer: {'geschlossen' if jaw < GP.D_OPEN - 0.1 else 'offen'}   Teile übergeben: {done}",
+    dr.text((36, 30), f"{HUD['cycle']} {k + 1}    t = {t:5.2f} s", font=f_big, fill=(20, 20, 20))
+    dr.text((36, 74), HUD["takt"] + f" {T:.2f} s".replace(".", "," if DE else "."), font=f, fill=(40, 40, 40))
+    dr.text((36, 106), f"{HUD['chain']} {'2' if k % 2 == 0 else '1'}:  {seg_name}", font=f, fill=(40, 40, 40))
+    dr.text((36, 138), f"{HUD['gripper']}: {HUD['closed'] if jaw < GP.D_OPEN - 0.1 else HUD['open']}   {HUD['done']}: {done}",
             font=f, fill=(40, 40, 40))
     x0, x1, y = 36, 620, 190
     dr.rectangle([x0, y, x1, y + 28], fill=(225, 225, 225, 255), outline=(90, 90, 90, 255))
@@ -393,8 +419,8 @@ def hud(im, t, k, tc, T, seg_name, jaw, done, f_big, f):
         dr.rectangle([x0 + (x1 - x0) * T / TAKT, y, x0 + (x1 - x0) * tc / TAKT, y + 28], fill=(150, 150, 150, 255))
     xr = x0 + (x1 - x0) * T / TAKT
     dr.line([xr, y - 6, xr, y + 34], fill=(20, 20, 20, 255), width=2)
-    dr.text((x0, y + 32), "Roboter in Bewegung", font=ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 16), fill=(194, 65, 12))
-    dr.text((xr + 6, y + 32), "Reserve", font=ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 16), fill=(90, 90, 90))
+    dr.text((x0, y + 32), HUD["moving"], font=ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 16), fill=(194, 65, 12))
+    dr.text((xr + 6, y + 32), HUD["reserve"], font=ImageFont.truetype("C:/Windows/Fonts/arial.ttf", 16), fill=(90, 90, 90))
 
 
 part_place = {}
@@ -406,8 +432,8 @@ FILM_TIME = [(0.0, 13.4, 1.0), (13.4, 14.7, 2.0), (14.7, 15.6, 3.0), (15.6, 18.6
 FOLLOW, FILM_CYCLES = 3, 5
 SEE_MECH = (19.55, 22.0)                            # cut to the next grip with the gripper shell hidden
 HIDE_SHELL = ("g_Housing", "g_Cover", "g_Hood", "g_Window", "g_Tower", "g_Lid", "g_Cable_Gland",
-              "g_Screw_ISO10642-M3x10_Cover", "g_Screw_ISO10642-M3x8_Window", "g_Screw_ISO4762-M4x12_Hood",
-              "g_Screw_ISO10642-M4x16_Adapter")      # screws whose parts are hidden would float
+              "g_Screw_ISO10642-M5x12_Cover", "g_Screw_ISO10642-M5x8_Window", "g_Screw_DIN7984-M5x12_Hood",
+              "g_Screw_ISO10642-M5x16_Adapter")      # screws whose parts are hidden would float
 FENCE_IN = ((-1.07, 0.97), 0.52, 2.25)              # x range, |y|, height: the camera never crosses the fence
 # camera stations: (real t, look-at point or "part" / "grip", camera offset from it [m], cut before this key)
 P = np.array
@@ -528,4 +554,4 @@ if __name__ == "__main__":
     if "--clean" in sys.argv:                      # explainer film: a tour of the cell following one part, no HUD
         main(FILM_CYCLES, clean=True)
     else:
-        main(int(sys.argv[1]) if len(sys.argv) > 1 else 4)
+        main(next((int(a) for a in sys.argv[1:] if a.isdigit()), 4))

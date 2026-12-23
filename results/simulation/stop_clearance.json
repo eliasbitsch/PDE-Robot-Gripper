@@ -1,0 +1,46 @@
+{
+ "chain_2": {
+  "fence_left": {
+   "min_mm": 61.8155159315844,
+   "t": 1.970017847407353,
+   "segment": "transfer (loaded)",
+   "a1_stop_deg": 9.148501222833064
+  },
+  "fence_right": {
+   "min_mm": 53.61410800973776,
+   "t": 3.530372459851277,
+   "segment": "transfer back (empty)",
+   "a1_stop_deg": -14.962184601692853
+  },
+  "plant": {
+   "min_mm": 147.08022942663735,
+   "t": 2.953843971745958,
+   "segment": "lift (empty)",
+   "a1_stop_deg": 0.0
+  },
+  "top_mm": 1861.0497572633367,
+  "a1_stop_max_deg": 28.734627029071472
+ },
+ "chain_1": {
+  "fence_left": {
+   "min_mm": 53.592910452057275,
+   "t": 3.530372459851277,
+   "segment": "transfer back (empty)",
+   "a1_stop_deg": 14.962184601692853
+  },
+  "fence_right": {
+   "min_mm": 67.7856643208138,
+   "t": 1.970017847407353,
+   "segment": "transfer (loaded)",
+   "a1_stop_deg": -9.148501222833064
+  },
+  "plant": {
+   "min_mm": 147.07953269977492,
+   "t": 2.953843971745958,
+   "segment": "lift (empty)",
+   "a1_stop_deg": 0.0
+  },
+  "top_mm": 1861.0497572633367,
+  "a1_stop_max_deg": 28.734627029071472
+ }
+}

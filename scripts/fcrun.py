@@ -1,4 +1,4 @@
-# freecadcmd wrapper: runs the script in env FC_SCRIPT with sys.argv[0] set to it (like fc.sh exec)
+# freecadcmd wrapper: runs the script in env FC_SCRIPT with sys.argv[0] set to it
 import os
 import sys
 

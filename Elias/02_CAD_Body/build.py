@@ -1,4 +1,4 @@
-"""Build the gripper assembly headless: fc.sh build.py"""
+"""Build the gripper assembly headless: scripts/fcrun.py build.py"""
 import itertools
 import json
 import math
@@ -9,7 +9,7 @@ import FreeCAD as App
 import Part
 from FreeCAD import Vector as V
 
-HERE = os.path.dirname(os.path.abspath(sys.argv[0]))  # fc.sh exec() has no __file__
+HERE = os.path.dirname(os.path.abspath(sys.argv[0]))  # scripts/fcrun.py exec() has no __file__
 sys.path.insert(0, HERE)
 import gripper_params as P  # noqa: E402
 from parts import core as C  # noqa: E402
@@ -19,10 +19,10 @@ from parts import drive as D  # noqa: E402
 
 OUT = os.path.join(HERE, "out" if P.DRIVE == "electric" else "out_pneumatic")
 VENDOR = os.path.join(HERE, "vendor")
-DENSITY = {"EN AW-6082": 2.70e-6, "EN AW-7075": 2.81e-6, "steel": 7.85e-6, "NBR": 1.20e-6}  # kg/mm3
-VENDOR_MASS = {"Gearbox": 0.27, "Motor": 0.20, "Brake": 0.09, "Encoder": 0.03, "Cable_Gland_Lapp_SKINTOP_M16": 0.01,
+DENSITY = {"EN AW-6082": 2.70e-6, "EN AW-7075": 2.81e-6, "steel": 7.85e-6, "NBR": 1.20e-6, "copper": 8.9e-6}  # kg/mm3
+VENDOR_MASS = {"Gearbox": 0.27, "Motor": 0.20, "Brake": 0.10, "Encoder": 0.03, "Brush_Strip_L": 0.006, "Brush_Strip_R": 0.006, "Cable_Gland_Lapp_SKINTOP_M16": 0.01,
                "Cylinder_ADN16": 0.089, "Fitting_QSM-M5-4_1": 0.004, "Fitting_QSM-M5-4_2": 0.004,
-               "Bulkhead_QSS-4_1": 0.006, "Bulkhead_QSS-4_2": 0.006}  # kg, datasheets (encoder estimated)
+               "Bulkhead_QSS-4_1": 0.006, "Bulkhead_QSS-4_2": 0.006}  # kg, datasheets (encoder, brush strips estimated)
 TOL = 0.05  # mm3, below this an overlap counts as touching
 
 
@@ -51,19 +51,9 @@ def vendor(name, rot, base):
     return s
 
 
-def brake(x, za):
-    """BRAKE-BKE-0,4-5,0 permanent-magnet brake as its datasheet envelope (no STEP published): d39 x 28.9 on a
-    3 mm adapter plate, since its hole circle (4 x d3.4 on d33.5) differs from the BWA's on the motor's rear face."""
-    x0 = x - 9.7
-    s = Part.makeCylinder(P.BRAKE_D / 2, P.BRAKE_ADAPTER_T + P.BRAKE_L, V(x0, 0, za), V(1, 0, 0))
-    return s.cut(Part.makeCylinder(2.5, 40, V(x0 - 0.1, 0, za), V(1, 0, 0))).removeSplitter()
-
-
-def encoder(x0, za):
-    """Nanotec NME2 magnetic encoder on the brake's rear face (datasheet: 38 x 46, 16 high, closed cover);
-    round end around the shaft, connector end towards the cable window like the motor leads."""
-    s = Part.makeCylinder(19.0, 16.0, V(x0, 0, za), V(1, 0, 0))
-    return s.fuse(Part.makeBox(16.0, 27.0, 38.0, V(x0, min(0, 27.0 * P.CABLE_SIDE), za - 19.0))).removeSplitter()
+def brake(za):
+    """Kendrion 86 61103K00 permanent-magnet brake (vendor STEP, hub bore 5), mounting face on the adapter plate."""
+    return vendor("kendrion_86_61103k00.step", App.Rotation(), V(D.brake_x0() + P.BRAKE_ADAPTER_T, 0, za))
 
 
 def build_static(gear_pin, gear_racks, bev):
@@ -72,7 +62,6 @@ def build_static(gear_pin, gear_racks, bev):
     gb_t = xf + 21.0                          # STEP: flange at local x = 21; turned 180 deg about Z
     gb_in = gb_t + 23.7                       # STEP: motor side at local x = -23.7
     motor_t = gb_in + 5.5                     # STEP: motor front at local z = 5.5
-    brake_t = motor_t + 24.5 + 9.7            # STEP: rear boss local z = -24.5, brake face local x = -9.7
     parts = {
         "Housing": (C.housing_body(), "EN AW-6082", 0),
         "Cover": (C.cover(), "EN AW-6082", 0),
@@ -89,8 +78,10 @@ def build_static(gear_pin, gear_racks, bev):
             "Bracket": (D.bracket(), "EN AW-6082", 0),
             "Gearbox": (vendor("nanotec_gp42_s1_srs.step", App.Rotation(V(0, 0, 1), 180), V(gb_t, 0, za)), "vendor", 0),
             "Motor": (vendor("nanotec_st4118s1404b.step", App.Rotation(V(1, 0, 0), 0 if P.CABLE_SIDE > 0 else 180).multiply(App.Rotation(V(0, 1, 0), -90)), V(motor_t, 0, za)), "vendor", 0),   # connector into the window
-            "Brake": (brake(brake_t, za), "vendor", 0),
-            "Encoder": (encoder(brake_t - 9.7 + P.BRAKE_ADAPTER_T + P.BRAKE_L + 1.0, za), "vendor", 0),   # 1 mm off the turning armature, own bracket
+            "Brake_Adapter": (D.brake_adapter(), "EN AW-6082", 0),
+            "Brake": (brake(za), "vendor", 0),
+            "Encoder": (D.encoder(), "vendor", 0),
+            "Encoder_Support": (D.encoder_support(), "EN AW-6082", 0),
             "Bevel_Wheel": (D.wheel(bev), "steel", "rot"),
             "Bevel_Pinion": (D.bevel_pinion(bev), "steel", "rotx"),
             "Setscrew_ISO4029-M4x4_Wheel": (F.iso4029_x(4, 4, xp - P.BEVEL_HUB_D / 2, 0, D.hub_z0() + 3, 1), "steel", "rot"),
@@ -99,6 +90,7 @@ def build_static(gear_pin, gear_racks, bev):
             "Shim_DIN988-8x14": (D.shim(), "steel", "rot"),
             "Window_Plate": (D.window_plate(), "EN AW-6082", 0),
             "Plug_DIN908-M8x1": (D.lube_plug(), "steel", 0),
+            "Seal_DIN7603-A8x12x1": (D.lube_seal(), "copper", 0),
             "Cable_Gland_Lapp_SKINTOP_M16": (D.gland(), "vendor", 0),
         })
         for i, (x, z) in enumerate(D.window_screws(), 1):
@@ -109,7 +101,20 @@ def build_static(gear_pin, gear_racks, bev):
             parts[f"Screw_ISO4762-M4x12_Gearbox{i}"] = (F.oriented(F.iso4762(4, 12, 0, 0, 0), V(xf - P.BRACKET_T + 4, y, za + dz), V(1, 0, 0)), "steel", 0)
         for i, (x, y) in enumerate(D.hood_screws(), 1):
             parts[f"Screw_DIN7984-M5x12_Hood{i}"] = (F.iso4762(5, 12, x, y, P.HOOD_SCREW_CBORE, low=True), "steel", 0)
+        for i, (x, y) in enumerate(D.encoder_support_screws(), 1):
+            parts[f"Screw_DIN7984-M5x12_Encoder{i}"] = (F.iso4762(5, 12, x, y, P.HOOD_SCREW_CBORE, low=True), "steel", 0)
+        for i, (y, z) in enumerate(P.BRAKE_HOLES, 1):
+            parts[f"Screw_ISO10642-M3x6_Brake{i}"] = (F.oriented(F.iso10642(3, 6, 0, 0, 0, up=True), V(D.brake_x0(), y, za + z), V(1, 0, 0)), "steel", 0)
         z_ad = P.HOOD_TOP + P.HOOD_SEAT
+        for i, (x, y) in enumerate(C.adapter_screws(), 1):
+            parts[f"Insert_HELICOIL_M5x1.5d_{i}"] = (C.thread_insert(x, y, z_ad - 7.5, 7.5), "steel", 0)
+        for i, (x, y) in enumerate(D.bracket_screws(), 1):
+            parts[f"Insert_HELICOIL_M5x1d_{i}"] = (C.thread_insert(x, y, P.PLATE_T - 5.0, 5.0), "steel", 0)
+        # robot side of the ISO 9409 flange: 3.5 mm of adapter under the counterbore + 6.5 mm into the robot flange thread
+        for i, a in enumerate((45, 135, 225, 315), 1):
+            r = P.ISO_PCD / 2
+            parts[f"Screw_ISO4762-M6x10_Flange{i}"] = (F.iso4762(6, 10, r * math.cos(math.radians(a)), r * math.sin(math.radians(a)), z_ad + 6.5), "steel", 0)
+        parts["Dowel_ISO8734-6x14_Flange"] = (C.cylz(3.0, z_ad + 2.0, z_ad + 16.0, P.ISO_PCD / 2, 0), "steel", 0)
         parts["Adapter_ISO9409"] = (C.iso_adapter(z_ad), "EN AW-6082", 0)
     else:
         z_ad = pneumatic_parts(parts, gear_racks)
@@ -140,6 +145,7 @@ def build_static(gear_pin, gear_racks, bev):
             parts[f"Screw_ISO4762-M3x10_Rack{tag}{i}"] = (F.iso4762(3, 10, x, y, P.SLIDE_Z_TOP - P.SLIDE_T + 3.2), "steel", side)
         for i, (x, y) in enumerate(C.carriage_holes(side * P.CARR_X0), 1):
             parts[f"Screw_ISO4762-M3x8_Carriage{tag}{i}"] = (F.iso4762(3, 8, x, y, P.SLIDE_Z_TOP - P.SLIDE_T + P.SLIDE_CBORE_CARR), "steel", side)
+        parts[f"Brush_Strip_{tag}"] = (C.brush_strip(side), "vendor", 0)
     for i, x in enumerate(C.rail_hole_x(), 1):
         parts[f"Screw_ISO4762-M3x8_Rail{i}"] = (F.iso4762(3, 8, x, P.RAIL_Y, P.RAIL_BASE_Z - P.RAIL_H + P.RAIL_CBORE_DEPTH), "steel", 0)
     for i, (x, y) in enumerate(C.cover_screws(), 1):
@@ -259,6 +265,11 @@ def phase_pinion(parts):
 SKIP = {frozenset(p) for p in [("Gearbox", "Motor"), ("Motor", "Brake"), ("Gearbox", "Brake"), ("Gearbox", "Bevel_Pinion"), ("Brake", "Encoder")]}
 SKIP |= {frozenset(("Gearbox", f"Screw_ISO4762-M4x12_Gearbox{i}")) for i in range(1, 5)}  # thread depth in the vendor model unknown
 SKIP |= {frozenset((f"Jaw_{t}", f"Thumbscrew_DIN653-M5x20_{t}")) for t in "LR"}   # M5 thread: shank at d, hole at the core
+SKIP |= {frozenset(p) for p in [("Brake", "Brake_Adapter"), ("Motor", "Brake_Adapter")]}   # shaft and case screws in the vendor models
+SKIP |= {frozenset(("Brake", f"Screw_ISO10642-M3x6_Brake{i}")) for i in range(1, 4)}   # M3 thread in the brake
+SKIP |= {frozenset((f"{n}{t}{i}", f"Brush_Strip_{t}")) for t in "LR" for n, i in (       # bristles give way to the holder and its screws
+    ("Holder_", ""), ("Thumbscrew_DIN653-M5x20_", ""), ("Screw_ISO4762-M5x30_Holder", 1), ("Screw_ISO4762-M5x30_Holder", 2))}
+SKIP.add(frozenset(("Motor", "Cable_Gland_Lapp_SKINTOP_M16")))   # flexible motor leads, open stubs in the vendor model
 SKIP.add(frozenset(("Hood", "Plug_DIN908-M8x1")))   # M8x1 thread: shank at d, hole at the core
 SKIP.add(frozenset(("Gearbox", "Setscrew_ISO4029-M4x4_Pinion")))   # bears on the gearbox shaft, which the model keeps still
 SKIP |= {frozenset(p) for p in [("Safety_Spring", "Driver"), ("Safety_Spring", "Spring_Guide"), ("Safety_Spring", "Riser"),
@@ -346,12 +357,12 @@ BOM_INFO = {
     "Hood": ("Drive hood", "own part, milled", "EN AW-6082 T6"),
     "Bracket": ("Drive bracket", "own part, milled", "EN AW-6082 T6"),
     "Pinion_Shaft": ("Pinion shaft m = 1, z = 20, tooth ends chamfered 0.3 x 45 deg", "own part, turned + hobbed", "16MnCr5 case hardened 58 ... 62 HRC"),
-    "Bevel_Wheel": ("Spiral miter gear m = 1.5, z = 20, left hand; bore 8 H7 + key 2, hub turned to D16, faced to mounting dist. 19", "KHK SMSG1.5-20L", "S45C, teeth induction hardened 45 ... 55 HRC"),
-    "Bevel_Pinion": ("Spiral miter gear m = 1.5, z = 20, right hand; bore 8 H7 + keyway 2 JS9 for the gearbox shaft key, M4 set screw, hub turned to D16 x 5", "KHK SMSG1.5-20R", "S45C, teeth induction hardened 45 ... 55 HRC"),
+    "Bevel_Wheel": ("Spiral miter gear m = 1.5, z = 20, left hand; bore 8 H7 + key 2, hub turned to D16, faced to mounting dist. 19", "KHK SMSG1.5-20L", "S45C, teeth induction hardened 50 ... 60 HRC"),
+    "Bevel_Pinion": ("Spiral miter gear m = 1.5, z = 20, right hand; bore 8 H7 + keyway 2 JS9 for the gearbox shaft key, M4 set screw, hub turned to D16 x 5", "KHK SMSG1.5-20R", "S45C, teeth induction hardened 50 ... 60 HRC"),
     "Bearing_608_lower": ("Deep groove ball bearing 608-2Z", "DIN 625 (Schaeffler / SKF)", "steel"),
     "Bearing_608_upper": ("Deep groove ball bearing 608-2Z", "DIN 625 (Schaeffler / SKF)", "steel"),
     "Adapter_ISO9409": ("Robot adapter ISO 9409-1-40-4-M6", "own part, turned", "EN AW-6082 T6"),
-    "Window_Plate": ("Cable window plate", "own part, cut", "EN AW-6082 T6"),
+    "Window_Plate": ("Cable window plate with 45 deg gland boss", "own part, milled", "EN AW-6082 T6"),
     "Slide": ("Slide", "own part, milled", "EN AW-6082 T6"),
     "Holder": ("Jaw holder", "own part, milled", "EN AW-6082 T6"),
     "Jaw": ("Jaw", "own part, milled", "EN AW-7075 T6"),
@@ -359,14 +370,19 @@ BOM_INFO = {
     "Pad": None,                                   # part of the pad plate
     "Rail": (f"Miniature ball rail size 12, L = {P.RAIL_L:g}, T1 = {P.RAIL_T1:g}", "Bosch Rexroth R0445 203 31", "steel"),
     "Carriage": ("Ball carriage SLS size 12, long, preload", "Bosch Rexroth R0444 213 01", "steel"),
-    "Rack": ("Rack m = 1, 10 x 12, cut to 56.5", "Maedler", "C45"),
     "Gearbox": ("Planetary gearbox GP42-S1-7-SR", "Nanotec", "-"),
     "Motor": ("Stepper motor ST4118S1404-B, long B shaft through brake and encoder", "Nanotec", "-"),
     "Encoder": ("Magnetic encoder NME2 (on the brake), for the external closed-loop controller", "Nanotec", "-"),
-    "Brake": ("Permanent-magnet brake BRAKE-BKE-0,4-5,0, 24 V, zero backlash, on a 3 mm adapter plate", "Nanotec", "-"),
+    "Brake": ("Permanent-magnet brake 86 61103K00, 24 V, 0.4 N*m, zero backlash, hub bore 5", "Kendrion", "-"),
+    "Brake_Adapter": ("Brake adapter plate", "own part, cut", "EN AW-6082 T6"),
+    "Encoder_Support": ("Encoder support", "own part, cut", "EN AW-6082 T6"),
     "Cable_Gland_Lapp_SKINTOP_M16": ("Cable gland SKINTOP ST-M 16x1.5, clamping range 4.5 ... 10 mm", "Lapp", "PA"),
     "Thumbscrew_DIN653-M5x20": ("Knurled thumb screw DIN 653 M5x20 with polyamide locking patch DIN 267-28 (jaw retention, by hand)", "standard part", "steel 5.8"),
-    "Plug_DIN908-M8x1": ("Screw plug DIN 908 M8x1 with sealing ring DIN 7603 A 8x12, grease port over the bevel pair", "standard part", "steel"),
+    "Plug_DIN908-M8x1": ("Screw plug DIN 908 M8x1, grease port over the bevel pair", "standard part", "steel"),
+    "Seal_DIN7603-A8x12x1": ("Sealing ring DIN 7603 A 8 x 12 x 1 (grease port)", "standard part", "copper"),
+    "Insert_HELICOIL_M5x1.5d": ("Wire thread insert HELICOIL plus M5 x 1.5 d, hood seat for the adapter screws", "Boellhoff", "1.4301"),
+    "Insert_HELICOIL_M5x1d": ("Wire thread insert HELICOIL plus M5 x 1 d, top plate for the drive bracket screws", "Boellhoff", "1.4301"),
+    "Brush_Strip": ("Strip brush, aluminium holder, PA 6 bristles 10 mm, cut to 42, at the holder slots of the cover", "enobi EN0210", "aluminium / PA 6"),
     "Riser": ("Riser (cylinder housing, robot flange ISO 9409-1-40-4-M6 machined into its top)", "own part, milled", "EN AW-6082 T6"),
     "Cylinder_ADN16": ("Compact cylinder ADN-16-10-A-P-A, double-acting, with magnet for position sensing", "Festo 536220", "-"),
     "Cylinder_Rod": None,
@@ -381,17 +397,6 @@ BOM_INFO = {
     "Circlip_DIN471-8": ("Retaining ring DIN 471 8 x 0.8 (fixed bearing, shaft)", "standard part", "spring steel"),
     "Circlip_DIN472-22": ("Retaining ring DIN 472 22 x 1 (fixed bearing, bore)", "standard part", "spring steel"),
 }
-
-# Bought parts without geometry in the model: (designation, standard / supplier, material, quantity)
-EXTRA_BOM = [
-    ("Wire thread insert HELICOIL plus M5 x 1.5 d, hood seat for the adapter screws", "Boellhoff", "1.4301", 4),
-    ("Wire thread insert HELICOIL plus M5 x 1 d, top plate for the drive bracket screws", "Boellhoff", "1.4301", 4),
-    ("Brush seal strip along the two holder slots in the cover (oily parts)", "e.g. Mink LKB, cut to length", "PA / steel", 2),
-    # robot side of the ISO 9409 flange: 3.5 mm of adapter under the counterbore + 6.5 mm into the robot flange thread
-    ("ISO 4762 M6x10, 8.8, adapter to the robot flange (heads in the counterbores)", "standard part", "steel 8.8", 4),
-    ("Dowel pin ISO 8734 6 m6 x 14, ISO 9409 orientation (pressed into the adapter)", "standard part", "steel", 1),
-]
-
 
 BOM_MAP = {}
 
@@ -408,7 +413,7 @@ def bom(parts, masses):
             key = (f"{m.group(1)} {m.group(2)} {m.group(3)}", "standard part", grade)
         elif name in ("Rack_L", "Rack_R"):                    # different lengths: two positions, not one
             z = P.RACK_TEETH_SIDE[-1 if name.endswith("L") else 1]
-            key = (f"Rack m = 1, 10 x 12, {z} teeth, cut to {z * math.pi:.1f}, tooth ends chamfered", "Maedler", "C45, teeth induction hardened >= 50 HRC")
+            key = (f"Rack m = 1, 10 x 12, {z} teeth, cut to {z * math.pi:.1f}, tooth ends chamfered", "KHK SRF1-500 (one bar for both racks)", "S45C, teeth induction hardened after machining >= 50 HRC")
         else:
             info = BOM_INFO.get(re.sub(r"_([LR]|\d+)$", "", name), (name, "?", "?"))
             if info is None:
@@ -423,12 +428,10 @@ def bom(parts, masses):
     pos_of = {}
     for i, (k, (q, m)) in enumerate(sorted(rows.items(), key=order), 1):
         c = [str(v).replace(";", ",") for v in k]                  # ';' is the column separator
-        lines.append(f"{i};{q};{c[0]};{c[1]};{c[2]};{1000 * m / q:.0f}")
+        lines.append(f"{i};{q};{c[0]};{c[1]};{c[2]};{1000 * m / q:.{0 if m / q >= 0.01 else 1}f}")
         pos_of[k] = i
     BOM_MAP.clear()
     BOM_MAP.update({n: pos_of[k] for n, k in keys.items() if k in pos_of})    # part name -> position (drawing balloons)
-    for j, (d, s, mat, q) in enumerate(EXTRA_BOM, len(lines)):
-        lines.append(f"{j};{q};{d};{s};{mat};-")
     return lines
 
 

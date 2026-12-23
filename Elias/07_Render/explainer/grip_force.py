@@ -59,7 +59,7 @@ class GripForce(Scene):
         # the inputs, each with why it is that value
         rows = VGroup(
             Tex(rf"$\mu = {n(MU_V)}$", r"\; pad on an oily part (worst case)", color=INK, font_size=28),
-            Tex(rf"$S = {n(S)}$", r"\; quasi-static safety (VDI 2860)", color=INK, font_size=28),
+            Tex(rf"$S = {n(S)}$", r"\; quasi-static safety", color=INK, font_size=28),
             Tex(rf"$m = {M:.3f}{KG}$", r"\; part B", color=INK, font_size=28),
             Tex(rf"$a = {n(A)}{MS2}$", rf"\; real robot path (straight line: ${n(A0)}{MS2}$)", color=INK, font_size=28),
         ).arrange(DOWN, aligned_edge=LEFT, buff=0.16).next_to(e2, DOWN, buff=0.55).align_to(e2, LEFT).shift(0.6 * LEFT)

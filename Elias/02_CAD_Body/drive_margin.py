@@ -22,8 +22,11 @@ R = P.PINION_D / 2 / 1000
 K_A = 1.25                       # application factor, V2 (electric motor, light shocks at the part contact)
 LIFE_GRIPS = 16 * 3600 / P.TAKTZEIT * 250 * 10      # 2 shifts, 250 days, 10 years: 2.9e7 load cycles, same teeth each time
 Z_NT_STATIC, Y_NT_STATIC = 1.6, 2.5
-F_NEED = {"path, twist incl., S 2 (grip_check, 5.35 m/s2)": 35.9,
-          "e-stop ABB stop data, S 1 (e_stop.py)": 34.3}
+# Jaw force needed at the low end of the tolerance: S >= 1.5 in operation, S >= 1.0 in the e-stop (design_checks.py)
+F_NEED = {"lift, 4.96 m/s2, S 1.5": 0.75 * P.F_GRIP_SET,
+          "transfer with twist, 5.35 m/s2, S 1.5 (grip_check)": 0.75 * 35.9,
+          "e-stop, worst instant of the cycle, S 1 (e_stop.py)": 34.4,
+          "e-stop 17.1 m/s2 straight down, S 1 (bound)": P.B_MASSE * (P.G + 17.1) / (P.N_BACKEN * P.MU_OILY)}
 
 TOL = {   # (low, high) relative to nominal
     "datasheet": dict(k_t=(0.90, 1.10), current=(0.97, 1.03), eta_g=(0.85 / 0.90, 0.95 / 0.90),
@@ -85,6 +88,7 @@ def main():
     for mode, v in op.items():
         print(f"  current set by {mode:10s}: jaw force >= {v['f_low']:.1f} N (needed {max(F_NEED.values()):.1f}),"
               f" bevel torque <= {v['t_high']:.3f} N*m")
+        print(f"  {'':18s}{'enough' if v['f_low'] >= max(F_NEED.values()) else 'NOT enough: calibrate the current at commissioning'}")
     for name, b in BEVELS.items():
         rows = {}
         print(f"\n{name}: bending {b['t_bend']} N*m, surface {b['t_surf']} N*m (catalogue, 1e7 cycles)")

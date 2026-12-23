@@ -1,11 +1,12 @@
 """FEM of the jaw (E5): STEP -> gmsh (C3D10) -> CalculiX -> results.
 
 Model (right jaw, CAD frame, see gripper_params.py):
-  support  outer face x = 44 where the holder sits (z = -47 ... -28.5): u_x = 0
+  support  outer face x = 44 where the holder sits (z = HOLDER_Z_LOW ... -28.5): u_x = 0
            dowel holes (2 x d4 at z = -32): u_y = u_z = 0
   load     grip force as uniform pressure on the pad pocket floor (x = 39), direction +x
 Run: python fem_jaw.py            one run at the default mesh + convergence study
 """
+import glob
 import json
 import os
 import subprocess
@@ -23,9 +24,9 @@ STEP = os.path.join(HERE, "jaw.step")                 # from export_jaw.py, comm
 
 def find_ccx():
     """CalculiX ships with FreeCAD; set CCX to point elsewhere."""
-    cands = [os.environ.get("CCX", ""),
-             os.path.expandvars(r"%LOCALAPPDATA%\Programs\FreeCAD 1.1\bin\ccx.exe"),
-             r"C:\Program Files\FreeCAD 1.1\bin\ccx.exe", "/usr/bin/ccx"]
+    fc = [d for root in (os.path.expandvars(r"%LOCALAPPDATA%\Programs"), r"C:\Program Files")
+          for d in sorted(glob.glob(os.path.join(root, "FreeCAD*", "bin", "ccx.exe")), reverse=True)]
+    cands = [os.environ.get("CCX", ""), *fc, "/usr/bin/ccx"]
     return next((c for c in cands if c and os.path.exists(c)), "ccx")
 
 
@@ -37,7 +38,7 @@ E, NU, RP02 = 71700.0, 0.33, 460.0
 X_SUPPORT = P.PAD_X0 + P.PAD_T + P.JAW_T             # 44, face on the holder
 X_FLOOR = P.PAD_X0 + P.PAD_T + P.PAD_PLATE_T          # 39, pocket floor
 X_LOAD = X_FLOOR                                      # loaded face; jaw_variants.py sets 36 for a jaw without pocket
-Z_HOLDER = P.HOLDER_Z_LOW                             # -47, lower end of the holder contact
+Z_HOLDER = P.HOLDER_Z_LOW                             # lower end of the holder contact
 Z_LOAD = (P.PAD_Z[0], P.PAD_Z[1])                     # -95 ... -60
 Z_CHECK = -53.5                                       # clean section between holder and pocket
 LOAD_CASES = {"nominal (mu = 0.2)": P.F_GRIP_OILY, "full current": P.F_JAW_MAX}
@@ -50,7 +51,7 @@ def mesh(lc):
     gmsh.option.setNumber("General.Terminal", 0)
     gmsh.model.add("jaw")
     vols = gmsh.model.occ.importShapes(STEP)
-    # Split the volume at the holder edge so the support face ends exactly at z = -47.
+    # Split the volume at the holder edge so the support face ends exactly there.
     rect = gmsh.model.occ.addRectangle(30, -20, Z_HOLDER, 20, 40)
     gmsh.model.occ.fragment(vols, [(2, rect)])
     gmsh.model.occ.synchronize()
@@ -195,7 +196,7 @@ def mises(s):
 
 def run(lc=1.5, force=P.F_JAW_MAX, base="jaw", keep_mesh=False, clamp=False):
     """clamp=True fixes the support face in all directions (rigid clamp); clamp="section" fixes the whole cross-section
-    at the holder edge z = -47 (exactly the built-in end of beam theory, the jaw above it carries no load)."""
+    at the holder edge (exactly the built-in end of beam theory, the jaw above it carries no load)."""
     os.makedirs(OUT, exist_ok=True)
     nodes, elems, tris = mesh(lc)
     fix_x, fix_yz, loads, area = boundary(nodes, tris, force)

@@ -3,7 +3,7 @@
 python closing_time.py  ->  out/closing_results.json, figures/closing.png, out/closing_<profile>.mp4
 
 Requirement (handover V2): close 8 mm per jaw (open d = 10 mm to the part at d = 2 mm) and build up the grip
-force within 0.3 s. The drive is position controlled (closed loop) with a current limit, which is the grip
+force within T_REQ (0.4 s). The drive is position controlled (closed loop) with a current limit, which is the grip
 force. Two motion profiles:
   direct     one trapezoid into the part, the current limit stops the jaws
   two-stage  fast to 1 mm before the part, then 10 mm/s into contact (typical for stepper grippers)

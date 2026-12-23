@@ -81,7 +81,7 @@ def _(f):
         power=_j("Elias", "04_Simulation", "out", "power_fail.json"),
         brake=_j("Elias", "04_Simulation", "out", "brake_play.json"),
         closing=_j("Elias", "04_Simulation", "out", "closing_results.json"),
-        rob=_j("Elias", "04_Simulation", "out", "robustness_cpu.json"),
+        rob=_j("Elias", "04_Simulation", "out", "robustness.json"),
         wrist=_j("Elias", "01_Robot", "wrist_torque.json"),
         robot=_j("Elias", "01_Robot", "robot_selection.json"),
         train=_j("Elias", "05_FEM", "out", "train_results.json"),
@@ -176,19 +176,20 @@ def _(P):
             "dry NBR - first assumption (0.50)": (0.50, "Our earlier design value, superseded once the part was declared "
                                                   "possibly oily (cad/params.py).", None),
         }),
-        "a": dict(label="acceleration a", unit="m/s²", rng=(0.0, 14.0, 0.1), scen={
+        "a": dict(label="acceleration a", unit="m/s²", rng=(0.0, 24.0, 0.1), scen={
             "robot program cap - design (4.96)": (P.A_PATH_REAL, "We cap the loaded moves at 4.96 m/s² in the robot "
                                                   "program (WorldAccLim); the IRB 1300 could do 66 m/s² controlled "
                                                   "(product spec p. 54). The 5 s takt still holds (4.48 s).", "irb_tcp_acc.png"),
             "hand calculation, straight line (2.05)": (P.A_BAHN, "1800 mm in the time the takt leaves, trapezoid "
                                                        "profile on a straight line - the real joint path needs more.", None),
-            "e-stop at the TCP (12.1)": (12.1, "Category 0 stop, axis 1 braking at 1.0 m (product spec p. 91). The "
-                                         "setpoint still holds it: S 1.30 with shear and twist (MuJoCo, e_stop.py).",
+            "e-stop at the TCP (22.3)": (22.3, "Worst category 0 stop of all axes over both paths (product spec p. 91). "
+                                         "Checked against S = 1, not S = 2: S 1.29 with shear and twist (e_stop.py).",
                                          "irb_stop_data.png"),
             "standing still (0)": (0.0, "Only the weight: the lower bound.", None),
         }),
         "s": dict(label="safety factor S", unit="", rng=(1.0, 3.0, 0.1), scen={
-            "VDI 2860 - design (2.0)": (P.S_SICHERHEIT, "Safety against slip for friction grippers after VDI 2860.", None),
+            "RWE lecture - design (2.0)": (P.S_SICHERHEIT, "Safety against slip for friction grips (Berger, RWE lecture, "
+                                           "ROE_3 sheet 87).", None),
             "no safety (1.0)": (1.0, "The bare friction limit: where the part would start to slip.", None),
         }),
         "m": dict(label="part mass m", unit="kg", rng=(0.3, 1.5, 0.01), scen={
@@ -198,7 +199,7 @@ def _(P):
                                             "the robustness study checked it: 200 of 200 held.", None),
         }),
         "d": dict(label="pinion diameter d", unit="mm", rng=(12, 32, 1), scen={
-            "m 1, z 20 - design (20)": (P.PINION_D, "Module 1 rack and pinion (Mädler, DIN 867); z = 20 lies above the "
+            "m 1, z 20 - design (20)": (P.PINION_D, "Module 1 rack and pinion (DIN 867); z = 20 lies above the "
                                         "limit of 17 teeth, so no profile shift.", None),
             "z 17 at the limit (17)": (17.0, "The smallest pinion without undercut: more force per motor torque.", None),
         }),
@@ -285,13 +286,13 @@ def _(D, P, mo):
     |---|---|
     | part B | 95 × 100 × 80 mm, PA 6, **{P.B_MASSE:.3f} kg** |
     | required grip force (hand calc., a = {P.A_BAHN:.2f} m/s²) | **{P.F_GRIP_OILY:.1f} N** per jaw |
-    | setpoint (real path cap {P.A_PATH_REAL} m/s², covers e-stop) | **{P.F_GRIP_SET:.1f} N** per jaw |
+    | setpoint (real path cap {P.A_PATH_REAL} m/s², S = 2) | **{P.F_GRIP_SET:.1f} N** per jaw |
     | available at full current | **{P.F_JAW_AVAIL:.1f} N** per jaw |
     | drive | NEMA 17 closed-loop stepper, gearbox i = {P.GEAR_I}, bevel pair, pinion d = {P.PINION_D:.0f} mm |
     | stroke | {P.D_OPEN:.0f} mm per jaw |
     | gripper mass | **{P.GRIPPER_MASS_TOTAL:.2f} kg** |
     | robot | ABB IRB 1300-7/1.4, wrist torque along the cycle {_t5:.1f} N·m = {_t5 / 13 * 100:.0f} % of 13 N·m (worst-case bound, tool horizontal: {_bound['value']:.1f} N·m = {_bound['use'] * 100:.0f} %) |
-    | jaw V3: beam theory (V4) vs. FEM | stress +1.6 %, deflection +4.1 % / +5.0 % - **within 5 %** (the check of the analytical method, done on jaw V3) |
+    | beam theory (V4) vs. FEM | stress +1.6 %, deflection +4.1 % / +5.0 % - **within 5 %** (check of the analytical method on the 88 mm T-jaw step) |
     """)
     return
 
@@ -418,6 +419,7 @@ def _(LC2, MATERIALS, P, f, mo, pick_mat, sl):
 @app.cell
 def _(D, P, img, mo, panel):
     _pl = D["robot"]["placement"]["current"]
+    _low = D["robot"]["placement"]["best"]
     _w = {c: v for c, v in D["wrist"].items() if isinstance(v, dict)}
     _t5 = max(v["t5_max"] for v in _w.values())
     _t6 = max(v["t6_max"] for v in _w.values())
@@ -443,7 +445,7 @@ def _(D, P, img, mo, panel):
                 see="EN AW-7075 T6 jaw with a wide, low NBR pad on the flat zone of part B.",
                 so="Part B's centre of mass sits below the pads; a wide pad gives the friction a long lever against the "
                    "twist of the part when the robot accelerates (design review 21 Nov)."),
-            "Jaw drawing": panel(img("Elias", "03_Drawing", "out", "sheet_jaw.png", h=_H),
+            "Jaw drawing": panel(img("Elias", "03_Drawing", "out", "parts", "Jaw_R.png", h=_H),
                 see="Manufacturing drawing of the T-jaw.", so="Dimensions, tolerances and material for making the jaw."),
             "Journey: Viktoriia's jaw V3": panel(img("Viktoriia", "03_CAD_Jaws", "jaw_L_render.png", h=_H),
                 see="Jaw V3 (19 Nov), narrow pad.",
@@ -455,7 +457,7 @@ def _(D, P, img, mo, panel):
                 see="Low pedestals run into the joint limits (axis 5 at the pick); the margin grows with height.",
                 so=f"We chose x = {_pl['x']:.0f} mm, pedestal {_pl['h']:.0f} mm: every joint keeps at least "
                    f"{_pl['margin']:.1f}° to its limit and the arm is only {_pl['stretch'] * 100:.0f} % stretched. "
-                   "The lowest possible pedestal (200 mm) would leave only about 10°."),
+                   f"The lowest possible pedestal ({_low['h']:.0f} mm) would leave only {_low['margin']:.1f}°."),
             "Wrist torque": panel(img("Elias", "01_Robot", "figures", "wrist_torque.png", h=_H),
                 axes="x = time in one cycle [s]; y = torque at the robot wrist [N·m].",
                 see=f"Axis 5 carries the offset centre of mass of gripper + part: peaks {_t5:.1f} N·m in the transfers; "
@@ -491,7 +493,7 @@ def _(D, FEM, LC2, img, mo, panel):
     _fine_h = _conv[_keys[-1]]["vm"]["holder"]
     _H = 470
     mo.vstack([
-        mo.md("## 5. Strength: FEM of the jaw\n\ngmsh + CalculiX, quadratic tetrahedra, mesh convergence for every load case."),
+        mo.md("## 5. Strength: FEM of the jaw\n\ngmsh + CalculiX, quadratic tetrahedra, mesh convergence shown for the full-current case (LC2)."),
         mo.ui.tabs({
             "T-jaw train, full current (LC2)": panel(img(*FEM, "train_lc2_von_mises.png", h=_H),
                 axes=f"Colour = von Mises stress [MPa], scale cut at 7 MPa so the jaw stays readable; deformation "
@@ -568,7 +570,7 @@ def _(D, P, SIM, img, mo, panel, row):
                     f"eats the preload linearly: at {_br['play_allowed_deg_S1']:.2f}° nothing is left against the weight; the "
                     "spring brake we had first allowed up to 2°.",
                 so="The brake must close before the motor lets go (brake-first shutdown), and it must be free of play: we "
-                   "replaced the spring brake (BWA) by the permanent-magnet brake BKE."),
+                   "replaced the spring brake (BWA) by the permanent-magnet brake."),
             "Closing": panel(row(SIM + ("closing.png",), SIM + ("closing_tolerant_50ms_off5mm_slow20.mp4",), h=_H), h=190,
                 axes="x = time after the close command [ms]; left y = jaw opening per side [mm], right y = pad force [N]. "
                      f"Red dashed: the {_cl['t_req'] * 1000:.0f} ms the takt allows for closing.",

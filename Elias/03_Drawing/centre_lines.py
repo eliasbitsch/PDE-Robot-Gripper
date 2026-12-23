@@ -25,7 +25,8 @@ VIEWS = {"A-A": V(0, -1, 0), "top": V(0, 0, 1), "left": V(-1, 0, 0)}
 ROUND = ("Screw", "Dowel", "Setscrew", "Thumbscrew", "Pinion_Shaft", "Bearing", "Circlip", "Bevel", "Gearbox",
          "Motor", "Brake", "Encoder", "Cable_Gland", "Shim", "Adapter", "Pinion")
 UNCUT = ("Screw", "Dowel", "Washer", "Setscrew", "Key", "Pinion_Shaft", "Gearbox", "Motor", "Brake", "Encoder",
-         "Thumbscrew", "Circlip", "Cable_Gland")
+         "Thumbscrew", "Circlip", "Cable_Gland", "Plug")
+CUT = ("Brake_Adapter", "Encoder_Support")                       # own parts whose names start like a bought one
 
 
 def norm(n):
@@ -67,8 +68,8 @@ def main():
     half = Part.makeBox(1000, 1000, 1000, V(-500, 0, -500))
     cut = {}
     for n, s in parts.items():
-        if n.startswith(UNCUT):
-            if s.BoundBox.Center.y >= -1e-6 or s.BoundBox.YMax > 0 and n.startswith("Pinion_Shaft"):
+        if (n.startswith(UNCUT) and n not in CUT):
+            if s.BoundBox.Center.y >= -1e-6 or s.BoundBox.YMax > 0 and n.startswith(("Pinion_Shaft", "Motor", "Encoder")):
                 cut[n] = s
             continue
         if s.BoundBox.YMax <= 0:
@@ -80,7 +81,7 @@ def main():
     axes = {n: a for n, a in axes.items() if a}
     # open holes in own parts (no screw in them, e.g. the robot flange pattern): one axis per hole
     for n, s in parts.items():
-        if n.startswith(UNCUT) or (n.startswith(ROUND) and not n.startswith("Adapter")):
+        if (n.startswith(UNCUT) and n not in CUT) or (n.startswith(ROUND) and not n.startswith("Adapter")):
             continue
         for k, f in enumerate(s.Faces):
             if not isinstance(f.Surface, Part.Cylinder) or f.Surface.Radius > 4.5:
@@ -113,7 +114,7 @@ def main():
             if dot < 0.02:                                  # axis lies in the view plane
                 mid = (p0 + p1) * 0.5
                 probe = mid + d * r                       # surface point facing the viewer
-                if view == "A-A" and not n.startswith(UNCUT):
+                if view == "A-A" and not (n.startswith(UNCUT) and n not in CUT):
                     probe = mid                              # cut parts: the axis lies in the cutting plane
                 if blocked(probe, d, others):
                     continue

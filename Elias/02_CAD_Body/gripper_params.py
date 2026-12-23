@@ -10,7 +10,7 @@ from params import *  # noqa: E402,F401,F403
 DRIVE = os.environ.get("GRIPPER_DRIVE", "electric")
 
 # Catalogue data, sources in vendor/SOURCES.md. Lengths in mm, torques in N*m.
-# Rack m=1 steel (Maedler; profile per DIN 867): cross-section and pitch line height from the base
+# Rack KHK SRF1-500 (m = 1, S45C, profile per DIN 867): cross-section and pitch line height from the base
 RACK_W, RACK_H, RACK_PITCH_LINE = 10.0, 12.0, 11.0
 PINION_D, PINION_B = MODUL * Z_RITZEL, 10.0
 
@@ -31,8 +31,10 @@ MOTOR_L = 30.5                                  # ST4118S1404-B body (datasheet 
                                                 # longer B shaft through brake and encoder assumed (virtual design)
 MOTOR_T_HOLD = 0.20                             # 28.3 oz-in
 GEAR_I, GEAR_ETA, GEAR_L = 7.07, 0.90, 38.0     # GP42-S1-7-SR (same housing as -5)
-BRAKE_T = 0.40                                  # BRAKE-BKE-0,4-5,0, permanent magnet, no play (BWA had < 2 deg, review 1.10)
-BRAKE_L, BRAKE_D, BRAKE_ADAPTER_T = 28.9, 39.0, 3.0   # datasheet envelope; adapter plate to the motor rear face [verify]
+BRAKE_T = 0.40                                  # Kendrion 86 61103K00, permanent magnet, backlash 0 deg (catalogue, static torque)
+BRAKE_T_CLOSE, BRAKE_P = 0.013, 6.0             # s coupling time with varistor, W (catalogue)
+BRAKE_L, BRAKE_D, BRAKE_ADAPTER_T = 29.6, 32.0, 3.0   # catalogue and STEP; adapter plate to the motor rear face
+BRAKE_HOLES = ((-10.34, -8.68), (-2.34, 13.29), (12.69, -4.62))   # 3 x M3 on PCD 27 (y, z about the drive axis, STEP)
 T_PINION_STATIC = MOTOR_T_HOLD * GEAR_I * GEAR_ETA
 T_PINION_BRAKE = BRAKE_T * GEAR_I
 F_JAW_MAX = T_PINION_STATIC / (2 * PINION_D / 2 / 1000)   # N per jaw at full current, nominal gearbox eta 0.9 (FEM LC2)
@@ -49,7 +51,7 @@ MU_PAD_EXPECTED = 0.3
 PAD_GROOVE = (1.5, 1.0, 4.0)        # mm: width, depth, pitch of the vertical oil-drain grooves in the NBR
 F_GRIP_OILY = S_SICHERHEIT * B_MASSE * (G + A_BAHN) / (N_BACKEN * MU_OILY)   # required by the hand calculation (2.05 m/s2)
 A_PATH_REAL = 4.96                  # m/s2, cap in the robot program (WorldAccLim \On := 4.96 on the loaded moves, review 1.5)
-F_GRIP_SET = S_SICHERHEIT * B_MASSE * (G + A_PATH_REAL) / (N_BACKEN * MU_OILY)   # operating setpoint, also covers the e-stop (V2)
+F_GRIP_SET = S_SICHERHEIT * B_MASSE * (G + A_PATH_REAL) / (N_BACKEN * MU_OILY)   # operating setpoint; e-stop S 1.1 ... 1.3 (design_checks.py)
 
 # Jaw retention: knurled thumb screw DIN 653 M5x20 (low head), turned by hand from outside through the holder into an
 # M5 through thread in the jaw web. It holds the jaw on the dowels in the pull-off direction (X); the GN 617 plunger
@@ -70,7 +72,7 @@ RAIL_BASE_Z = 0.0                   # rail straight on the plate (size 12 carria
 
 PLATE_T = 7.0                       # top plate (lighter since 11 Nov; bearings sit in the boss above it)
 WALL = 7.0                          # M3 cover screws on the wall centre line
-HOUSING_X = 200.0                   # 164 + 2 x 14 (15 Nov) + 2 x 4 (21 Nov): BKE brake + encoder bracket, kept symmetric
+HOUSING_X = 200.0                   # 164 + 2 x 14 (15 Nov) + 2 x 4 (21 Nov): brake + encoder support, kept symmetric
 HOUSING_XR = (-HOUSING_X / 2, HOUSING_X / 2)
 HOUSING_Y = (-60.5, 38.0)           # +y face flush with the hood and the flange edge; -y carries rail and slides
 POCKET_Z = -23.0                    # underside of the body = top of the bottom cover
@@ -89,9 +91,21 @@ SLIDE_TRIM_X = 12.0                 # slides keep |x| > 12 near y = 0 (pinion hu
 
 PINION_HUB_D, PINION_HUB_L, PINION_BORE = 16.0, 8.0, 8.0
 SETSCREW_Z = -16.0                  # ISO 4029 M4x4 in the hub, 90 deg from the key
-GLAND = ("Lapp SKINTOP ST-M 16x1.5", 16.0, 22.0, 18.0)  # thread, hex/body dia, length outside (approx.)
+GLAND = ("Lapp SKINTOP ST-M 16x1.5", 16.0, 22.0, 24.0)  # thread, hex across corners (SW 19), length outside [verify]
+GLAND_THREAD_L = 10.0
+CABLE_D = 9.1                       # OELFLEX ROBOT 900 DP 5 x 2 x 0.34 (parts/cabinet.py)
 WINDOW_PLATE_T = 3.0
 CABLE_SIDE = -1                     # cable window on the -y hood face above the housing step; +y stays one plain face
+# Free cable between the gland and the customer connector R2 on the upper arm (04_Simulation/cable.py). R2 in the robot's
+# home frame [assumed position, to be checked on the real arm: the product specification gives no coordinates].
+# The gland sits on a 45 deg boss and points back along the arm: straight out (-y) the cable loop came to the fence.
+GLAND_Z = 42.0                      # its axis meets the outer face of the window plate here
+GLAND_BOSS = (26.0, 15.0)           # diameter, length on the axis from the plate face to the gland seat
+GLAND_DIR = (0.0, CABLE_SIDE * 0.5 ** 0.5, 0.5 ** 0.5)
+_l = (GLAND_BOSS[1] + GLAND[3]) * 0.5 ** 0.5
+GLAND_OUT = (45.0, CABLE_SIDE * (38.0 + WINDOW_PLATE_T + _l), GLAND_Z + _l)   # gripper frame, end of the dome nut
+# On the -y side of the tubular (radius 62), 50 deg up from the horizontal; the plug leans 39 deg towards the wrist.
+CABLE_R2, CABLE_R2_DIR, CABLE_FREE_L = (440.0, -39.9, 1206.5), (0.8, -0.643, 0.766), 660.0
 
 PAD_T = 3.0                         # NBR 70 Shore A, vulcanised onto the pad plate (oil resistant)
 PAD_PLATE_T = 3.0                   # steel backing plate, sits in a pocket in the jaw, 2 x M3 from the back
@@ -117,7 +131,7 @@ HOLDER_Z_LOW = -48.0                # 35 mm under the slide top: M5x30 gets 8 mm
 HOLDER_SCREW_Y = 12.5
 HOLDER_SCREW_X = 6.5                # from the jaw contact face: M5 counterbore d10 keeps 1.5 mm to it
 DOWEL_D, DOWEL_L, DOWEL_Y, DOWEL_Z = 4.0, 12.0, 5.5, -32.0   # ISO 8734 4 m6 x 12
-GRIPPER_MASS_TOTAL = 3.031           # kg, whole gripper (checked by build.py); +74 g ribs, fillets, M5 screws, 12 Dec
+GRIPPER_MASS_TOTAL = 3.104           # kg, whole gripper (checked by build.py); +74 g ribs, fillets, M5 screws, 12 Dec
 MOVING_MASS = {"L": 0.359, "R": 0.412}  # kg per jaw: slide, carriage, holder, rack, jaw, pad, screws (checked by build.py)
 RETAIN_Z = -39.0                   # thumb screw axis: in the jaw web, 17.5 mm above the pad
 

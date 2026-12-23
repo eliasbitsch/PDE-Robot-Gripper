@@ -54,7 +54,7 @@ def _(GP, L, mo, mu, safety, t_tr):
     a_design = 4.5 * GP.WEG_RAEUMLICH / t_tr.value ** 2        # trapezoid with T/3 ramps over the straight line
     f_req = safety.value * _m * (_g + a_design) / (GP.N_BACKEN * mu.value)
     mo.md(rf"""
-    ## 1. Hand calculation (VDI 2860)
+    ## 1. Hand calculation (friction grip)
 
     $$a = \frac{{4.5\, s}}{{T^2}} = \frac{{4.5 \cdot {GP.WEG_RAEUMLICH:.2f}\,\mathrm{{m}}}}{{({t_tr.value:.1f}\,\mathrm{{s}})^2}}
     = {a_design:.2f}\ \mathrm{{m/s^2}} \qquad
@@ -145,7 +145,8 @@ def _(mo):
     mo.md(r"""
     ## 3. Closing time with the motor curve
 
-    Requirement: close 8 mm per jaw and build up the grip force within 0.3 s. Stepper ST4118S on GP42 1:7.07, curve from
+    Requirement: close 8 mm per jaw and build up the grip force within 0.4 s (cycle budget; the first
+    handover said 0.3 s). The default is the profile the gripper is built with. Stepper ST4118S on GP42 1:7.07, curve from
     the datasheet's electrical values at 24 V, 70 % of it usable in closed loop. Rotor, gearbox and brake act at the jaws
     like a mass of several kg: this decides the impact on the part, not the torque.
     """)
@@ -154,9 +155,9 @@ def _(mo):
 
 @app.cell
 def _(GP, mo):
-    cl_prof = mo.ui.dropdown(["two-stage", "direct"], value="two-stage", label="profile")
-    cl_fast = mo.ui.slider(0.06, 0.3, step=0.01, value=0.12, label="fast phase [s]", show_value=True)
-    cl_vt = mo.ui.slider(2.0, 50.0, step=1.0, value=10.0, label="approach speed last mm [mm/s]", show_value=True)
+    cl_prof = mo.ui.dropdown(["tolerant", "two-stage", "direct"], value="tolerant", label="profile")
+    cl_fast = mo.ui.slider(0.05, 0.3, step=0.01, value=0.05, label="fast phase [s]", show_value=True)
+    cl_vt = mo.ui.slider(2.0, 50.0, step=1.0, value=20.0, label="approach speed before contact [mm/s]", show_value=True)
     cl_force = mo.ui.slider(10.0, round(GP.F_JAW_LIMIT, 1), step=0.5, value=round(GP.F_GRIP_SET, 1),
                             label="current limit = grip force per jaw [N]", show_value=True)
     mo.vstack([mo.hstack([cl_prof, cl_fast], justify="start", gap=2), mo.hstack([cl_vt, cl_force], justify="start", gap=2)])
@@ -170,7 +171,7 @@ def _(cl_fast, cl_force, cl_prof, cl_vt, mo, np, plt):
     C.V_TOUCH = cl_vt.value / 1000
     with mo.status.spinner(title="MuJoCo: closing ..."):
         _r, _lg = C.run(cl_prof.value, cl_fast.value, force=cl_force.value)
-    _tq = C.profile_torque_check(cl_fast.value, (C.D_OPEN - C.D_GRIP) if cl_prof.value == "direct" else (C.D_OPEN - C.D_GRIP - 0.001))
+    _tq = C.profile_torque_check(cl_fast.value, C.D_OPEN - C.D_GRIP - {"direct": 0.0, "two-stage": 0.001, "tolerant": 0.001 + C.TOL}[cl_prof.value])
     _mt = DRV.min_time(C.D_OPEN - C.D_GRIP)
     _fig = C.plot({cl_prof.value: _lg}, None, fig=True)
     _f2, _a2 = plt.subplots(figsize=(5, 3.2))
@@ -188,7 +189,7 @@ def _(cl_fast, cl_force, cl_prof, cl_vt, mo, np, plt):
 | | value |
 |---|---|
 | contact after | {_r['t_contact'] * 1000:.0f} ms at {_r['v_contact'] * 1000:.0f} mm/s |
-| grip force within 5 % after | **{_r['t_grip'] * 1000:.0f} ms** ({'meets' if _r['meets'] else '**misses**'} 0.3 s) |
+| grip force within 5 % after | **{_r['t_grip'] * 1000:.0f} ms** ({'meets' if _r['meets'] else '**misses**'} {C.T_REQ:.1f} s) |
 | peak pad force (impact) | {_r['f_peak']:.1f} N = {_r['overshoot']:.2f} x set force (FEM LC2 covers {C.GP.F_JAW_MAX:.1f} N) |
 | impact estimate, undamped NBR pad | {C.impact_estimate(_r['v_contact'])[0]:.0f} N |
 | part pushed on the belt | {_r['part_push_mm']:.2f} mm |
@@ -201,7 +202,7 @@ def _(cl_fast, cl_force, cl_prof, cl_vt, mo, np, plt):
 @app.cell
 def _(mo):
     mo.md(r"""
-    ## 4. FEM of the jaw train (slide + holder + mock jaw)
+    ## 4. FEM of the jaw train (slide + holder + T-jaw)
 
     Last results below. **Run FEM** recomputes all five load cases (about 5 min at 3 mm).
     """)
@@ -260,7 +261,7 @@ def _(mo):
 def _(HERE, json, mo, np, os, rb_go, rb_n):
     import robustness as _R
     _path = os.path.join(HERE, "out", "robustness.json")
-    mo.stop(not os.path.exists(_path), mo.md("_No study yet - run `python robustness.py`._"))
+    mo.stop(not os.path.exists(_path), mo.md("_No study yet - run `python robustness_gpu.py`._"))
     _res = json.load(open(_path))["results"]
     _spec = [r for r in _res if r["study"] == "spec"]
     _stress = [r for r in _res if r["study"] == "stress"]
@@ -284,6 +285,27 @@ def _(HERE, json, mo, np, os, rb_go, rb_n):
                          f"{r['slip_excess']:+.3f} | {'held' if r['held'] else 'SLIPS'} |")
         _out.append(mo.md("**Fresh sample:**" + chr(10) * 2 + chr(10).join(_rows)))
     mo.vstack(_out)
+    return
+
+
+@app.cell
+def _(HERE, json, mo, os):
+    _cab_path, _stop_path = (os.path.join(HERE, "out", f) for f in ("cable.json", "stop_clearance.json"))
+    mo.stop(not (os.path.exists(_cab_path) and os.path.exists(_stop_path)), mo.md("_Run `python cable.py` and `python stop_clearance.py` first._"))
+    _cab, _stop = json.load(open(_cab_path)), json.load(open(_stop_path))
+    _row = ["| | chain 2 | chain 1 | limit |", "|---|---|---|---|"]
+    for _name, _f, _lim in (
+            ("length reserve [mm]", lambda c: 1000 * c["reserve"], ">= 50"),
+            ("smallest bend radius, all stiffnesses [mm]", lambda c: 1000 * min(c["r_min"], *(v["r_min"] for v in c["stiffness"].values())), f">= {1000 * _cab['chain_2']['r_allowed']:.0f}"),
+            ("torsion [deg/m]", lambda c: c["torsion"], "<= 180"),
+            ("smallest distance, all stiffnesses [mm]", lambda c: 1000 * min(min(v["dist"].values()) for v in (c, *c["stiffness"].values())), ">= 20")):
+        _row.append(f"| {_name} | " + " | ".join(f"{_f(_cab[c]):.0f}" for c in ("chain_2", "chain_1")) + f" | {_lim} |")
+    _st = ["| smallest distance during a category 0 stop [mm] | chain 2 | chain 1 |", "|---|---|---|"]
+    for _o in ("fence_left", "fence_right", "plant"):
+        _st.append(f"| {_o.replace('_', ' ')} | " + " | ".join(f"{_stop[c][_o]['min_mm']:.0f}" for c in ("chain_2", "chain_1")) + " |")
+    mo.vstack([mo.md("## Supply cable and stopping\nFree cable from the gland to the connector on the upper arm (`cable.py`) and a category 0 stop "
+                     "started every 20 ms of the cycle (`stop_clearance.py`)."),
+               mo.md("\n".join(_row)), mo.image(src=os.path.join(HERE, "figures", "cable.png"), width=1000), mo.md("\n".join(_st))])
     return
 
 

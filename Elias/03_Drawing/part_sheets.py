@@ -68,14 +68,19 @@ META = {
                      ["einsatzgehärtet 58 ... 62 HRC, Einsatzhärtungstiefe CHD 0,2 ... 0,3 (Roloff/Matek TB 20-1 Nr. 29)",
                       "Lagersitze Ø8 k5, Einstich DIN 471 für 8 x 0,8", "Passfedernut 2 N9 x 1,2 tief, 12 lang (DIN 6885 A 2x2)",
                       "Zahnenden gefast 0,3 x 45°"]),
-    "Window_Plate": ("Kabelfensterplatte", "019", "EN AW-6082 T6, Blech 3 mm", "gelasert, gebohrt",
-                     ["Gewinde M16x1,5 für Kabelverschraubung", "Senkungen 90° für ISO 10642 M5"]),
-    "Bevel_Wheel": ("Kegelrad (Nacharbeit Kaufteil KHK SMSG1.5-20L)", "020", "S45C, Zähne induktionsgehärtet 45 ... 55 HRC",
+    "Window_Plate": ("Kabelfensterplatte mit 45°-Stutzen", "019", "EN AW-6082 T6", "gefräst, gebohrt",
+                     ["Stutzen Ø26 unter 45°, Gewinde M16x1,5 für Kabelverschraubung, 12 tief, Kernbohrung 14,5 durch", "Senkungen 90° für ISO 10642 M5"]),
+    "Brake_Adapter": ("Bremsen-Adapterplatte", "023", "EN AW-6082 T6", "gefräst, gebohrt",
+                      ["Bohrungen Ø3,4 mit Senkung 90° für ISO 10642 M3 (Bremse, Teilkreis 27)", "Durchgang für die B-Welle Ø9,6",
+                       "beide Flächen eben und parallel 0,02"]),
+    "Encoder_Support": ("Drehgeberhalter", "024", "EN AW-6082 T6", "gefräst, gebohrt",
+                        ["trägt den Drehgeber NME2, Schraubfläche rechtwinklig 0,05 zur Fußfläche", MILL]),
+    "Bevel_Wheel": ("Kegelrad (Nacharbeit Kaufteil KHK SMSG1.5-20L)", "020", "S45C, Zähne induktionsgehärtet 50 ... 60 HRC",
                     "Kaufteil, Nacharbeit gedreht",
                     ["Nabe auf Ø16 abdrehen, Stirnseite auf Einbaumaß 19 plandrehen",
                      "Bohrung Ø8 H7 (wie geliefert), Passfedernut 2 JS9 x 1,0 (DIN 6885)",
                      "Gewinde M4 für Gewindestift ISO 4029 (nur axial)", "Verzahnung unverändert"]),
-    "Bevel_Pinion": ("Kegelritzel (Nacharbeit Kaufteil KHK SMSG1.5-20R)", "021", "S45C, Zähne induktionsgehärtet 45 ... 55 HRC",
+    "Bevel_Pinion": ("Kegelritzel (Nacharbeit Kaufteil KHK SMSG1.5-20R)", "021", "S45C, Zähne induktionsgehärtet 50 ... 60 HRC",
                      "Kaufteil, Nacharbeit gedreht",
                      ["Nabe auf Ø16 x 5 abdrehen", "Bohrung Ø8 H7, Passfedernut 2 JS9 für die Feder der Getriebewelle",
                       "Gewinde M4 für Gewindestift ISO 4029 (nur axial)", "Verzahnung unverändert"]),
@@ -90,10 +95,12 @@ GEAR = {"Pinion_Shaft": [("Modul m", "1 mm"), ("Zähnezahl z", "20"), ("Eingriff
 
 
 def fmt(v):
-    return f"{v:.1f}".replace(".", ",").replace(",0", "") if abs(v - round(v)) < 0.05 else f"{v:.1f}".replace(".", ",")
+    """decimal comma, two decimals at most, no trailing zeros"""
+    s = f"{v:.2f}".rstrip("0").rstrip(".").replace(".", ",")
+    return "0" if s == "-0" else s
 
 
-NAMES = {2.5: "M3", 3.3: "M4", 4.2: "M5", 3.2: "HELICOIL M3", 5.2: "HELICOIL M5", 7.0: "M8x1", 16.0: "M16x1,5",
+NAMES = {2.5: "M3", 3.3: "M4", 4.2: "M5", 5.2: "HELICOIL M5", 7.0: "M8x1", 16.0: "M16x1,5",
          22.0: "Ø22 H7", 8.0: "Ø8 H7", 4.0: "Ø4 H7", 6.0: "Ø6 H7", 3.0: "Ø3 H7", 23.0: "Einstich Ø23", 52.0: "Ø52"}
 
 
@@ -130,6 +137,54 @@ def draw(sh, J, view, X, o, s, lw=DS.LW_THICK, hidden=True):
             a = (np.c_[np.array(pl), np.ones(len(pl))] @ X) * s + o
             kw = dict(dashes=dash) if dash else {}
             sh.ax.plot(a[:, 0], a[:, 1], color="black", lw=DS.mm(w), solid_capstyle="round", **kw)
+
+
+def spread(vals, gap):
+    """Positions close to vals (ascending) that keep the minimum gap."""
+    p = list(vals)
+    for _ in range(400):
+        moved = False
+        for i in range(len(p) - 1):
+            d = gap - (p[i + 1] - p[i])
+            if d > 1e-6:
+                p[i] -= d / 2
+                p[i + 1] += d / 2
+                moved = True
+        if not moved:
+            break
+    return p
+
+
+def ordinates(sh, J, ex, o, s):
+    """Coordinate dimensions (ISO 129-1) from the datum corner for every face square to an axis: x under the front or
+    top view, y right of the top view, z right of the left view. The line starts at the face it belongs to."""
+    thin = dict(color="#444444", lw=DS.mm(0.13))
+    jobs = {("front", 0): [], ("top", 0): [], ("top", 1): [], ("left", 1): []}
+    for p in J["planes"]:
+        (x, y, z), v = p["ext"], p["pos"]
+        if abs(v) < 0.01:
+            continue
+        if p["axis"] == "x":
+            jobs[("front", 0) if z[0] <= y[0] else ("top", 0)].append((v, z[0] if z[0] <= y[0] else y[0]))
+        elif p["axis"] == "y":
+            jobs[("top", 1)].append((v, x[1]))
+        else:
+            jobs[("left", 1)].append((v, -y[0]))
+    for (view, along), items in jobs.items():
+        if not items:
+            continue
+        items.sort()
+        lo, hi = ex[view][1] * s + o[view], ex[view][2] * s + o[view]
+        pos = [v * s + o[view][along] for v, _ in items]
+        for (v, start), c, t in zip(items, pos, spread(pos, 3.2)):
+            if along == 0:
+                y0 = lo[1] - 3
+                sh.ax.plot([c, c, t, t], [start * s + o[view][1], y0, y0 - 4, y0 - 5.5], **thin)
+                sh.text(t, y0 - 6, fmt(v), 2.5, rotation=90, ha="center", va="top")
+            else:
+                x0 = hi[0] + 3
+                sh.ax.plot([start * s + o[view][0], x0, x0 + 4, x0 + 5.5], [c, c, t, t], **thin)
+                sh.text(x0 + 6, t, fmt(v), 2.5, ha="left", va="center")
 
 
 def sheet(pdf, name):
@@ -169,9 +224,8 @@ def sheet(pdf, name):
     DS.dim_v(sh, lo[1], hi[1], lo[0] - 8, lo[0], lo[0], fmt(J["bbox"][2]))
     lt, ht = ex["top"][1] * s + o["top"], ex["top"][2] * s + o["top"]
     DS.dim_v(sh, lt[1], ht[1], lt[0] - 8, lt[0], lt[0], fmt(J["bbox"][1]))
+    ordinates(sh, J, ex, o, s)
     # datum corner (origin of the hole table) in front and top view
-    for v in ("front", "top"):
-        p = DS.to2d(v, (0, 0, 0)) if False else None
     for v, (hx, vy) in (("front", (0, 2)), ("top", (0, 1))):
         c = ex[v][1] * s + o[v]
         sh.ax.add_patch(Circle(c, 1.6, fill=False, lw=DS.mm(DS.LW_THIN)))
@@ -198,15 +252,13 @@ def sheet(pdf, name):
             for dx, dy in ((r, 0), (0, r)):
                 sh.ax.plot([c[0] - dx, c[0] + dx], [c[1] - dy, c[1] + dy], color="black", lw=DS.mm(DS.LW_THIN), dashes=(12, 2, 1.5, 2))
             sh.text(c[0] + r * 0.7 + 0.6, c[1] + r * 0.7 + 0.4, lab, 2.8, color="#1f4e9c", weight="bold")
-        side = {"top": "oben", "front": "vorne", "left": "links"}.get(view, "-")
-        if view is None:
-            for v, nm in (("top", "unten"), ("front", "hinten"), ("left", "rechts")):
-                d = np.array(J["views"][v]["dir"])
-                if abs(a @ d + 1) < 1e-3:
-                    side = nm
+        side = "schräg"
+        if view:                                             # side the hole is made from
+            near, far = {"top": ("oben", "unten"), "front": ("vorne", "hinten"), "left": ("links", "rechts")}[view]
+            side = near if a @ np.array(J["views"][view]["dir"]) > 0 else far
         rows.append((lab, fmt(e[0]), fmt(e[1]), fmt(e[2]), hole_text(hle["steps"], hle["through"], hle["depth"]), side))
     # hole table
-    tx, ty = 268, 282
+    tx, ty = 268, 278
     if rows:
         sh.text(tx, ty, "Bohrungstabelle (Maße ab Bezugsecke 0)", 3.2, weight="bold")
         ty -= 5.5
@@ -218,6 +270,15 @@ def sheet(pdf, name):
             ty -= rh
             for (cx, _), val in zip(cols, r):
                 sh.text(tx + cx, ty, val[:44], 2.4)
+    if name not in TURNED and J["bosses"]:
+        ty -= 8
+        sh.text(tx, ty, "Zapfen und Nocken (Achse ab Bezugsecke)", 3.2, weight="bold")
+        for q in J["bosses"][:12]:
+            ty -= 4.2
+            p0, p1 = q["p0"], q["p1"]
+            sh.text(tx, ty, f"Ø{fmt(q['d'])}", 2.6)
+            sh.text(tx + 22, ty, "   ".join(f"{ax} = {fmt(u)}" + ("" if abs(u - w_) < 0.01 else f" ... {fmt(w_)}")
+                                             for ax, u, w_ in zip("xyz", p0, p1)), 2.6)
     # diameters of turned parts
     if name in TURNED and J.get("outer"):
         ty -= 8
@@ -241,7 +302,12 @@ def sheet(pdf, name):
     sh.text(tx, ny, "Hinweise", 3.4, weight="bold")
     import textwrap
     lines = []
-    for t in [f"Werkstoff: {mat}", f"Fertigung: {proc}"] + notes:
+    shape = ["Koordinatenbemaßung ab Bezugsecke 0 (Flächen), Bohrungen siehe Tabelle"]
+    if J["radii"]:
+        shape.append("Radien: " + ", ".join(f"R{fmt(r)} ({c}x)" for r, c in J["radii"]))
+    if J["chamfers"]:
+        shape.append("Fasen: " + ", ".join(f"{fmt(c)} x 45° ({k}x)" for c, k in J["chamfers"]))
+    for t in [f"Werkstoff: {mat}", f"Fertigung: {proc}"] + notes + shape + [GENERAL]:
         w_ = textwrap.wrap(t, 70)
         lines += [w_[0]] + ["   " + x for x in w_[1:]]
     for i, t in enumerate(lines):

@@ -7,4 +7,5 @@ values from `gripper_params.py`, literature values cited with their Roloff/Matek
 `02_CAD_Body/vendor/marked/roloff_matek_marked.pdf` (`mark_literature.py`). Same results as V2 (Viktoriia), which
 keeps the full derivations and variants.
 
-`marimo edit handrechnung.py` or `marimo export html handrechnung.py`.
+`marimo edit handrechnung.py` for the live notebook. The PDF for the submission, `handrechnung.pdf`, is printed by
+`scripts/notebook_pdf.py` after `02_CAD_Body/design_checks.py`.

@@ -7,13 +7,13 @@ Scripted chain: `jaw.step` -> gmsh (C3D10) -> CalculiX -> matplotlib / PyVista. 
 | `fem_jaw.py` | mesh, boundary conditions, solve, read results; `python fem_jaw.py` runs the mesh convergence study |
 | `fem_notebook.py` | interactive: pick load case, element size, clamp; `marimo edit fem_notebook.py` |
 | `analytic.py` | beam-theory cross-check (Euler-Bernoulli + shear); the graded hand calculation is V4 |
-| `export_jaw.py` | regenerates `jaw.step` from the CAD parameters (FreeCAD: `fc.sh export_jaw.py`) |
+| `export_jaw.py` | regenerates `jaw.step` from the CAD parameters (FreeCAD: `scripts/fcrun.py export_jaw.py`) |
 | `figures/` | convergence plot, von Mises and deflection images |
 
-Setup: `pip install gmsh pyvista marimo matplotlib numpy`. CalculiX comes with FreeCAD 1.1
+Setup: `pip install gmsh pyvista marimo matplotlib numpy`. CalculiX comes with FreeCAD
 (`bin/ccx.exe`); otherwise set the `CCX` environment variable.
 
-**Model.** Holder face (x = 44, z = -47 ... -28.5) fixed in x only, dowel holes fixed in y and z,
+**Model.** Holder face (x = 44, z = -47 ... -28.5; clamp height of November) fixed in x only, dowel holes fixed in y and z,
 grip force as uniform pressure on the pocket floor (x = 39). EN AW-7075 T6, E = 71.7 GPa, Rp0.2 = 460 MPa.
 
 **Results, 11 Nov 2026, F = 63.6 N (full current):**
@@ -30,15 +30,14 @@ grip force as uniform pressure on the pocket floor (x = 39). EN AW-7075 T6, E = 
 - The peak sits on the sharp edge between pocket wall and rim and is a singularity. A milled pocket has a
   corner radius anyway; with R1 in the CAD it converges. Safety is > 20 against Rp0.2 either way.
 
-## Next: jaw train (slide + jaw holder + mock jaw), prepared 16 Nov 2026
+## Jaw train (slide + jaw holder + T-jaw)
 
-The jaw is a mock until Viktoriia's jaw (V3) exists; it carries the pad load into the holder at the right place,
-so holder and slide see their real loads. When V3 arrives only `export_train.py` changes.
+The jaw carries the pad load into the holder at the right place, so holder and slide see their real loads.
 
 | File | Purpose |
 |---|---|
 | `load_cases.py` | load cases, materials, required safety, acceptance criteria; `python load_cases.py` prints the table |
-| `export_train.py` | slide + holder + mock jaw of the right side as `train.step` (`fc.sh export_train.py`) |
+| `export_train.py` | slide + holder + T-jaw of the right side as `train.step` (`scripts/fcrun.py export_train.py`) |
 | `fem_train.py` | mesh once, solve LC1-LC5, results JSON + LC2 figure; `python fem_train.py [element size]` |
 | `fem_train_notebook.py` | results table, safety and tilt plots, run button; `marimo edit fem_train_notebook.py` |
 
@@ -50,86 +49,83 @@ so holder and slide see their real loads. When V3 arrives only `export_train.py`
 | LC2 full current | 63.6 | 0.0 | 0.0 | 2.0 | motor at full current, end stop or part |
 | LC3 transport | 44.5 | 1.5 | -4.4 | 2.0 | LC1 plus the part's weight and path acceleration carried by friction |
 | LC4 emergency stop | 63.6 | 17.5 | -17.5 | 1.5 | LC2 plus the part's inertia at 82 m/s² (ABB e-stop design acceleration incl. gravity, spec p. 54) |
-| LC5 brake limit | 141.4 | 0.0 | 0.0 | 1.2 | power off, jaw pushed until the brake slips (misuse / collision); BKE 0.4 N·m since 21 Nov (BWA 123.7 N) |
+| LC5 brake limit | 141.4 | 0.0 | 0.0 | 1.2 | power off, jaw pushed until the brake slips (misuse / collision); 0.4 N·m permanent-magnet brake |
 
 **Model.** Slide fixed on its contact patch with the ball carriage (carriage taken as rigid), slide - holder and
 holder - jaw bonded (preloaded screws and dowels), load as uniform traction on the pad area. EN AW-6082 T6 for
-slide and holder (Rp0.2 250 MPa), EN AW-7075 T6 for the mock jaw (460 MPa).
+slide and holder (Rp0.2 250 MPa), EN AW-7075 T6 for the jaw (460 MPa).
 
 **Acceptance.** von Mises below Rp0.2 / S per load case (125 MPa for 6082 at S 2); pad tilt: the grip must
 keep its safety against slip with the pressure wedge the tilt causes (`tilt_check.py`, review 1.12; the former fixed
 0.1° was not derived); fatigue: LC1 is a
 pulsating load at about 3 million cycles a year, stress amplitude ≤ 45 MPa in 6082.
 
-**Model since 19 Nov 2026.** Jaw = Viktoriia's V3 (`v3_import.py` builds `train_v3.step` and `jaw_v3.step` from
-`Viktoriia/03_CAD_Jaws/jaw_R.step`, moved from the grip position to d = 0). Supports corrected: the carriage holds
-the slide in y and z only (it runs along x on the rail), the grip force goes into the rack, modelled as a rigid body
-(pin bore + the boss the rack sits on) held in x at the pitch line of the pinion mesh. Before, the carriage patch
-was fixed in x too, which put the rack's job on the carriage.
+**Supports.** The carriage holds the slide in y and z only (it runs along x on the rail). The grip force goes into the rack,
+modelled as a rigid body (pin bore + the boss the rack sits on) held in x at the pitch line of the pinion mesh.
 
-**Results, 21 Nov 2026, T-shaped jaw** (`fem_train.py`, 2 mm, 77k C3D10). Review 21 Nov: part B's centre of mass
-sat 19 mm under the pad centre, so a path acceleration along the pads twisted the part in the jaws and the friction
-had to carry that moment as well (`02_CAD_Body/grip_check.py`). Part B now sits 15 mm higher (jaws 15 mm shorter),
-the pad is 80.8 x 19.8 mm instead of 21.8 x 33.8 mm, low on the flat zone between the lug and the roof chamfer, on an
-88 mm wide plate under the unchanged 25 mm web:
+**Results, 23 Dec 2026** (`fem_train.py`, 2 mm, 76k C3D10), geometry `train.step` exported from the current CAD. The T-jaw
+carries the pad low on the flat zone of part B (pad 80.8 x 19.8 mm on an 88 mm wide plate under the 25 mm web), so the
+part's centre of mass sits only 10.5 mm under the pad centre (`02_CAD_Body/grip_check.py`):
 
-| Load case | u pad [µm] | tilt [°] | slide [MPa] / S | holder [MPa] / S | jaw V3 [MPa] / S |
+| Load case | u pad [µm] | tilt [°] | slide [MPa] / S | holder [MPa] / S | jaw [MPa] / S |
 |---|---|---|---|---|---|
-| LC1 setpoint grip | 29.2 | 0.041 | 9.6 / 26.1 | 10.8 / 23.2 | 5.8 / 79.8 |
-| LC2 full current | 41.8 | 0.059 | 13.7 / 18.2 | 15.4 / 16.2 | 8.2 / 55.8 |
-| LC3 transport | 29.5 | 0.042 | 9.6 / 25.9 | 11.2 / 22.4 | 6.0 / 76.8 |
-| LC4 emergency stop | 45.3 | 0.062 | 15.2 / 16.4 | 20.1 / 12.5 | 10.6 / 43.3 |
-| LC5 brake limit | 92.9 | 0.131 | 30.5 / 8.2 | 34.3 / 7.3 | 18.3 / 25.1 |
+| LC1 setpoint grip | 26.0 | 0.038 | 8.0 / 31.1 | 10.3 / 24.4 | 6.3 / 72.8 |
+| LC2 full current | 37.2 | 0.054 | 11.5 / 21.8 | 14.7 / 17.1 | 9.0 / 50.9 |
+| LC3 transport | 26.3 | 0.038 | 8.1 / 30.9 | 10.6 / 23.5 | 6.3 / 73.4 |
+| LC4 emergency stop | 40.5 | 0.057 | 13.4 / 18.7 | 19.1 / 13.1 | 10.4 / 44.1 |
+| LC5 brake limit | 82.7 | 0.119 | 25.5 / 9.8 | 32.6 / 7.7 | 20.1 / 22.9 |
 
-- Strength is far from critical: the peak stresses in the table give S ≥ 7.3 at the 2 mm mesh, also at the brake
+- Strength is far from critical: the peak stresses in the table give S ≥ 7.7 at the 2 mm mesh, also at the brake
   limit. These peaks sit at hole and support edges and keep growing with refinement (singular, see below), so the
   verdict rests on the converged quantities (deflection, tilt, strain energy) and on the section stress compared
   with V4; the margin of 7 covers the growth of the peaks seen in the convergence study.
-- Stiffness: LC2 tilt 0.059° with the carriage rigid (0.091° with the old jaw: the shorter lever helps more than the
+- Stiffness: LC2 tilt 0.054° with the carriage rigid (0.091° with the old jaw: the shorter lever helps more than the
   heavier plate costs).
 
 **Tilt with the carriage and the real pad (`tilt_check.py`, `out/tilt_check.json`, review 1.12).**
 - Carriage pitch from the Rexroth stiffness chart (R999001206 p. 13, long carriage size 12, lifting load ≈ 6.5 µm at
   500 N, the soft end) over the effective ball-row length 6 M_L0 / C0 = 31 mm, lever pad centre → rack mesh 65 mm:
-  0.60 mdeg per N. Total tilt **0.068° at the setpoint, 0.097° full current, 0.100° e-stop** (FEM + carriage).
+  0.60 mdeg per N. Total tilt **0.064° at the setpoint, 0.092° full current, 0.095° e-stop** (FEM + carriage).
 - The NBR pad is a bonded layer, not a free block: 1 mm ribs between the oil grooves (shape factor 1.1,
   E_c ≈ 13 MPa) on a 2 mm base (shape factor 4.0, E_c ≈ 99 MPa), E = 4.5 ... 8 MPa for 70 Shore A. It compresses
   only **2.7 ... 4.8 µm** at 44.5 N, not 10 ... 19 µm as with E alone.
 - Full contact would need tilt ≤ 2 × compression / pad height = 0.016 ... 0.028°. So already at the setpoint the
-  lower pad edge lifts and the pad bears on the top 9.6 ... 12.7 of 19.8 mm, as a pressure wedge (peak ≈ 0.1 MPa,
+  lower pad edge lifts and the pad bears on the top 9.8 ... 13.0 of 19.8 mm, as a pressure wedge (peak ≈ 0.1 MPa,
   nothing for PA 6). Since tilt and force grow together, the wedge has the same shape at every grip force.
 - What it costs: friction does not care about the area, but the pressure centre moves up, away from the part's
   centre of mass (10.5 mm under the pad centre), and the twist lever grows. grip_check's limit surface with the
-  wedge: safety at the setpoint on the path 2.48 → **2.30** (required 2), e-stop horizontal 1.38 → **1.22**,
+  wedge: safety at the setpoint on the path 2.53 → **2.36** (at the peak MuJoCo shows: 2.48 → 2.30; required 2), e-stop horizontal 1.38 → **1.22**,
   vertical 1.10 (no twist, unchanged) - all ✓. **The tilt is acceptable; a fixed tilt limit is not needed.**
-- The old 0.1° would have been exceeded in the e-stop once the carriage counts (0.100°), and was not meaningful:
-  even the setpoint tilt lifts the pad edge.
+- The old fixed limit of 0.1° was not meaningful: even the setpoint tilt lifts the pad edge.
 
-**Mesh convergence** (`convergence.py`, LC2, down to 1.2 mm = 199k elements, `figures/convergence_train.png`):
-strain energy, pad tilt and pad deflection change by 0.60 / 0.53 / 0.20 % in the last refinement (converged:
-1.308 N·mm, 0.059°, 41.9 µm). Peak von Mises at hole and support edges keeps growing (singular), so it is reported
-but not used for a verdict; the safety factors above leave room for a factor of 8 on it.
+**Mesh convergence** (`convergence.py`, LC2, down to 1.2 mm = 193k elements, `figures/convergence_train.png`):
+strain energy, pad tilt and pad deflection change by 0.94 / 0.78 / 0.84 % in the last refinement (converged:
+1.173 N·mm, 0.054°, 37.5 µm). Peak von Mises at hole and support edges keeps growing (singular), so it is reported
+but not used for a verdict; the safety factors above leave room for a factor of 7 on it.
 
 ![convergence](figures/convergence_train.png)
 
 ## V4 check: Viktoriia's beam theory against the FEM of her jaw V3 (`v4_check.py`)
 
 Her notebook is executed as it is; FEM of `jaw_v3.step` at full current, 2.5 / 1.6 / 1.0 mm (deflection changes
-0.3 % in the last step). Interactive with all plots: `marimo edit review_viktoriia_notebook.py`.
+1.1 % in the last step). Interactive with all plots: `marimo edit review_viktoriia_notebook.py`.
 
-| Quantity | V4 | FEM (105k el.), same boundary condition | deviation | ≤ 5 % |
+| Quantity | V4 | FEM (102k el.), same boundary condition | deviation | ≤ 5 % |
 |---|---|---|---|---|
-| bending stress at z = -53.5 (mean over the web width) | 4.13 MPa | 4.07 MPa | +1.6 % | ✓ |
-| deflection, beam (a+b) vs FEM with the section clamped at z = -47 | 4.32 µm | 4.15 µm | +4.1 % | ✓ |
-| deflection, beam + Weber clamp (a+b+c) vs FEM with the holder face clamped | 6.11 µm | 5.82 µm | +5.0 % (4.995) | ✓ |
-| info: beam + Weber vs FEM standard support (face may slide, dowels) | 6.11 µm | 6.96 µm | -12.1 % | - |
+| bending stress at z = -53.5 (mean over the web width) | 4.13 MPa | 4.01 MPa | +3.0 % | ✓ |
+| deflection, beam (a+b) vs FEM with the section clamped at z = -48 | 3.84 µm | 3.69 µm | +4.2 % | ✓ |
+| deflection, beam + Weber clamp (a+b+c) vs FEM with the holder face clamped | 5.50 µm | 5.24 µm | +4.9 % | ✓ |
+| info: beam + Weber vs FEM standard support (face may slide, dowels) | 5.50 µm | 6.21 µm | -11.5 % | - |
 
-All like-for-like comparisons are within 5 % (21 Nov 2026, review section 2). What closed the deflection gap (it was
+All like-for-like comparisons are within 5 % (23 Dec 2026, holder edge at z = -48 as in the current CAD; V4 reads that
+height live, so the FEM has to be rerun whenever it changes). The 45° spreading was chosen after the
+first comparison with this FEM, so the deflection row is a calibrated agreement, not an independent prediction; the
+stress row is independent. What closed the deflection gap (it was
 -12.3 % before): V4 now models the junction from the 25 mm web into the 88 mm plate as built - the R4 fillet widens
 the web over its last 4 mm, and below it the bending stress spreads into the plate at 45° from the fillet's tangent
 points instead of using the full 88 mm at once (with the full width the beam is 12 % too stiff, with 45° from the
-bare web edge 12 % too soft). The Weber row sits at the limit; the FEM value still rises with refinement (5.73 /
-5.76 / 5.82 µm at 2.5 / 1.6 / 1.0 mm), which would lower it. The standard support is a different boundary condition:
+bare web edge 12 % too soft). The Weber row sits at the limit; the FEM value still rises with refinement (5.16 /
+5.19 / 5.24 µm at 2.5 / 1.6 / 1.0 mm), which would lower it. The standard support is a different boundary condition:
 the holder face may slide and the dowels give way, a compliance the beam model does not contain; V5 measures which
 support is real. The stress is read as the mean over the whole web width: the load enters the 25 mm web from the
 88 mm plate mainly along the web edges, so a strip in the middle reads about 6 % low. At about 5 µm the jaw

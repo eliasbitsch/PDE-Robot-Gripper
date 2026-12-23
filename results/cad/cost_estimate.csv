@@ -1,0 +1,60 @@
+Pos;Qty;Part;Group;Kind;Each EUR;Material EUR;Hours;Extra EUR;Total EUR;Source
+1;1;Bottom cover;own part;estimate;;3.14;1.13;0;99.19;stock 206 x 104 x 6 mm, 2 clampings, plate: contour, pockets, countersinks from both sides
+2;1;Brake adapter plate;own part;estimate;;0.34;0.52;0;44.54;stock 6 x 48 x 48 mm, 1 clampings, small plate
+3;1;Cable window plate with 45 deg gland boss;own part;estimate;;2.33;0.64;0;56.73;stock 64 x 29 x 52 mm, 1 clampings, small plate
+4;1;Drive bracket;own part;estimate;;4.97;1.8;0;157.97;stock 52 x 69 x 57 mm, 3 clampings, bracket: three sides with holes
+5;1;Drive hood;own part;estimate;;27.5;3.63;0;336.05;stock 206 x 82 x 67 mm, 4 clampings, hood: 86 % of the block is removed, four sides
+6;1;Encoder support;own part;estimate;;0.17;0.51;0;43.52;stock 17 x 31 x 13 mm, 1 clampings, small block
+7;1;Gear housing;own part;estimate;;24.85;3.82;0;349.55;stock 206 x 104 x 48 mm, 5 clampings, housing: bearing seats, rail face, pockets, five sides
+8;2;Jaw;own part;estimate;;3.93;1.57;0;274.76;stock 11 x 94 x 62 mm, 3 clampings, T-jaw from plate
+9;2;Jaw holder;own part;estimate;;0.6;1.52;0;259.60;stock 17 x 44 x 33 mm, 3 clampings, holder
+10;1;Pinion shaft m = 1, z = 20, tooth ends chamfered 0.3 x 45 deg;own part;estimate;;1.74;1.05;70;160.99;stock 28 x 28 x 47 mm, 2 clampings, turned + teeth hobbed (outside, 40 EUR) + case hardened (outside, 30 EUR)
+11;1;Robot adapter ISO 9409-1-40-4-M6;own part;estimate;;2.86;1.12;0;98.06;stock 82 x 82 x 18 mm, 2 clampings, turned flange, ISO 9409 bolt circle
+12;2;Slide;own part;estimate;;1.44;1.05;0;181.38;stock 61 x 80 x 12 mm, 2 clampings, slide: two sides
+13;2;Ball carriage SLS size 12, long, preload;bought mechanical;benchmark;127.0;;;;254.00;RS Components, Rexroth R044229401 size 12 carriage, EUR 105.73 (long version assumed +20 %)
+14;1;Cable gland SKINTOP ST-M 16x1.5, clamping range 4.5 ... 10 mm;bought mechanical;estimate;4.0;;;;4.00;Lapp SKINTOP ST-M16
+15;2;Deep groove ball bearing 608-2Z;bought mechanical;estimate;5.0;;;;10.00;608-2Z brand bearing
+16;1;Magnetic encoder NME2 (on the brake), for the external closed-loop controller;drive and electrics;estimate;70.0;;;;70.00;Nanotec lists prices on request only (and the encoder only with a motor): our estimate
+17;1;Miniature ball rail size 12, L = 125, T1 = 12.5;bought mechanical;benchmark;80.0;;;;80.00;RS Components, Rexroth R0445 size 12 rail 200 mm, GBP 74.89 (cut to 125 mm)
+18;2;Pad plate, rubber-metal (steel 3 + NBR 70 Sh A 3);bought mechanical;estimate;40.0;;;;80.00;rubber-metal pad, vulcanised to drawing, prototype
+19;1;Permanent-magnet brake 86 61103K00, 24 V, 0.4 N*m, zero backlash, hub bore 5;drive and electrics;estimate;110.0;;;;110.00;Kendrion, price on request: our estimate
+20;1;Planetary gearbox GP42-S1-7-SR;drive and electrics;estimate;120.0;;;;120.00;Nanotec lists prices on request only (and the encoder only with a motor): our estimate
+21;1;Rack m = 1, 10 x 12, 14 teeth, cut to 44.0, tooth ends chamfered;bought mechanical;estimate;32.5;;;;32.50;"C45 module 1 rack 10 x 12 x 500 mm from about EUR 20 (eBay) - 30 EUR (250 mm, trade); one bar for both racks + 15 EUR tooth hardening each"
+22;1;Rack m = 1, 10 x 12, 35 teeth, cut to 110.0, tooth ends chamfered;bought mechanical;estimate;32.5;;;;32.50;"C45 module 1 rack 10 x 12 x 500 mm from about EUR 20 (eBay) - 30 EUR (250 mm, trade); one bar for both racks + 15 EUR tooth hardening each"
+23;1;Spiral miter gear m = 1.5, z = 20, left hand, bore 8 H7 + key 2, hub turned to D16, faced to mounting dist. 19;bought mechanical;catalogue;75.0;;;;75.00;KHK catalogue (traceparts mirror), SMSG1.5-20R CAD 82.01 = about EUR 55 + 20 EUR hub turning
+24;1;Spiral miter gear m = 1.5, z = 20, right hand, bore 8 H7 + keyway 2 JS9 for the gearbox shaft key, M4 set screw, hub turned to D16 x 5;bought mechanical;catalogue;75.0;;;;75.00;KHK catalogue (traceparts mirror), SMSG1.5-20R CAD 82.01 = about EUR 55 + 20 EUR hub turning and keyway
+25;1;Stepper motor ST4118S1404-B, long B shaft through brake and encoder;drive and electrics;benchmark;50.0;;;;50.00;Farnell, Nanotec ST4118X1404-A (same frame, other winding) EUR 47.98
+26;2;Strip brush, aluminium holder, PA 6 bristles 10 mm, cut to 42, at the holder slots of the cover;bought mechanical;catalogue;7.0;;;;14.00;enobi, about EUR 14 per metre, one bar for both
+27;4;Wire thread insert HELICOIL plus M5 x 1 d, top plate for the drive bracket screws;bought mechanical;estimate;1.2;;;;4.80;HELICOIL plus M5
+28;4;Wire thread insert HELICOIL plus M5 x 1.5 d, hood seat for the adapter screws;bought mechanical;estimate;1.2;;;;4.80;HELICOIL plus M5
+29;6;DIN 7984 M5x12;standard part;catalogue;0.3;;;;1.80;standard part, catalogue level
+30;3;ISO 10642 M3x6;standard part;catalogue;0.15;;;;0.45;standard part, catalogue level
+31;4;ISO 10642 M5x12;standard part;catalogue;0.25;;;;1.00;standard part, catalogue level
+32;4;ISO 10642 M5x16;standard part;catalogue;0.25;;;;1.00;standard part, catalogue level
+33;4;ISO 10642 M5x8;standard part;catalogue;0.25;;;;1.00;standard part, catalogue level
+34;2;ISO 4029 M4x4;standard part;catalogue;0.25;;;;0.50;standard part, catalogue level
+35;4;ISO 4762 M3x10;standard part;catalogue;0.12;;;;0.48;standard part, catalogue level
+36;13;ISO 4762 M3x8;standard part;catalogue;0.12;;;;1.56;standard part, catalogue level
+37;4;ISO 4762 M4x12;standard part;catalogue;0.18;;;;0.72;standard part, catalogue level
+38;4;ISO 4762 M5x10;standard part;catalogue;0.2;;;;0.80;standard part, catalogue level
+39;4;ISO 4762 M5x30;standard part;catalogue;0.2;;;;0.80;standard part, catalogue level
+40;4;ISO 4762 M5x6;standard part;catalogue;0.2;;;;0.80;standard part, catalogue level
+41;4;ISO 4762 M6x10;standard part;catalogue;0.3;;;;1.20;standard part, catalogue level
+42;2;ISO 8734 3x14;standard part;catalogue;0.35;;;;0.70;standard part, catalogue level
+43;4;ISO 8734 4x12;standard part;catalogue;0.35;;;;1.40;standard part, catalogue level
+44;1;ISO 8734 6x14;standard part;catalogue;0.35;;;;0.35;standard part, catalogue level
+45;2;Knurled thumb screw DIN 653 M5x20 with polyamide locking patch DIN 267-28 (jaw retention, by hand);standard part;catalogue;2.5;;;;5.00;standard part, catalogue level
+46;1;Parallel key DIN 6885 A 2 x 2 x 12 (bevel wheel);standard part;catalogue;0.6;;;;0.60;standard part, catalogue level
+47;1;Retaining ring DIN 471 8 x 0.8 (fixed bearing, shaft);standard part;catalogue;0.2;;;;0.20;standard part, catalogue level
+48;1;Retaining ring DIN 472 22 x 1 (fixed bearing, bore);standard part;catalogue;0.3;;;;0.30;standard part, catalogue level
+49;1;Screw plug DIN 908 M8x1, grease port over the bevel pair;standard part;catalogue;1.5;;;;1.50;standard part, catalogue level
+50;1;Sealing ring DIN 7603 A 8 x 12 x 1 (grease port);standard part;catalogue;0.2;;;;0.20;standard part, catalogue level
+51;1;Shim ring DIN 988 8 x 14 x 0.1 / 0.2 / 0.5 (set the bevel mesh);standard part;catalogue;6.0;;;;6.00;standard part, catalogue level
+C1;1;Closed-loop stepper controller, 12-58 V, 3 A / 6 A peak, encoder input, brake output, 4 DI / 2 DO, NanoJ;cabinet;estimate;250.0;;;;250.00;Nanotec lists prices on request only (and the encoder only with a motor): our estimate
+C2;1;Power supply 24 V DC, 5 A (120 W), DIN rail;cabinet;catalogue;48.45;;;;48.45;DigiKey, Mean Well SDR-120-24 EUR 48.45
+C3;1;Buffer module 24 V, >= 200 ms at 20 A (> 1 s at the 2 A of the gripper), capacitive;cabinet;catalogue;288.78;;;;288.78;DigiKey, PULS UF20.241 EUR 288.78
+C4;1;Circuit breaker 1-pole, C6 A, 230 V AC feed of the power supply;cabinet;estimate;15.0;;;;15.00;1-pole C6 breaker
+C5;1;Fuse terminal 24 V with 4 A slow-blow fuse, controller supply;cabinet;estimate;8.0;;;;8.00;fuse terminal
+C6;1;Robot cable 5 x 2 x 0.34 mm2, shielded, OD 9.1 mm, torsion +-180 deg/m, 5 m through the dress pack: 2 pairs motor, 1 pair brake, 2 pairs encoder (5 V / 0 V, A / B);cabinet;catalogue;80.2;;;;80.20;Buerklin, OELFLEX ROBOT 900 DP 5 x 2 x 0.34, EUR 16.04/m x 5 m
+C7;1;Control cable 4 x 0.25 mm2, shielded, 3 m: OmniCore DO close / open -> CL4-E, CL4-E DO gripped / fault -> OmniCore;cabinet;estimate;10.0;;;;10.00;control cable 3 m
+C8;10;DIN rail terminal blocks 2.5 mm2 (24 V, 0 V, PE, I/O);cabinet;estimate;1.5;;;;15.00;terminal block

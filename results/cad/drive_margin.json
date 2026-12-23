@@ -1,0 +1,101 @@
+{
+ "setpoint": 44.493886499999995,
+ "t_nominal": 0.9361221649484536,
+ "K_A": 1.25,
+ "life_grips": 28800000.0,
+ "f_need": {
+  "lift, 4.96 m/s2, S 1.5": 33.370414874999994,
+  "transfer with twist, 5.35 m/s2, S 1.5 (grip_check)": 26.924999999999997,
+  "e-stop, worst instant of the cycle, S 1 (e_stop.py)": 34.4,
+  "e-stop 17.1 m/s2 straight down, S 1 (bound)": 40.532514750000004
+ },
+ "operation": {
+  "datasheet": {
+   "f_low": 35.562192804374995,
+   "t_high": 1.1195501024914092
+  },
+  "calibrated": {
+   "f_low": 42.26919217499999,
+   "t_high": 1.013968113402062
+  }
+ },
+ "overloads": {
+  "full current (current limit lost), k_T +10 %": 1.4776300000000002,
+  "direct close without the two-stage profile (166 N impact)": 3.4828917116524054,
+  "LC5: jaw pushed with power off until the brake slips": 2.8280000000000003
+ },
+ "bevels": {
+  "KHK SMSG1-20 (before 21 Nov)": {
+   "t_bend": 1.17,
+   "t_surf": 0.97,
+   "key_l": 8.0,
+   "mass_pair": 0.038,
+   "rows": {
+    "datasheet": {
+     "use_bending": 1.1961005368497963,
+     "use_surface": 1.4427192042415067,
+     "key_MPa": 58.309901171427555
+    },
+    "calibrated": {
+     "use_bending": 1.0832992664551946,
+     "use_surface": 1.3066599399511107,
+     "key_MPa": 52.810839239690715
+    },
+    "full current (current limit lost), k_T +10 %": {
+     "torque": 1.4776300000000002,
+     "use_bending": 0.5051726495726496,
+     "use_surface": 0.5950507409793814,
+     "key_MPa": 76.95989583333333
+    },
+    "direct close without the two-stage profile (166 N impact)": {
+     "torque": 3.4828917116524054,
+     "use_bending": 1.1907322091119334,
+     "use_surface": 1.4025820359424954,
+     "key_MPa": 181.40060998189608
+    },
+    "LC5: jaw pushed with power off until the brake slips": {
+     "torque": 2.8280000000000003,
+     "use_bending": 0.966837606837607,
+     "use_surface": 1.138853092783505,
+     "key_MPa": 147.29166666666666
+    }
+   }
+  },
+  "KHK SMSG1.5-20 (built)": {
+   "t_bend": 4.1,
+   "t_surf": 3.47,
+   "key_l": 12.0,
+   "mass_pair": 0.055,
+   "rows": {
+    "datasheet": {
+     "use_bending": 0.341326250759576,
+     "use_surface": 0.4032961464306229,
+     "key_MPa": 34.98594070285654
+    },
+    "calibrated": {
+     "use_bending": 0.3091366199396531,
+     "use_surface": 0.36526228868950356,
+     "key_MPa": 31.686503543814435
+    },
+    "full current (current limit lost), k_T +10 %": {
+     "torque": 1.4776300000000002,
+     "use_bending": 0.14415902439024392,
+     "use_surface": 0.16633983249279538,
+     "key_MPa": 46.1759375
+    },
+    "direct close without the two-stage profile (166 N impact)": {
+     "torque": 3.4828917116524054,
+     "use_bending": 0.339794313331942,
+     "use_surface": 0.392076246358565,
+     "key_MPa": 108.84036598913767
+    },
+    "LC5: jaw pushed with power off until the brake slips": {
+     "torque": 2.8280000000000003,
+     "use_bending": 0.27590243902439027,
+     "use_surface": 0.3183537463976945,
+     "key_MPa": 88.37500000000001
+    }
+   }
+  }
+ }
+}

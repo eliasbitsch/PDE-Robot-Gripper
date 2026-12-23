@@ -5,9 +5,11 @@ import Part
 from FreeCAD import Vector as V
 
 import gripper_params as P
+from parts.fasteners import hex_socket
 from parts.core import box, cylz, cylx, cut_all, rounded_box, chamfer_z_edges, fillet_concave, chamfer_end_faces
 
 XP, ZA = P.PINION_X, P.DRIVE_Z
+SEAL_T = 1.0                    # DIN 7603 A 8 x 12 x 1
 
 
 def bevel_gears(doc):
@@ -21,13 +23,16 @@ def bevel_gears(doc):
     return s                      # base (large end) at z = 0, apex at z = d/2 for 45 deg
 
 
-def bearing(x, y, z0, axis="z"):
-    """DIN 625 608-2Z, 8 x 22 x 7, as a solid ring with the seal recess."""
+def bearing(x, y, z0):
+    """DIN 625 608-2Z, 8 x 22 x 7: rings, 7 balls, two shields (inner dimensions typical, not from a data sheet)."""
     d, D, b = P.BEARING
-    if axis == "z":
-        s = cylz(D / 2, z0, z0 + b, x, y).cut(cylz(d / 2, z0 - 1, z0 + b + 1, x, y))
-        s = s.cut(cylz(D / 2 - 2, z0 + b - 0.3, z0 + b + 1, x, y).cut(cylz(d / 2 + 2, z0 - 1, z0 + b + 2, x, y)))
-    return s.removeSplitter()
+    ri, ro, rp, rb = 6.05, 9.3, 7.5, 1.984          # shoulder radii, pitch radius, ball radius (5/32 in)
+    inner = cylz(ri, z0, z0 + b, x, y).cut(cylz(d / 2, z0 - 1, z0 + b + 1, x, y))
+    outer = cylz(D / 2, z0, z0 + b, x, y).cut(cylz(ro, z0 - 1, z0 + b + 1, x, y))
+    race = Part.makeTorus(rp, rb + 0.02, V(x, y, z0 + b / 2), V(0, 0, 1))
+    balls = [Part.makeSphere(rb, V(x + rp * math.cos(2 * math.pi * i / 7), y + rp * math.sin(2 * math.pi * i / 7), z0 + b / 2)) for i in range(7)]
+    shields = [cylz(ro, z, z + 0.3, x, y).cut(cylz(ri + 0.2, z - 1, z + 1, x, y)) for z in (z0 + 0.4, z0 + b - 0.7)]
+    return Part.makeCompound([inner.cut(race), outer.cut(race), *balls, *shields])
 
 
 def pinion_shaft(gear_shape):
@@ -157,7 +162,7 @@ def hood_screws():
 
 def lube_port():
     """Grease port in the hood top straight above the bevel mesh (wheel on the shaft at XP, pinion towards +X)."""
-    return XP + P.BEVEL_Z * P.BEVEL_M / 2 * 0.75, 0.0
+    return XP + P.BEVEL_Z * P.BEVEL_M / 2 * 0.70, 0.0      # collar 0.5 mm clear of the adapter seat
 
 
 def lube_plug():
@@ -165,7 +170,15 @@ def lube_plug():
     m, dk, k, l = P.LUBE_PLUG
     lx, ly = lube_port()
     top = P.HOOD_TOP
-    return cylz(m / 2, top - l, top, lx, ly).fuse(cylz(dk / 2, top, top + k, lx, ly)).removeSplitter()
+    top += SEAL_T                                                  # the collar sits on the sealing ring
+    s = cylz(m / 2, top - l, top, lx, ly).fuse(cylz(dk / 2, top, top + k, lx, ly)).removeSplitter()
+    return s.cut(hex_socket(4.0, 5.0, V(lx, ly, top + k), V(0, 0, -1)))
+
+
+def lube_seal():
+    """DIN 7603 A 8 x 12 x 1, copper, under the plug collar."""
+    lx, ly = lube_port()
+    return cylz(6.0, P.HOOD_TOP, P.HOOD_TOP + SEAL_T, lx, ly).cut(cylz(4.05, P.HOOD_TOP - 1, P.HOOD_TOP + 2, lx, ly))
 
 
 WIN_X, WIN_Z = (30.0, 60.0), (30.0, 48.0)
@@ -203,11 +216,21 @@ def hood():
     return cut_all(s, tools).removeSplitter()
 
 
+def gland_axis():
+    """Point on the outer face of the window plate and direction of the 45 deg gland axis."""
+    return V(sum(WIN_X) / 2, P.CABLE_SIDE * (P.HOOD_Y + P.WINDOW_PLATE_T), P.GLAND_Z), V(*P.GLAND_DIR)
+
+
 def window_plate():
+    """Cover of the cable window, milled in one piece with the 45 deg boss for the gland (M16x1.5)."""
     hy, c = P.HOOD_Y, P.CABLE_SIDE
     s = box(WIN_X[0] - 14, WIN_X[1] + 14, c * hy, c * (hy + P.WINDOW_PLATE_T), WIN_Z[0] - 14, WIN_Z[1] + 14)
-    xc, zc = sum(WIN_X) / 2, sum(WIN_Z) / 2
-    tools = [Part.makeCylinder(P.GLAND[1] / 2, 10, V(xc, c * (hy - 1), zc), V(0, c, 0))]
+    p, a = gland_axis()
+    d, l = P.GLAND_BOSS
+    boss = Part.makeCylinder(d / 2, l + 30, p - a * 30, a)
+    s = s.fuse(boss.common(box(-200, 200, c * (hy + 0.5), c * 200, -100, 200))).removeSplitter()
+    tools = [Part.makeCylinder(P.GLAND[1] / 2, P.GLAND_THREAD_L + 3, p + a * (l - P.GLAND_THREAD_L - 2), a),
+             Part.makeCylinder(7.25, 60, p - a * 30, a)]                                        # core drill, through
     tools += [Part.makeCylinder(2.75, 10, V(x, c * (hy - 1), z), V(0, c, 0)) for x, z in window_screws()]
     tools += [Part.makeCone(5.6, 2.75, 2.85, V(x, c * (hy + P.WINDOW_PLATE_T + 0.01), z), V(0, -c, 0)) for x, z in window_screws()]   # ISO 10642 M5, flush
     return cut_all(s, tools)
@@ -215,9 +238,56 @@ def window_plate():
 
 def gland():
     _, m, dk, l_out = P.GLAND
-    hy, c = P.HOOD_Y + P.WINDOW_PLATE_T, P.CABLE_SIDE
-    xc, zc = sum(WIN_X) / 2, sum(WIN_Z) / 2
-    s = Part.makeCylinder(m / 2, P.WINDOW_PLATE_T, V(xc, c * (hy - P.WINDOW_PLATE_T), zc), V(0, c, 0))   # screwed into an M16x1.5 thread in the plate
-    s = s.fuse(Part.makeCylinder(dk / 2, 6, V(xc, c * hy, zc), V(0, c, 0)))
-    s = s.fuse(Part.makeCylinder(dk / 2 - 2, l_out - 6, V(xc, c * (hy + 6), zc), V(0, c, 0)))
-    return s.cut(Part.makeCylinder(4.0, 40, V(xc, c * (hy - 15), zc), V(0, c, 0)))
+    p, a = gland_axis()
+    p = p + a * P.GLAND_BOSS[1]                                                                   # seat on the boss
+    sw = dk * math.sqrt(3) / 2
+    s = Part.makeCylinder(m / 2, P.GLAND_THREAD_L, p - a * P.GLAND_THREAD_L, a)
+    s = s.fuse(hex_socket(sw, 5.0, p, a))                                                         # body hexagon
+    s = s.fuse(Part.makeCylinder(m / 2 + 0.5, 3.0, p + a * 5, a))
+    s = s.fuse(hex_socket(sw, 9.0, p + a * 7, a))                                                 # dome nut
+    s = s.fuse(Part.makeCone(sw / 2, 6.5, l_out - 16, p + a * 16, a))
+    return s.cut(Part.makeCylinder(P.CABLE_D / 2 + 0.05, 60, p - a * 25, a)).removeSplitter()
+
+
+def brake_x0():
+    """Motor rear face: gearbox 21 + 23.7, motor 5.5 + 24.5 behind the gearbox output flange (STEP files)."""
+    return gearbox_flange_x() + 21.0 + 23.7 + 5.5 + 24.5
+
+
+def brake_adapter():
+    """Plate between the motor's rear face (case screws on a 31 mm square, 3 mm longer) and the brake (3 x M3, PCD 27)."""
+    x0, x1 = brake_x0(), brake_x0() + P.BRAKE_ADAPTER_T
+    s = box(x0, x1, -21, 21, ZA - 21, ZA + 21)
+    s = s.makeChamfer(2.5, [e for e in s.Edges if e.BoundBox.XLength > 1])
+    tools = [cylx(4.8, x0 - 1, x1 + 1, 0, ZA)]
+    tools += [cylx(1.6, x0 - 1, x1 + 1, sy * 15.5, ZA + sz * 15.5) for sy in (-1, 1) for sz in (-1, 1)]
+    for y, z in P.BRAKE_HOLES:                                        # ISO 10642 M3 from the motor side
+        tools += [cylx(1.7, x0 - 1, x1 + 1, y, ZA + z), Part.makeCone(3.6, 2.0, 1.95, V(x0 - 0.01, y, ZA + z), V(1, 0, 0))]
+    return cut_all(s, tools)
+
+
+def encoder_x0():
+    return brake_x0() + P.BRAKE_ADAPTER_T + P.BRAKE_L + 1.0           # 1 mm off the turning armature
+
+
+def encoder_support_screws():
+    c = P.CABLE_SIDE
+    return [(encoder_x0() + 7.0, c * 10.0), (encoder_x0() + 7.0, c * 23.0)]
+
+
+def encoder():
+    """Nanotec NME2 with closed cover, rebuilt from the data sheet: 38 x 46, 16 high, end R19 around the shaft,
+    connector (Molex CLIK-Mate, 7 poles) in the flat end towards the cable window."""
+    x0, c = encoder_x0(), P.CABLE_SIDE
+    s = cylx(19.0, x0, x0 + 16.0, 0, ZA).fuse(box(x0, x0 + 16.0, 0, c * 27.0, ZA - 19.0, ZA + 19.0)).removeSplitter()
+    s = s.makeFillet(1.0, [e for e in s.Edges if abs(e.BoundBox.XMin - (x0 + 16.0)) < 1e-6 and e.BoundBox.XLength < 1e-6])
+    s = s.cut(cylx(3.0, x0 - 1, x0 + 14.0, 0, ZA))                    # hub on the d5 shaft
+    s = s.cut(box(x0 + 2.0, x0 + 8.0, c * 21.0, c * 28.0, ZA - 7.0, ZA + 7.0))
+    return s.fuse(box(x0 + 2.5, x0 + 7.0, c * 20.9, c * 26.0, ZA - 6.0, ZA + 6.0)).removeSplitter()
+
+
+def encoder_support():
+    """Block under the flat side of the encoder housing: the encoder must not hang on the brake's turning armature."""
+    c, (xs, _) = P.CABLE_SIDE, encoder_support_screws()[0]
+    s = box(xs - 7.0, xs + 7.0, c * 4.0, c * 29.0, P.PLATE_T, ZA - 19.0)
+    return cut_all(s, [cylz(2.1, P.PLATE_T - 1, ZA - 18.0, x, y) for x, y in encoder_support_screws()])   # M5 tapped

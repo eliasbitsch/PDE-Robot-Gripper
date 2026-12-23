@@ -1,9 +1,9 @@
 {
- "sigma_check": 4.068,
- "w_rigid": 5.822,
- "w_section": 4.149,
- "w_std": 6.958,
- "elements": 104701,
+ "sigma_check": 4.013,
+ "w_rigid": 5.244,
+ "w_section": 3.69,
+ "w_std": 6.215,
+ "elements": 102286,
  "lc": 1.0,
  "jaw": "Viktoriia V3 (jaw_v3.step)"
 }

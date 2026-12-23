@@ -1,7 +1,7 @@
 """Control cabinet parts for the gripper (D11, CAD_PLAN.md): the gripper BOM covers only what sits on the robot.
 
 python -m parts.cabinet  ->  out/bom_cabinet.csv (also written by build.py)
-Load on the 24 V rail: controller + motor ~1 A, 2 A peak while closing, brake 0.33 A (8 W, BKE-0,4-5,0).
+Load on the 24 V rail: controller + motor ~1 A, 2 A peak while closing, brake 0.25 A (6 W, Kendrion 86 61103K00).
 """
 import csv
 import os
@@ -14,15 +14,16 @@ CABINET_BOM = [
      "about 2.5x the peak load, recharges the buffer"),
     ("Buffer module 24 V, >= 200 ms at 20 A (> 1 s at the 2 A of the gripper), capacitive", "PULS UF20.241", 1,
      "keeps the drive powered on power loss until the brake has closed (04_Simulation/power_fail.py)"),
-    ("Circuit breaker 1-pole, C6 A, 230 V AC feed of the power supply", "e.g. ABB S201-C6", 1, "line protection"),
-    ("Fuse terminal 24 V with 4 A slow-blow fuse, controller supply", "e.g. Phoenix Contact UT 4-HESI", 1,
+    ("Circuit breaker 1-pole, C6 A, 230 V AC feed of the power supply", "ABB S201-C6", 1, "line protection"),
+    ("Fuse terminal 24 V with 4 A slow-blow fuse, controller supply", "Phoenix Contact UT 4-HESI (5x20) 3046032", 1,
      "protects the hybrid cable and the controller"),
-    ("Hybrid robot cable, shielded, torsion-rated: motor 4 x 0.5 + brake 2 x 0.5 + encoder 6 x 0.14 mm2, "
-     "OD 8-9 mm, 5 m through the dress pack", "robot-rated hybrid cable, e.g. igus chainflex (type to be selected)", 1,
-     "fits the SKINTOP M16 on the gripper (clamping range 4.5-10 mm)"),
+    ("Robot cable 5 x 2 x 0.34 mm2, shielded, OD 9.1 mm, torsion +-180 deg/m, 5 m through the dress pack: "
+     "2 pairs motor, 1 pair brake, 2 pairs encoder (5 V / 0 V, A / B)", "Lapp OELFLEX ROBOT 900 DP 0028136", 1,
+     "fits the SKINTOP M16 on the gripper (4.5 ... 10 mm); bend radius moving >= 15 x OD = 137 mm; encoder index not wired, "
+     "the controller finds the commutation at power-on"),
     ("Control cable 4 x 0.25 mm2, shielded, 3 m: OmniCore DO close / open -> CL4-E, CL4-E DO gripped / fault -> OmniCore",
-     "standard", 1, "24 V I/O handshake, no fieldbus option on the robot needed"),
-    ("DIN rail terminal blocks 2.5 mm2 (24 V, 0 V, PE, I/O)", "e.g. Phoenix Contact PT 2.5", 10, ""),
+     "LiYCY 4 x 0.25, e.g. Rautronic", 1, "24 V I/O handshake, no fieldbus option on the robot needed"),
+    ("DIN rail terminal blocks 2.5 mm2 (24 V, 0 V, PE, I/O)", "Phoenix Contact PT 2,5 3209510", 10, "distribution in the cabinet"),
 ]
 
 

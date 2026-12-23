@@ -16,7 +16,7 @@ import fem_jaw as J  # noqa: E402
 import load_cases as L  # noqa: E402
 P = J.P
 
-STEP = os.path.join(HERE, "train_v3.step")       # v3_import.py: slide, holder (export_train.py) + Viktoriia's jaw V3
+STEP = os.path.join(HERE, "train.step")          # export_train.py: slide, holder and T-jaw of the final model
 # Supports: the carriage holds the slide in y and z only (it runs along x on the rail); the grip force along x goes
 # through the rack into the pinion, i.e. through the rack pin (dia 3, the screws sit in slots) into the slide.
 BC = "rack"                                      # "fixed": old model, carriage patch fixed in x too

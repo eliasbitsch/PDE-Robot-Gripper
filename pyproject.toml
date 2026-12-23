@@ -1,3 +1,30 @@
+[project]
+name = "pde-gripper"
+version = "1.0.0"
+description = "Robot gripper for part B: sizing, simulation, FEM and drawings"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "numpy",
+    "scipy",
+    "matplotlib",
+    "mujoco",
+    "marimo",
+    "gmsh",
+    "pyvista",
+    "trimesh",
+    "Pillow",
+    "openpyxl",
+    "pymupdf",
+    "requests",
+    "imageio[ffmpeg]",
+]
+
+[project.optional-dependencies]
+gpu = ["warp-lang", "mujoco-warp"]
+
+[tool.uv]
+package = false
+
 # Project-level marimo settings; overrides the user config for notebooks in this repo.
 [tool.marimo.runtime]
 auto_instantiate = true

@@ -1,6 +1,6 @@
 """GIFs of the wedge-hook concept: exploded view and the mechanism gripping part B.
 
-python concepts/render_wedge.py  (after fc.sh concepts/wedge_hook.py)  ->  out_concepts/wedge_hook/*.gif
+python concepts/render_wedge.py  (after scripts/fcrun.py concepts/wedge_hook.py)  ->  out_concepts/wedge_hook/*.gif
 
 All parts are exported at the grip position d = 2; for another opening d the slides and jaws move by +-(d - 2) and
 the wedge with the piston by -(d - 2) / tan 30 deg (wedge down = open).

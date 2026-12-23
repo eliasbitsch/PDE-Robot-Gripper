@@ -5,7 +5,7 @@
   "table": "TB 20-1 Nr. 29",
   "page": 207,
   "value": "16MnCr5 einsatzgehärtet: Flankenhärte 58 ... 62 HRC",
-  "used_for": "Ritzelwelle (Pos. 8): Werkstoff und Härteangabe 58 ... 62 HRC"
+  "used_for": "Ritzelwelle: Werkstoff und Härteangabe 58 ... 62 HRC"
  },
  {
   "id": "sigma_16MnCr5",
@@ -21,7 +21,7 @@
   "table": "TB 20-1 Nr. 19",
   "page": 207,
   "value": "C45E flamm- oder induktionsgehärtet: 50 ... 56 HRC",
-  "used_for": "Zahnstangen (Pos. 19/20) und Kegelräder S45C (Pos. 21/22): Härte >= 50 HRC (LV-Leiter: ca. 51 HRC)"
+  "used_for": "Zahnstangen und Kegelräder S45C: Härte >= 50 HRC (LV-Leiter: ca. 51 HRC)"
  },
  {
   "id": "sigma_C45_ind",

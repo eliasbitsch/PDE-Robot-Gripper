@@ -37,11 +37,11 @@
   "housing": {
    "group": "body",
    "title": "Gear housing",
-   "what": "pos. 5: 1 × Gear housing (own part, milled, EN AW-6082 T6)",
+   "what": "pos. 7: 1 × Gear housing (own part, milled, EN AW-6082 T6)",
    "why": "Carries everything: rail, both bearings of the pinion shaft and the gearbox. Milled from one block of the standard machining alloy.",
    "values": [
-    "length 200 mm (grew from 164 mm: brake and encoder bracket on both sides, kept symmetric)",
-    "wall 7 mm - the M3 cover screws sit on the wall centre line",
+    "length 200 mm (brake and encoder at one end, kept symmetric)",
+    "wall 7 mm",
     "top plate 7 mm (thinned on 11 Nov; the bearings sit in a boss above it)",
     "at least 1.5 mm of material around every hole, checked for every own part",
     "616 g"
@@ -51,30 +51,30 @@
   "hood": {
    "group": "body",
    "title": "Drive hood",
-   "what": "pos. 4: 1 × Drive hood (own part, milled, EN AW-6082 T6)",
+   "what": "pos. 5: 1 × Drive hood (own part, milled, EN AW-6082 T6)",
    "why": "Closes the drive train and carries the robot adapter. The adapter screws go into wire thread inserts, because a thread in aluminium that is opened again and again wears out.",
    "values": [
-    "pos. 40: 4 × Wire thread insert HELICOIL plus M4 x 1.5 d, hood seat for the adapter screws (Boellhoff, 1.4301)",
-    "417 g"
+    "pos. 28: 4 × Wire thread insert HELICOIL plus M5 x 1.5 d, hood seat for the adapter screws (Boellhoff, 1.4301)",
+    "422 g"
    ],
    "section": "4"
   },
   "cover": {
    "group": "body",
    "title": "Bottom cover",
-   "what": "pos. 1: 1 × Bottom cover (own part, cut + milled, EN AW-6082 T6)",
+   "what": "pos. 1: 1 × Bottom cover (own part, laser cut from 3 mm sheet, countersunk, EN AW-6082 T6)",
    "why": "Closes the housing from below; the two slots let the jaw holders through. Brush strips in the slots keep oil and dirt from the oily parts out of the rail.",
    "values": [
-    "pos. 42: 2 × Brush seal strip along the two holder slots in the cover (oily parts) (e.g. Mink LKB, cut to length, PA / steel)",
+    "pos. 26: 2 × Strip brush, aluminium holder, PA 6 bristles 10 mm, cut to 42, at the holder slots of the cover (enobi EN0210, aluminium / PA 6)",
     "ISO 10642 countersunk screws: the underside stays flat",
-    "143 g"
+    "140 g"
    ],
    "section": "4"
   },
   "window": {
    "group": "body",
    "title": "Cable window and gland",
-   "what": "pos. 2: 1 × Cable window plate (own part, cut, EN AW-6082 T6); pos. 12: 1 × Cable gland SKINTOP STR-M 16x1.5 (Lapp, PA)",
+   "what": "pos. 3: 1 × Cable window plate with 45 deg gland boss (own part, milled, EN AW-6082 T6); pos. 14: 1 × Cable gland SKINTOP ST-M 16x1.5, clamping range 4.5 ... 10 mm (Lapp, PA)",
    "why": "The motor, brake and encoder cable leaves the hood through a sealed gland in the side window.",
    "values": [
     "SKINTOP M16 × 1.5: strain relief and seal in one part"
@@ -84,21 +84,21 @@
   "adapter": {
    "group": "flange",
    "title": "Robot adapter ISO 9409-1-40-4-M6",
-   "what": "pos. 9: 1 × Robot adapter ISO 9409-1-40-4-M6 (own part, turned, EN AW-6082 T6)",
+   "what": "pos. 11: 1 × Robot adapter ISO 9409-1-40-4-M6 (own part, turned, EN AW-6082 T6)",
    "why": "The standard flange of the ABB IRB 1300: any tool with this flange fits, and the dowel pin fixes the angle so the gripper always sits the same way on the robot.",
    "values": [
     "Ø 76 mm, 10 mm thick, spigot Ø 25 × 4.5 mm",
-    "pos. 43: 4 × ISO 4762 M6x10, 8.8, adapter to the robot flange (heads in the counterbores) (standard part, steel 8.8)",
-    "pos. 44: 1 × Dowel pin ISO 8734 6 m6 x 14, ISO 9409 orientation (pressed into the adapter) (standard part, steel)",
-    "to the hood: 4 × ISO 10642 M4x16 countersunk from the top, into wire thread inserts",
-    "gripper + part 3.55 kg of the robot's 7 kg"
+    "pos. 41: 4 × ISO 4762 M6x10 (standard part, steel 8.8)",
+    "pos. 44: 1 × ISO 8734 6x14 (standard part, steel, hardened 550 ... 650 HV)",
+    "to the hood: 4 × ISO 10642 M5x16 countersunk from the top, into wire thread inserts",
+    "gripper + part 3.71 kg of the robot's 7 kg"
    ],
    "section": "4"
   },
   "motor": {
    "group": "drive",
    "title": "Stepper motor",
-   "what": "pos. 23: 1 × Stepper motor ST4118S1404-B, long B shaft through brake and encoder (Nanotec)",
+   "what": "pos. 25: 1 × Stepper motor ST4118S1404-B, long B shaft through brake and encoder (Nanotec)",
    "why": "The motor current sets the grip force: limit the current and the gripper can never squeeze harder than intended. Closed loop: the encoder tells the controller where the jaws are.",
    "values": [
     "holding torque 0.2 N·m (NEMA 17)",
@@ -110,11 +110,11 @@
   "brake": {
    "group": "drive",
    "title": "Permanent-magnet brake",
-   "what": "pos. 17: 1 × Permanent-magnet brake BRAKE-BKE-0,4-5,0, 24 V, zero backlash, on a 3 mm adapter plate (Nanotec)",
+   "what": "pos. 19: 1 × Permanent-magnet brake 86 61103K00, 24 V, 0.4 N*m, zero backlash, hub bore 5 (Kendrion)",
    "why": "On a power failure the grip force would be gone in about 2 ms and the part would fall. The brake holds the drive; it must be free of play, because every degree of play at the motor shaft releases grip force.",
    "values": [
     "holding torque 0.4 N·m",
-    "allowed play at the motor shaft: 1.12° before nothing is left against the weight",
+    "allowed play at the motor shaft: 1.03° before nothing is left against the weight",
     "the spring brake BWA we had first allowed up to 2° → replaced by this zero-backlash brake (review 21 Nov)",
     "brake-first shutdown: the brake closes before the motor current drops (MuJoCo, power_fail.py)"
    ],
@@ -123,7 +123,7 @@
   "encoder": {
    "group": "drive",
    "title": "Encoder",
-   "what": "pos. 14: 1 × Magnetic encoder NME2 (on the brake), for the external closed-loop controller (Nanotec)",
+   "what": "pos. 16: 1 × Magnetic encoder NME2 (on the brake), for the external closed-loop controller (Nanotec)",
    "why": "Closes the loop for the stepper: the controller knows the motor angle and so the jaw position.",
    "values": [],
    "section": "4"
@@ -131,18 +131,18 @@
   "gearbox": {
    "group": "drive",
    "title": "Planetary gearbox",
-   "what": "pos. 18: 1 × Planetary gearbox GP42-S1-7-SR (Nanotec); pos. 3: 1 × Drive bracket (own part, milled, EN AW-6082 T6)",
+   "what": "pos. 20: 1 × Planetary gearbox GP42-S1-7-SR (Nanotec); pos. 4: 1 × Drive bracket (own part, milled, EN AW-6082 T6)",
    "why": "Multiplies the small motor torque so the pinion reaches the grip force; the bracket holds the motor-brake stack beside it.",
    "values": [
     "ratio i = 7.07, efficiency η = 0.9",
-    "319 g with the bracket"
+    "338 g with the bracket"
    ],
    "section": "3"
   },
   "bevel": {
    "group": "gear",
    "title": "Spiral bevel pair",
-   "what": "pos. 21: 1 × Spiral miter gear m = 1.5, z = 20, left hand, bore 8 H7 + key 2, hub turned to D16, faced to mounting dist. 19 (KHK SMSG1.5-20L, S45C, teeth induction hardened); pos. 22: 1 × Spiral miter gear m = 1.5, z = 20, right hand, bore 8 H7 + keyway 2 JS9 for the gearbox shaft key, M4 set screw, hub turned to D16 x 5 (KHK SMSG1.5-20R, S45C, teeth induction hardened)",
+   "what": "pos. 23: 1 × Spiral miter gear m = 1.5, z = 20, left hand, bore 8 H7 + key 2, hub turned to D16, faced to mounting dist. 19 (KHK SMSG1.5-20L, S45C, teeth induction hardened 50 ... 60 HRC); pos. 24: 1 × Spiral miter gear m = 1.5, z = 20, right hand, bore 8 H7 + keyway 2 JS9 for the gearbox shaft key, M4 set screw, hub turned to D16 x 5 (KHK SMSG1.5-20R, S45C, teeth induction hardened 50 ... 60 HRC)",
    "why": "Turns the drive by 90°: the motor lies flat along the housing instead of standing on top of it - a short gripper keeps the payload lever and the wrist torque small.",
    "values": [
     "m = 1 pair (before 21 Nov) used 144 % of its allowed surface torque 0.97 N·m - too weak",
@@ -154,21 +154,21 @@
   "pinion": {
    "group": "gear",
    "title": "Pinion shaft with bearings",
-   "what": "pos. 8: 1 × Pinion shaft m = 1, z = 20 (own part, turned + hobbed, 16MnCr5 case hardened); pos. 13: 2 × Deep groove ball bearing 608-2Z (DIN 625 (Schaeffler / SKF), steel)",
+   "what": "pos. 10: 1 × Pinion shaft m = 1, z = 20, tooth ends chamfered 0.3 x 45 deg (own part, turned + hobbed, 16MnCr5 case hardened 58 ... 62 HRC); pos. 15: 2 × Deep groove ball bearing 608-2Z (DIN 625 (Schaeffler / SKF), steel)",
    "why": "One pinion drives both racks. Fixed-loose bearing: the upper 608 is held by the two retaining rings, the lower one can slide, so heat and tolerances cannot jam the shaft.",
    "values": [
     "m = 1.0, z = 20 → d = 20 mm; z = 20 lies above the undercut limit of 17 teeth",
     "case-hardened 16MnCr5 teeth",
-    "pos. 37: 1 × Retaining ring DIN 471 8 x 0.8 (fixed bearing, shaft) (standard part, spring steel)",
-    "pos. 38: 1 × Retaining ring DIN 472 22 x 1 (fixed bearing, bore) (standard part, spring steel)",
-    "pos. 36: 1 × Parallel key DIN 6885 A 2 x 2 x 12 (bevel wheel) (standard part, C45+C)"
+    "pos. 47: 1 × Retaining ring DIN 471 8 x 0.8 (fixed bearing, shaft) (standard part, spring steel)",
+    "pos. 48: 1 × Retaining ring DIN 472 22 x 1 (fixed bearing, bore) (standard part, spring steel)",
+    "pos. 46: 1 × Parallel key DIN 6885 A 2 x 2 x 12 (bevel wheel) (standard part, C45+C)"
    ],
    "section": "4"
   },
   "racks": {
    "group": "gear",
    "title": "Racks",
-   "what": "pos. 19: 1 × Rack m = 1, 10 x 12, 14 teeth, cut to 44.0 (Maedler, C45); pos. 20: 1 × Rack m = 1, 10 x 12, 35 teeth, cut to 110.0 (Maedler, C45)",
+   "what": "pos. 21: 1 × Rack m = 1, 10 x 12, 14 teeth, cut to 44.0, tooth ends chamfered (KHK SRF1-500 (one bar for both racks), S45C, teeth induction hardened after machining >= 50 HRC); pos. 22: 1 × Rack m = 1, 10 x 12, 35 teeth, cut to 110.0, tooth ends chamfered (KHK SRF1-500 (one bar for both racks), S45C, teeth induction hardened after machining >= 50 HRC)",
    "why": "Rack and pinion keep the jaws parallel and the force constant over the whole stroke; with one pinion between two racks the jaws always move together, so the part is centred.",
    "values": [
     "m = 1, 10 × 12 mm (DIN 867 profile), screwed through ±1 mm slots along the stroke",
@@ -179,7 +179,7 @@
   "rail": {
    "group": "guide",
    "title": "Ball rail and carriages",
-   "what": "pos. 15: 1 × Miniature ball rail size 12, L = 125, T1 = 12.5 (Bosch Rexroth R0445 203 31, steel); pos. 11: 2 × Ball carriage SLS size 12, long, preload (Bosch Rexroth R0444 213 01, steel)",
+   "what": "pos. 17: 1 × Miniature ball rail size 12, L = 125, T1 = 12.5 (Bosch Rexroth R0445 203 31, steel); pos. 13: 2 × Ball carriage SLS size 12, long, preload (Bosch Rexroth R0444 213 01, steel)",
    "why": "A preloaded ball rail guides both jaws without play and takes the moments of the jaw lever.",
    "values": [
     "size 12: static load safety S0 5.1 - 7.8 (Rexroth asks 5 - 8; size 9 gave only 2.5 - 3.7) (rexroth_ksf_mini_R999001206.pdf p. 9)",
@@ -191,22 +191,22 @@
   "slides": {
    "group": "guide",
    "title": "Slides",
-   "what": "pos. 10: 2 × Slide (own part, milled, EN AW-6082 T6)",
+   "what": "pos. 12: 2 × Slide (own part, milled, EN AW-6082 T6)",
    "why": "Connect carriage, rack and jaw holder on each side.",
    "values": [
     "2.5 mm wider than the carriage on each side, so the M3 counterbores keep a wall",
-    "81 g each"
+    "84 g each"
    ],
    "section": "4"
   },
   "holders": {
    "group": "jaw",
    "title": "Jaw holders and quick change",
-   "what": "pos. 7: 2 × Jaw holder (own part, milled, EN AW-6082 T6); pos. 35: 2 × Knurled thumb screw DIN 653 M5x20 (jaw retention, by hand) (standard part, steel); pos. 34: 4 × ISO 8734 4x12 (standard part, steel)",
+   "what": "pos. 9: 2 × Jaw holder (own part, milled, EN AW-6082 T6); pos. 45: 2 × Knurled thumb screw DIN 653 M5x20 with polyamide locking patch DIN 267-28 (jaw retention, by hand) (standard part, steel 5.8); pos. 43: 4 × ISO 8734 4x12 (standard part, steel, hardened 550 ... 650 HV)",
    "why": "Jaws can be changed by hand: two dowels locate the jaw, a knurled thumb screw from outside holds it against pulling off - no tool, no loose parts.",
    "values": [
-    "holder 10 / 14 mm thick above / below the cover, 38 mm wide (2 mm wall beside the screw counterbores)",
-    "to the slide: 2 × ISO 4762 M4x25 per side",
+    "holder 12 / 14 mm thick above / below the cover, 38 mm wide (2 mm wall beside the screw counterbores)",
+    "to the slide: 2 × ISO 4762 M5x30 per side",
     "the thumb screw replaced a spring plunger that sat in the wrong direction (review 23 Nov)"
    ],
    "section": "4"
@@ -214,11 +214,11 @@
   "jaw": {
    "group": "jaw",
    "title": "T-jaw",
-   "what": "pos. 6: 2 × Jaw (own part, milled, EN AW-7075 T6)",
+   "what": "pos. 8: 2 × Jaw (own part, milled, EN AW-7075 T6)",
    "why": "The wide, low pad sits on the flat zone of part B. Its centre of mass is below the pads, so when the robot accelerates the part wants to twist; the wide pad gives the friction a long lever against that twist.",
    "values": [
     "web 8 × 25 mm, 88 mm wide at the pad",
-    "FEM at full current (63.6 N): 8.4 MPa in the jaw, safety 54; pad tilt 0.059°",
+    "FEM at full current (63.6 N): 9.0 MPa in the jaw, safety 51; pad tilt 0.054°",
     "EN AW-7075 T6: high strength, light - the jaws move with every grip",
     "54 g each"
    ],
@@ -227,13 +227,13 @@
   "pad": {
    "group": "jaw",
    "title": "Pad plate",
-   "what": "pos. 16: 2 × Pad plate, rubber-metal (steel 3 + NBR 70 Sh A 3) (bought to drawing, S235 / NBR)",
+   "what": "pos. 18: 2 × Pad plate, rubber-metal (steel 3 + NBR 70 Sh A 3) (bought to drawing, S235 / NBR)",
    "why": "NBR is oil resistant and grips oily PA 6. Vertical grooves let the oil run off the contact face.",
    "values": [
     "steel 3 mm + NBR 70 Shore A 3 mm, pad face 82 mm wide",
     "grooves 1.5 mm wide, 1.0 mm deep, every 4 mm",
     "design friction µ = 0.2 (oily part); µ = 0.3 expected with the grooves, to be measured",
-    "2 × ISO 4762 M3x6 from the back: the pad can be replaced"
+    "2 × ISO 4762 M5x6 from the back: the pad can be replaced"
    ],
    "section": "3"
   },
@@ -241,10 +241,12 @@
    "group": "std",
    "title": "Standard parts",
    "what": "ISO 4762 socket head cap screws, ISO 10642 countersunk screws, ISO 8734 dowel pins, ISO 4029 set screws - all strength class 8.8 or better",
-   "why": "Only standard sizes M3 and M4 (M6 at the robot flange, M5 thumb screws), all off the shelf. Countersunk screws wherever a face must stay flat (cover, window, adapter); dowel pins wherever a part must come back to exactly the same place (racks, jaws, flange).",
+   "why": "M5 wherever the joint allows it; M3 and M4 only where the bought part gives the thread (rail, carriages, racks, gearbox, brake). Countersunk screws wherever a face must stay flat (cover, window, adapter); dowel pins wherever a part must come back to exactly the same place (racks, jaws, flange).",
    "values": [
-    "13 × ISO 4762 M3x8, 8 × M3x10, 8 × M4x12, 4 × M4x25",
-    "M3 for plates on 7 mm walls, M4 for the loaded joints (gearbox, hood, holders)",
+    "pos. 36: 13 × ISO 4762 M3x8 (standard part, steel 8.8)",
+    "pos. 35: 4 × ISO 4762 M3x10 (standard part, steel 8.8)",
+    "pos. 37: 4 × ISO 4762 M4x12 (standard part, steel 8.8)",
+    "pos. 39: 4 × ISO 4762 M5x30 (standard part, steel 8.8)",
     "wire thread inserts where screws in aluminium are opened often (hood, top plate)"
    ],
    "section": "4"
@@ -259,7 +261,7 @@
     0.0,
     1.0
    ],
-   "dist": 126.66666666666667
+   "dist": 124.21052631578948
   },
   "Bearing_608_lower": {
    "card": "pinion",
@@ -269,7 +271,7 @@
     0.0,
     -1.0
    ],
-   "dist": 26.666666666666668
+   "dist": 25.789473684210527
   },
   "Bearing_608_upper": {
    "card": "pinion",
@@ -279,7 +281,7 @@
     0.0,
     1.0
    ],
-   "dist": 30.0
+   "dist": 28.684210526315788
   },
   "Bevel_Pinion": {
    "card": "bevel",
@@ -289,7 +291,7 @@
     0.0,
     0.0
    ],
-   "dist": 43.33333333333333
+   "dist": 43.15789473684211
   },
   "Bevel_Wheel": {
    "card": "bevel",
@@ -299,7 +301,7 @@
     0.0,
     1.0
    ],
-   "dist": 36.66666666666667
+   "dist": 34.473684210526315
   },
   "Bracket": {
    "card": "gearbox",
@@ -309,7 +311,7 @@
     0.0,
     0.0
    ],
-   "dist": 43.33333333333333
+   "dist": 43.15789473684211
   },
   "Brake": {
    "card": "brake",
@@ -319,7 +321,37 @@
     0.0,
     0.0
    ],
-   "dist": 50.0
+   "dist": 48.94736842105263
+  },
+  "Brake_Adapter": {
+   "card": "brake",
+   "group": "drive",
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "dist": 48.94736842105263
+  },
+  "Brush_Strip_L": {
+   "card": "cover",
+   "group": "body",
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dist": 89.47368421052632
+  },
+  "Brush_Strip_R": {
+   "card": "cover",
+   "group": "body",
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dist": 89.47368421052632
   },
   "Cable_Gland_Lapp_SKINTOP_M16": {
    "card": "window",
@@ -329,7 +361,7 @@
     -1.0,
     0.0
    ],
-   "dist": 123.33333333333333
+   "dist": 121.3157894736842
   },
   "Carriage_L": {
    "card": "rail",
@@ -339,7 +371,7 @@
     0.0,
     -1.0
    ],
-   "dist": 70.0
+   "dist": 75.0
   },
   "Carriage_R": {
    "card": "rail",
@@ -349,7 +381,7 @@
     0.0,
     -1.0
    ],
-   "dist": 70.0
+   "dist": 75.0
   },
   "Circlip_DIN471-8": {
    "card": "pinion",
@@ -359,7 +391,7 @@
     0.0,
     -1.0
    ],
-   "dist": 26.666666666666668
+   "dist": 25.789473684210527
   },
   "Circlip_DIN472-22": {
    "card": "pinion",
@@ -369,7 +401,7 @@
     0.0,
     1.0
    ],
-   "dist": 30.0
+   "dist": 28.684210526315788
   },
   "Cover": {
    "card": "cover",
@@ -379,7 +411,7 @@
     0.0,
     -1.0
    ],
-   "dist": 86.66666666666667
+   "dist": 89.47368421052632
   },
   "Dowel_ISO8734-3x14_RackL": {
    "card": "screws",
@@ -389,7 +421,7 @@
     0.0,
     -1.0
    ],
-   "dist": 83.33333333333334
+   "dist": 86.57894736842105
   },
   "Dowel_ISO8734-3x14_RackR": {
    "card": "screws",
@@ -399,7 +431,7 @@
     0.0,
     -1.0
    ],
-   "dist": 83.33333333333334
+   "dist": 86.57894736842105
   },
   "Dowel_ISO8734-4x12_L1": {
    "card": "holders",
@@ -409,7 +441,7 @@
     0.0,
     0.0
    ],
-   "dist": 100.0
+   "dist": 101.05263157894737
   },
   "Dowel_ISO8734-4x12_L2": {
    "card": "holders",
@@ -419,7 +451,7 @@
     0.0,
     0.0
    ],
-   "dist": 100.0
+   "dist": 101.05263157894737
   },
   "Dowel_ISO8734-4x12_R1": {
    "card": "holders",
@@ -429,7 +461,7 @@
     0.0,
     0.0
    ],
-   "dist": 100.0
+   "dist": 101.05263157894737
   },
   "Dowel_ISO8734-4x12_R2": {
    "card": "holders",
@@ -439,7 +471,17 @@
     0.0,
     0.0
    ],
-   "dist": 100.0
+   "dist": 101.05263157894737
+  },
+  "Dowel_ISO8734-6x14_Flange": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 130.0
   },
   "Encoder": {
    "card": "encoder",
@@ -449,7 +491,17 @@
     0.0,
     0.0
    ],
-   "dist": 53.333333333333336
+   "dist": 54.73684210526316
+  },
+  "Encoder_Support": {
+   "card": "encoder",
+   "group": "drive",
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "dist": 54.73684210526316
   },
   "Gearbox": {
    "card": "gearbox",
@@ -459,7 +511,7 @@
     0.0,
     0.0
    ],
-   "dist": 43.33333333333333
+   "dist": 43.15789473684211
   },
   "Holder_L": {
    "card": "holders",
@@ -469,7 +521,7 @@
     0.0,
     -1.0
    ],
-   "dist": 93.33333333333333
+   "dist": 95.26315789473684
   },
   "Holder_R": {
    "card": "holders",
@@ -479,7 +531,7 @@
     0.0,
     -1.0
    ],
-   "dist": 93.33333333333333
+   "dist": 95.26315789473684
   },
   "Hood": {
    "card": "hood",
@@ -489,7 +541,7 @@
     0.0,
     1.0
    ],
-   "dist": 63.333333333333336
+   "dist": 66.31578947368422
   },
   "Housing": {
    "card": "housing",
@@ -501,6 +553,86 @@
    ],
    "dist": 0.0
   },
+  "Insert_HELICOIL_M5x1.5d_1": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 40.26315789473684
+  },
+  "Insert_HELICOIL_M5x1.5d_2": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 40.26315789473684
+  },
+  "Insert_HELICOIL_M5x1.5d_3": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 40.26315789473684
+  },
+  "Insert_HELICOIL_M5x1.5d_4": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 40.26315789473684
+  },
+  "Insert_HELICOIL_M5x1d_1": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 40.26315789473684
+  },
+  "Insert_HELICOIL_M5x1d_2": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 40.26315789473684
+  },
+  "Insert_HELICOIL_M5x1d_3": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 40.26315789473684
+  },
+  "Insert_HELICOIL_M5x1d_4": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 40.26315789473684
+  },
   "Jaw_L": {
    "card": "jaw",
    "group": "jaw",
@@ -509,7 +641,7 @@
     0.0,
     0.0
    ],
-   "dist": 106.66666666666667
+   "dist": 106.84210526315789
   },
   "Jaw_R": {
    "card": "jaw",
@@ -519,7 +651,7 @@
     0.0,
     0.0
    ],
-   "dist": 106.66666666666667
+   "dist": 106.84210526315789
   },
   "Key_DIN6885-A2x2x12": {
    "card": "pinion",
@@ -529,7 +661,7 @@
     0.0,
     1.0
    ],
-   "dist": 33.333333333333336
+   "dist": 31.578947368421055
   },
   "Motor": {
    "card": "motor",
@@ -539,7 +671,7 @@
     0.0,
     0.0
    ],
-   "dist": 46.66666666666667
+   "dist": 46.05263157894737
   },
   "PadPlate_L": {
    "card": "pad",
@@ -549,7 +681,7 @@
     0.0,
     0.0
    ],
-   "dist": 110.0
+   "dist": 109.73684210526316
   },
   "PadPlate_R": {
    "card": "pad",
@@ -559,7 +691,7 @@
     0.0,
     0.0
    ],
-   "dist": 110.0
+   "dist": 109.73684210526316
   },
   "Pad_L": {
    "card": "pad",
@@ -569,7 +701,7 @@
     0.0,
     0.0
    ],
-   "dist": 110.0
+   "dist": 109.73684210526316
   },
   "Pad_R": {
    "card": "pad",
@@ -579,7 +711,7 @@
     0.0,
     0.0
    ],
-   "dist": 110.0
+   "dist": 109.73684210526316
   },
   "Pinion_Shaft": {
    "card": "pinion",
@@ -589,7 +721,17 @@
     0.0,
     -1.0
    ],
-   "dist": 26.666666666666668
+   "dist": 25.789473684210527
+  },
+  "Plug_DIN908-M8x1": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 72.10526315789474
   },
   "Rack_L": {
    "card": "racks",
@@ -599,7 +741,7 @@
     0.0,
     -1.0
    ],
-   "dist": 73.33333333333334
+   "dist": 77.89473684210526
   },
   "Rack_R": {
    "card": "racks",
@@ -609,7 +751,7 @@
     0.0,
     -1.0
    ],
-   "dist": 73.33333333333334
+   "dist": 77.89473684210526
   },
   "Rail": {
    "card": "rail",
@@ -621,7 +763,27 @@
    ],
    "dist": 20.0
   },
-  "Screw_ISO10642-M3x10_Cover1": {
+  "Screw_DIN7984-M5x12_Encoder1": {
+   "card": "encoder",
+   "group": "drive",
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dist": 57.63157894736842
+  },
+  "Screw_DIN7984-M5x12_Encoder2": {
+   "card": "encoder",
+   "group": "drive",
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dist": 57.63157894736842
+  },
+  "Screw_DIN7984-M5x12_Hood1": {
    "card": "screws",
    "group": "std",
    "dir": [
@@ -629,9 +791,9 @@
     0.0,
     -1.0
    ],
-   "dist": 90.0
+   "dist": 69.21052631578948
   },
-  "Screw_ISO10642-M3x10_Cover2": {
+  "Screw_DIN7984-M5x12_Hood2": {
    "card": "screws",
    "group": "std",
    "dir": [
@@ -639,9 +801,9 @@
     0.0,
     -1.0
    ],
-   "dist": 90.0
+   "dist": 69.21052631578948
   },
-  "Screw_ISO10642-M3x10_Cover3": {
+  "Screw_DIN7984-M5x12_Hood3": {
    "card": "screws",
    "group": "std",
    "dir": [
@@ -649,9 +811,9 @@
     0.0,
     -1.0
    ],
-   "dist": 90.0
+   "dist": 69.21052631578948
   },
-  "Screw_ISO10642-M3x10_Cover4": {
+  "Screw_DIN7984-M5x12_Hood4": {
    "card": "screws",
    "group": "std",
    "dir": [
@@ -659,127 +821,157 @@
     0.0,
     -1.0
    ],
-   "dist": 90.0
+   "dist": 69.21052631578948
   },
-  "Screw_ISO10642-M3x8_Window1": {
+  "Screw_ISO10642-M3x6_Brake1": {
+   "card": "brake",
+   "group": "drive",
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dist": 51.84210526315789
+  },
+  "Screw_ISO10642-M3x6_Brake2": {
+   "card": "brake",
+   "group": "drive",
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dist": 51.84210526315789
+  },
+  "Screw_ISO10642-M3x6_Brake3": {
+   "card": "brake",
+   "group": "drive",
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dist": 51.84210526315789
+  },
+  "Screw_ISO10642-M5x12_Cover1": {
    "card": "screws",
    "group": "std",
    "dir": [
     0.0,
+    0.0,
+    -1.0
+   ],
+   "dist": 92.36842105263158
+  },
+  "Screw_ISO10642-M5x12_Cover2": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dist": 92.36842105263158
+  },
+  "Screw_ISO10642-M5x12_Cover3": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dist": 92.36842105263158
+  },
+  "Screw_ISO10642-M5x12_Cover4": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "dist": 92.36842105263158
+  },
+  "Screw_ISO10642-M5x16_Adapter1": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 127.10526315789474
+  },
+  "Screw_ISO10642-M5x16_Adapter2": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 127.10526315789474
+  },
+  "Screw_ISO10642-M5x16_Adapter3": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 127.10526315789474
+  },
+  "Screw_ISO10642-M5x16_Adapter4": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 127.10526315789474
+  },
+  "Screw_ISO10642-M5x8_Window1": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
     -1.0,
+    0.0,
     0.0
    ],
-   "dist": 120.0
+   "dist": 118.42105263157895
   },
-  "Screw_ISO10642-M3x8_Window2": {
+  "Screw_ISO10642-M5x8_Window2": {
    "card": "screws",
    "group": "std",
    "dir": [
-    0.0,
     -1.0,
+    0.0,
     0.0
    ],
-   "dist": 120.0
+   "dist": 118.42105263157895
   },
-  "Screw_ISO10642-M3x8_Window3": {
+  "Screw_ISO10642-M5x8_Window3": {
    "card": "screws",
    "group": "std",
    "dir": [
-    0.0,
     -1.0,
+    0.0,
     0.0
    ],
-   "dist": 120.0
+   "dist": 118.42105263157895
   },
-  "Screw_ISO10642-M3x8_Window4": {
+  "Screw_ISO10642-M5x8_Window4": {
    "card": "screws",
    "group": "std",
    "dir": [
-    0.0,
     -1.0,
+    0.0,
     0.0
    ],
-   "dist": 120.0
-  },
-  "Screw_ISO10642-M4x16_Adapter1": {
-   "card": "screws",
-   "group": "std",
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "dist": 130.0
-  },
-  "Screw_ISO10642-M4x16_Adapter2": {
-   "card": "screws",
-   "group": "std",
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "dist": 130.0
-  },
-  "Screw_ISO10642-M4x16_Adapter3": {
-   "card": "screws",
-   "group": "std",
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "dist": 130.0
-  },
-  "Screw_ISO10642-M4x16_Adapter4": {
-   "card": "screws",
-   "group": "std",
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "dist": 130.0
-  },
-  "Screw_ISO4762-M3x10_Bracket1": {
-   "card": "screws",
-   "group": "std",
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "dist": 60.0
-  },
-  "Screw_ISO4762-M3x10_Bracket2": {
-   "card": "screws",
-   "group": "std",
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "dist": 60.0
-  },
-  "Screw_ISO4762-M3x10_Bracket3": {
-   "card": "screws",
-   "group": "std",
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "dist": 60.0
-  },
-  "Screw_ISO4762-M3x10_Bracket4": {
-   "card": "screws",
-   "group": "std",
-   "dir": [
-    0.0,
-    0.0,
-    1.0
-   ],
-   "dist": 60.0
+   "dist": 118.42105263157895
   },
   "Screw_ISO4762-M3x10_RackL1": {
    "card": "screws",
@@ -789,7 +981,7 @@
     0.0,
     -1.0
    ],
-   "dist": 80.0
+   "dist": 83.68421052631578
   },
   "Screw_ISO4762-M3x10_RackL2": {
    "card": "screws",
@@ -799,7 +991,7 @@
     0.0,
     -1.0
    ],
-   "dist": 80.0
+   "dist": 83.68421052631578
   },
   "Screw_ISO4762-M3x10_RackR1": {
    "card": "screws",
@@ -809,7 +1001,7 @@
     0.0,
     -1.0
    ],
-   "dist": 80.0
+   "dist": 83.68421052631578
   },
   "Screw_ISO4762-M3x10_RackR2": {
    "card": "screws",
@@ -819,47 +1011,7 @@
     0.0,
     -1.0
    ],
-   "dist": 80.0
-  },
-  "Screw_ISO4762-M3x6_PadL1": {
-   "card": "pad",
-   "group": "jaw",
-   "dir": [
-    -1.0,
-    0.0,
-    0.0
-   ],
-   "dist": 113.33333333333333
-  },
-  "Screw_ISO4762-M3x6_PadL2": {
-   "card": "pad",
-   "group": "jaw",
-   "dir": [
-    -1.0,
-    0.0,
-    0.0
-   ],
-   "dist": 113.33333333333333
-  },
-  "Screw_ISO4762-M3x6_PadR1": {
-   "card": "pad",
-   "group": "jaw",
-   "dir": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "dist": 113.33333333333333
-  },
-  "Screw_ISO4762-M3x6_PadR2": {
-   "card": "pad",
-   "group": "jaw",
-   "dir": [
-    1.0,
-    0.0,
-    0.0
-   ],
-   "dist": 113.33333333333333
+   "dist": 83.68421052631578
   },
   "Screw_ISO4762-M3x8_CarriageL1": {
    "card": "screws",
@@ -869,7 +1021,7 @@
     0.0,
     -1.0
    ],
-   "dist": 80.0
+   "dist": 83.68421052631578
   },
   "Screw_ISO4762-M3x8_CarriageL2": {
    "card": "screws",
@@ -879,7 +1031,7 @@
     0.0,
     -1.0
    ],
-   "dist": 80.0
+   "dist": 83.68421052631578
   },
   "Screw_ISO4762-M3x8_CarriageL3": {
    "card": "screws",
@@ -889,7 +1041,7 @@
     0.0,
     -1.0
    ],
-   "dist": 80.0
+   "dist": 83.68421052631578
   },
   "Screw_ISO4762-M3x8_CarriageL4": {
    "card": "screws",
@@ -899,7 +1051,7 @@
     0.0,
     -1.0
    ],
-   "dist": 80.0
+   "dist": 83.68421052631578
   },
   "Screw_ISO4762-M3x8_CarriageR1": {
    "card": "screws",
@@ -909,7 +1061,7 @@
     0.0,
     -1.0
    ],
-   "dist": 80.0
+   "dist": 83.68421052631578
   },
   "Screw_ISO4762-M3x8_CarriageR2": {
    "card": "screws",
@@ -919,7 +1071,7 @@
     0.0,
     -1.0
    ],
-   "dist": 80.0
+   "dist": 83.68421052631578
   },
   "Screw_ISO4762-M3x8_CarriageR3": {
    "card": "screws",
@@ -929,7 +1081,7 @@
     0.0,
     -1.0
    ],
-   "dist": 80.0
+   "dist": 83.68421052631578
   },
   "Screw_ISO4762-M3x8_CarriageR4": {
    "card": "screws",
@@ -939,7 +1091,7 @@
     0.0,
     -1.0
    ],
-   "dist": 80.0
+   "dist": 83.68421052631578
   },
   "Screw_ISO4762-M3x8_Rail1": {
    "card": "screws",
@@ -949,7 +1101,7 @@
     0.0,
     -1.0
    ],
-   "dist": 23.333333333333332
+   "dist": 22.894736842105264
   },
   "Screw_ISO4762-M3x8_Rail2": {
    "card": "screws",
@@ -959,7 +1111,7 @@
     0.0,
     -1.0
    ],
-   "dist": 23.333333333333332
+   "dist": 22.894736842105264
   },
   "Screw_ISO4762-M3x8_Rail3": {
    "card": "screws",
@@ -969,7 +1121,7 @@
     0.0,
     -1.0
    ],
-   "dist": 23.333333333333332
+   "dist": 22.894736842105264
   },
   "Screw_ISO4762-M3x8_Rail4": {
    "card": "screws",
@@ -979,7 +1131,7 @@
     0.0,
     -1.0
    ],
-   "dist": 23.333333333333332
+   "dist": 22.894736842105264
   },
   "Screw_ISO4762-M3x8_Rail5": {
    "card": "screws",
@@ -989,7 +1141,7 @@
     0.0,
     -1.0
    ],
-   "dist": 23.333333333333332
+   "dist": 22.894736842105264
   },
   "Screw_ISO4762-M4x12_Gearbox1": {
    "card": "screws",
@@ -999,7 +1151,7 @@
     0.0,
     0.0
    ],
-   "dist": 56.666666666666664
+   "dist": 60.526315789473685
   },
   "Screw_ISO4762-M4x12_Gearbox2": {
    "card": "screws",
@@ -1009,7 +1161,7 @@
     0.0,
     0.0
    ],
-   "dist": 56.666666666666664
+   "dist": 60.526315789473685
   },
   "Screw_ISO4762-M4x12_Gearbox3": {
    "card": "screws",
@@ -1019,7 +1171,7 @@
     0.0,
     0.0
    ],
-   "dist": 56.666666666666664
+   "dist": 60.526315789473685
   },
   "Screw_ISO4762-M4x12_Gearbox4": {
    "card": "screws",
@@ -1029,9 +1181,49 @@
     0.0,
     0.0
    ],
-   "dist": 56.666666666666664
+   "dist": 60.526315789473685
   },
-  "Screw_ISO4762-M4x12_Hood1": {
+  "Screw_ISO4762-M5x10_Bracket1": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 63.421052631578945
+  },
+  "Screw_ISO4762-M5x10_Bracket2": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 63.421052631578945
+  },
+  "Screw_ISO4762-M5x10_Bracket3": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 63.421052631578945
+  },
+  "Screw_ISO4762-M5x10_Bracket4": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 63.421052631578945
+  },
+  "Screw_ISO4762-M5x30_HolderL1": {
    "card": "screws",
    "group": "std",
    "dir": [
@@ -1039,9 +1231,9 @@
     0.0,
     -1.0
    ],
-   "dist": 66.66666666666666
+   "dist": 98.15789473684211
   },
-  "Screw_ISO4762-M4x12_Hood2": {
+  "Screw_ISO4762-M5x30_HolderL2": {
    "card": "screws",
    "group": "std",
    "dir": [
@@ -1049,9 +1241,9 @@
     0.0,
     -1.0
    ],
-   "dist": 66.66666666666666
+   "dist": 98.15789473684211
   },
-  "Screw_ISO4762-M4x12_Hood3": {
+  "Screw_ISO4762-M5x30_HolderR1": {
    "card": "screws",
    "group": "std",
    "dir": [
@@ -1059,9 +1251,9 @@
     0.0,
     -1.0
    ],
-   "dist": 66.66666666666666
+   "dist": 98.15789473684211
   },
-  "Screw_ISO4762-M4x12_Hood4": {
+  "Screw_ISO4762-M5x30_HolderR2": {
    "card": "screws",
    "group": "std",
    "dir": [
@@ -1069,47 +1261,97 @@
     0.0,
     -1.0
    ],
-   "dist": 66.66666666666666
+   "dist": 98.15789473684211
   },
-  "Screw_ISO4762-M4x25_HolderL1": {
+  "Screw_ISO4762-M5x6_PadL1": {
+   "card": "pad",
+   "group": "jaw",
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "dist": 112.63157894736842
+  },
+  "Screw_ISO4762-M5x6_PadL2": {
+   "card": "pad",
+   "group": "jaw",
+   "dir": [
+    -1.0,
+    0.0,
+    0.0
+   ],
+   "dist": 112.63157894736842
+  },
+  "Screw_ISO4762-M5x6_PadR1": {
+   "card": "pad",
+   "group": "jaw",
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "dist": 112.63157894736842
+  },
+  "Screw_ISO4762-M5x6_PadR2": {
+   "card": "pad",
+   "group": "jaw",
+   "dir": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "dist": 112.63157894736842
+  },
+  "Screw_ISO4762-M6x10_Flange1": {
    "card": "screws",
    "group": "std",
    "dir": [
     0.0,
     0.0,
-    -1.0
+    1.0
    ],
-   "dist": 96.66666666666667
+   "dist": 130.0
   },
-  "Screw_ISO4762-M4x25_HolderL2": {
+  "Screw_ISO4762-M6x10_Flange2": {
    "card": "screws",
    "group": "std",
    "dir": [
     0.0,
     0.0,
-    -1.0
+    1.0
    ],
-   "dist": 96.66666666666667
+   "dist": 130.0
   },
-  "Screw_ISO4762-M4x25_HolderR1": {
+  "Screw_ISO4762-M6x10_Flange3": {
    "card": "screws",
    "group": "std",
    "dir": [
     0.0,
     0.0,
-    -1.0
+    1.0
    ],
-   "dist": 96.66666666666667
+   "dist": 130.0
   },
-  "Screw_ISO4762-M4x25_HolderR2": {
+  "Screw_ISO4762-M6x10_Flange4": {
    "card": "screws",
    "group": "std",
    "dir": [
     0.0,
     0.0,
-    -1.0
+    1.0
    ],
-   "dist": 96.66666666666667
+   "dist": 130.0
+  },
+  "Seal_DIN7603-A8x12x1": {
+   "card": "screws",
+   "group": "std",
+   "dir": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "dist": 72.10526315789474
   },
   "Setscrew_ISO4029-M4x4_Pinion": {
    "card": "pinion",
@@ -1119,7 +1361,7 @@
     0.0,
     0.0
    ],
-   "dist": 40.0
+   "dist": 37.368421052631575
   },
   "Setscrew_ISO4029-M4x4_Wheel": {
    "card": "pinion",
@@ -1129,7 +1371,7 @@
     0.0,
     0.0
    ],
-   "dist": 40.0
+   "dist": 37.368421052631575
   },
   "Shim_DIN988-8x14": {
    "card": "pinion",
@@ -1139,7 +1381,7 @@
     0.0,
     1.0
    ],
-   "dist": 33.333333333333336
+   "dist": 31.578947368421055
   },
   "Slide_L": {
    "card": "slides",
@@ -1149,7 +1391,7 @@
     0.0,
     -1.0
    ],
-   "dist": 76.66666666666666
+   "dist": 80.78947368421052
   },
   "Slide_R": {
    "card": "slides",
@@ -1159,7 +1401,7 @@
     0.0,
     -1.0
    ],
-   "dist": 76.66666666666666
+   "dist": 80.78947368421052
   },
   "Thumbscrew_DIN653-M5x20_L": {
    "card": "holders",
@@ -1169,7 +1411,7 @@
     0.0,
     0.0
    ],
-   "dist": 103.33333333333333
+   "dist": 103.94736842105263
   },
   "Thumbscrew_DIN653-M5x20_R": {
    "card": "holders",
@@ -1179,7 +1421,7 @@
     0.0,
     0.0
    ],
-   "dist": 103.33333333333333
+   "dist": 103.94736842105263
   },
   "Window_Plate": {
    "card": "window",
@@ -1189,7 +1431,7 @@
     -1.0,
     0.0
    ],
-   "dist": 116.66666666666667
+   "dist": 115.52631578947368
   },
   "PartB": {
    "card": null,

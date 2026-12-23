@@ -32,7 +32,8 @@ C_PAD_SHEAR = 2 * (K_PAD_SHEAR * M_PAD_ARM) ** 0.5
 MU_PAD = GP.MU_OILY                       # NBR pad on oily PA 6, the value V2 has to justify
 SLIDE_MASS = {-1: GP.MOVING_MASS["L"], 1: GP.MOVING_MASS["R"]}   # kg per moving group (gripper_params, from the build)
 GRIPPER_MASS = GP.GRIPPER_MASS_TOTAL - sum(GP.MOVING_MASS.values())    # kg, the part of the gripper that does not move
-GRIPPER_COM = (0.0, -4.2, 76.0 - 66.0)    # mm in the gripper frame (build: 66 mm below the flange face z = 76)
+_CHK = json.load(open(os.path.join(CAD, "out", "checks.json")))["cog_from_flange_mm"]
+GRIPPER_COM = (_CHK[0], _CHK[1], GP.HOOD_TOP + GP.HOOD_SEAT + GP.ADAPTER_T + _CHK[2])    # mm in the gripper frame (build.py)
 ROBOT_LINK_MASS = [18.0, 9.0, 6.0, 3.0, 2.5, 0.8, 0.1]   # kg, rough split of the 65 kg arm; gravity compensated anyway
 COLORS = {"EN AW-6082": "0.72 0.75 0.78 1", "EN AW-7075": "0.76 0.25 0.05 1", "steel": "0.45 0.48 0.50 1",
           "vendor": "0.16 0.17 0.18 1", "NBR": "0.08 0.08 0.08 1"}

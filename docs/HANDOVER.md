@@ -1,60 +1,50 @@
 # Handover
 
-**12 Dec 2026, branch `master`, status: interim-presentation feedback (Probst) worked in; model, drawings, BOM and
-hand calculation are consistent and pushed. Final submission (22 Jan 2027) still needs the report and the items below.**
+**23 Dec 2026, branch `master`. All feedback (interim presentation, project review of 27 Nov, assignment text) is worked
+into part B; goals and checks in [`FEEDBACK_PLAN.md`](FEEDBACK_PLAN.md), checked by `uv run scripts/check_goals.py`.
+Final submission and review: 22 Jan 2027.**
 
-## Done (12 Dec)
+## State
 
-- Probst feedback, answers in `Elias/02_CAD_Body/CAD_PLAN.md` ("Review interim presentation"): fillets R3/R2 on all
-  milled parts (`core.fillet_concave`), ribs on the motor bracket, tooth chamfer 0.3 (racks in the model, pinion as a
-  drawing note), grease port DIN 908 M8x1 in the hood, thumb screw with polyamide locking patch, laser-cut cover,
-  housing stays milled (reason in CAD_PLAN).
-- Screws M5 wherever the joint allows it; exceptions with reasons in CAD_PLAN ("Screws at least M5").
-- T-jaw (`core.jaw`) instead of the V3 jaw, pad plates 2 x M5x6. Mass 3.031 kg, moving 359 / 412 g.
-- Hardness and literature: `Elias/02_CAD_Body/mark_literature.py` marks Roloff/Matek TB 20-1 and the RWE slide
-  ROE_2 sheet 51 (Berger) -> `vendor/marked/*_marked.pdf` (git-ignored, copyrighted), `literature_values.json`.
-- Drawings: centre lines (`03_Drawing/centre_lines.py`), part drawings for 13 parts (`part_export.py`,
-  `part_sheets.py` -> `part_drawings.pdf`), assembly drawing notes.
-- BOM as Excel with shop links: `Elias/02_CAD_Body/bom_xlsx.py` -> `out/bom.xlsx`.
-- Hand calculation (German, technical): `Elias/08_Handrechnung/handrechnung.py` incl. bearing life (DIN ISO 281,
-  oscillating) and pad life / service interval; same numbers as V2.
-- Cell animation in FreeCAD with cable gland -> R2 -> R1 -> cabinet: `Elias/06_Cell/cell_play.FCMacro` (tested
-  headless only, see Traps).
-- PLAN.md points 10-21 done, 22 first version.
+- **CAD:** `Elias/02_CAD_Body` builds the gripper, the parts list and the checks (mass, interference, walls, assembly
+  sequence). Changed since 12 Dec: Kendrion spring-applied brake, KHK racks, robot-grade hybrid cable, encoder support,
+  cable gland on a 45° boss.
+- **Bought parts:** shop link per position in `out/bom.xlsx`, checked by `shop_links.py`; parts without a manufacturer
+  STEP are modelled after the datasheet (`parts/`).
+- **Verification:** grip and overload safety, service life and motor temperature in `design_checks.py`; cycle, stop,
+  cable and grip in `Elias/04_Simulation`; jaw train and V4 comparison in `Elias/05_FEM`.
+- **Documents (German):** drawings `Elias/03_Drawing/*.pdf`, hand calculation `Elias/08_Handrechnung/handrechnung.pdf`,
+  report `shared/report/Projektbericht_Gruppe10.pdf`, ZIP by `scripts/pack_submission.py`.
 
-## Open (ordered)
+## Open
 
-- [ ] Run `Elias/06_Cell/cell_play.FCMacro` in the FreeCAD GUI once and check the dock (only tested headless).
-- [ ] Rerun the MuJoCo results with the new moving masses (+4 g per jaw): `Elias/04_Simulation` (validate_grip,
-      e4_cycle, robustness on the Razer Blade).
-- [ ] Report PDF and `shared/submission/` (documentation = 10 points) - still missing.
-- [ ] Older review items from 27 Nov still open: `drive_margin.py` F_NEED lift case, one acceptance table for the
-      safety factors (S = 2 source; vertical e-stop S 1.10), stale numbers in READMEs/PLAN/`cad/params.py`, FEM
-      wording (holder 6082 T6, calibrated spreading), validation notebook 0.3 vs 0.4 s, reproducibility
-      (`pyproject.toml` deps, results in git-ignored `out/`), cell safety (ISO 12100/13849/13857), service life of
-      the bevel pair and the rail carriages, brake claims.
-- [ ] Raise with Viktoriia (do not edit her files): V2 rates the racks as C45 normalised (now induction hardened in
-      the BOM, V2 stays conservative); V2/V4 refer to the V3 jaw, the model now uses the T-jaw.
-- [ ] 3D-print version (only if wanted): M5 holes to heat-set insert size (about d 6.4) or through bolts + nuts.
+- [ ] Both authors read the report; the parts on concept, sizing and jaws summarise Viktoriia's notebooks.
+- [ ] Upload the ZIP to Moodle (not done by any script).
+- [ ] V5: printed jaw and friction test, if it is carried out.
+- [ ] Commissioning, outside this virtual project: confirm the path in RobotStudio, measure the position of the R2
+      connector and the bending stiffness of the cable, confirm the pad service interval.
 
-## Traps and assumptions
+## Order after a CAD change
 
-- `fc.sh` does not exist on the Alienware. Headless FreeCAD:
-  `FC_SCRIPT=<abs path to script> freecadcmd scripts/fcrun.py` (sets `sys.argv[0]`, which `build.py` and the E3
-  scripts use for their paths). FreeCAD 1.1: `%LOCALAPPDATA%\Programs\FreeCAD 1.1\bin\freecadcmd.exe`.
-- The FreeCAD MCP server stopped answering (addon 0.1.27 vs freecad-mcp 0.1.33); GUI work by running macros by hand.
-- Order after any CAD change: `build.py` -> `03_Drawing/drawing_export.py`, `centre_lines.py`, `part_export.py`
-  (all freecadcmd) -> `drawing_sheet.py`, `part_sheets.py`, `02_CAD_Body/bom_xlsx.py`, `cost_estimate.py`.
-- `cost_estimate.py` maps prices by BOM position number: check it after parts are added or renamed.
-- Viktoriia's notebooks, slides and folder are never edited by us; repo texts name the jaw neutrally ("T-jaw").
-- Virtual design only: no supplier queries; datasheet gaps are assumptions. Pad service interval 12 months is an
-  assumption to confirm in V5.
-- Deck: no PowerPoint changes unless Elias asks (slide 8 still says "plunger" for the jaw retention).
+`FreeCAD`: scripts run headless with `FC_SCRIPT=<absolute path> freecadcmd scripts/fcrun.py` (FreeCAD 26.3; `fcrun.py` sets
+`sys.argv[0]`, which the scripts use for their paths).
 
-## Continue
+1. `Elias/02_CAD_Body/build.py` (FreeCAD)
+2. `Elias/03_Drawing/drawing_export.py`, `centre_lines.py`, `part_export.py` (FreeCAD), then `drawing_sheet.py`,
+   `part_sheets.py`
+3. `Elias/02_CAD_Body/bom_xlsx.py`, `cost_estimate.py`, `shop_links.py`
+4. `Elias/04_Simulation/build_model.py`, then `e4_cycle.py`, `clearance.py`, `e_stop.py`, `stop_clearance.py`,
+   `validate_grip.py`, `cable.py`
+5. `Elias/05_FEM/export_train.py` (FreeCAD), then `fem_train.py 2.0`, `v4_check.py`, `convergence.py`, `tilt_check.py`
+6. `Elias/02_CAD_Body/design_checks.py`, `drive_margin.py`
+7. `scripts/notebook_pdf.py` for the hand calculation, `shared/report/build_report.py`, `scripts/freeze_results.py`,
+   `scripts/pack_submission.py`, `scripts/check_goals.py`
 
-```sh
-cd Elias/02_CAD_Body && FC_SCRIPT=$PWD/build.py freecadcmd ../../scripts/fcrun.py   # rebuild model + BOM
-uv run bom_xlsx.py                                                                   # Excel BOM with links
-cd ../08_Handrechnung && marimo edit handrechnung.py                                 # hand calculation
-```
+## Traps
+
+- `v4_check.py` depends on the clamp height of the holder: after a change of `HOLDER_Z_LOW` the FEM has to be rerun,
+  otherwise V4 is compared with the old clamp.
+- `cost_estimate.py` maps prices by parts list position: check it after parts are added or renamed.
+- Some shops refuse scripted requests; those links are marked `blocked` and have to be opened in a browser.
+- Virtual design only: no supplier queries, datasheet gaps are marked assumptions.
+- `Viktoriia/` and the slides are only changed by their author.

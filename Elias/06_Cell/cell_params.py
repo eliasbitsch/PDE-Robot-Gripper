@@ -25,7 +25,7 @@ ROBOTS = {
 ROBOT_NAME = "IRB1300-7/1.4"
 ROBOT = ROBOTS[ROBOT_NAME]
 
-# Cell layout (Angabe Abb. 1, placement study sim/aufstellung.py)
+# Cell layout (Angabe Abb. 1, placement study 01_Robot/robot_selection.py)
 BASE = (-100.0, 0.0, 500.0)          # pedestal 500 mm, 100 mm towards the workpiece carrier
 X_PICK, H_PICK = 900.0, 1000.0       # buffer belt
 X_PLACE, H_PLACE, DY_CHAIN = -900.0, 1300.0, 300.0   # workpiece carrier on two chains

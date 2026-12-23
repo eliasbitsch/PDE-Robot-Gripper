@@ -36,12 +36,14 @@ def analytic(force=J.P.F_JAW_MAX):
 
 
 def load():
-    return json.load(open(PATH)) if os.path.exists(PATH) else {}
+    """Stored FEM runs; runs with another holder edge (clamp of the beam) belong to an older geometry and are dropped."""
+    st = json.load(open(PATH)) if os.path.exists(PATH) else {}
+    return {k: v for k, v in st.items() if v.get("z_holder") == J.Z_HOLDER}
 
 
 def run_size(lc, store=None):
     store = load() if store is None else store
-    row = {}
+    row = {"z_holder": J.Z_HOLDER}
     for sup, clamp in (("standard", False), ("rigid", True), ("section", "section")):
         r = J.run(lc, base=f"v4_{sup}_{lc:g}".replace(".", "_"), clamp=clamp)
         row[sup] = dict(elements=r["elements"], ux=r["ux_load"] * 1000, szz=r["szz_check"], vm_peak=r["vm_peak"],
@@ -65,7 +67,7 @@ def compare(store=None, an=None):
     dev = lambda a, f: (a - f) / f * 100
     # criterion rows compare the same boundary condition; info rows do not (the support compliance is not in V4)
     rows = [("bending stress z = -53.5 [MPa]", an["sigma_check"], abs(fine["standard"]["szz"]), True),   # outer face in compression
-            ("deflection, beam (a+b) vs FEM clamped section at z = -47 [µm]", an["w_rigid"], fine["section"]["ux"], True),
+            ("deflection, beam (a+b) vs FEM clamped section at the holder edge [µm]", an["w_rigid"], fine["section"]["ux"], True),
             ("deflection, beam + Weber clamp (a+b+c) vs FEM rigid holder face [µm]", an["w_elastic"], fine["rigid"]["ux"], True),
             ("info: beam + Weber vs FEM standard support (dowels, face slides) [µm]", an["w_elastic"], fine["standard"]["ux"], False)]
     return [dict(quantity=q, analytic=a, fem=f, dev=dev(a, f), ok=abs(dev(a, f)) <= TOL, criterion=c) for q, a, f, c in rows]
@@ -78,6 +80,8 @@ if __name__ == "__main__":
         if f"{lc:g}" not in st:
             st = run_size(lc, st)
             print(lc, st[f"{lc:g}"], flush=True)
-    for r in compare(st):
+    an = analytic()
+    json.dump({k: v for k, v in an.items() if k != "fem_used_by_v4"}, open(os.path.join(HERE, "v4_analytic.json"), "w"), indent=1)
+    for r in compare(st, an):
         print(f"{r['quantity']:70s} V4 {r['analytic']:7.2f}  FEM {r['fem']:7.2f}  {r['dev']:+6.2f} %  "
               f"{('ok' if r['ok'] else 'NO') if r['criterion'] else 'info'}")

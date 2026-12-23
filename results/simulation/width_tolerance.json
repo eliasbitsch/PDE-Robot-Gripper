@@ -1,0 +1,222 @@
+[
+ {
+  "width_mm": -2.0,
+  "offset_mm": 0.0,
+  "f_left": 0.0,
+  "f_right": 0.9430099725723267,
+  "t_grip": null,
+  "util_max": 0.5890807896852492,
+  "held": false,
+  "dropped": false
+ },
+ {
+  "width_mm": -2.0,
+  "offset_mm": 5.0,
+  "f_left": 0.0,
+  "f_right": 3.4923582077026367,
+  "t_grip": null,
+  "util_max": 0.5191354393959046,
+  "held": false,
+  "dropped": false
+ },
+ {
+  "width_mm": -1.5,
+  "offset_mm": 0.0,
+  "f_left": 16.07772445678711,
+  "f_right": 11.685806274414062,
+  "t_grip": null,
+  "util_max": 0.5184889256954194,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": -1.5,
+  "offset_mm": 5.0,
+  "f_left": 16.089710235595703,
+  "f_right": 11.994355201721191,
+  "t_grip": null,
+  "util_max": 0.518485951423645,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": -1.25,
+  "offset_mm": 0.0,
+  "f_left": 27.398496627807617,
+  "f_right": 23.840091705322266,
+  "t_grip": null,
+  "util_max": 0.51821608543396,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": -1.25,
+  "offset_mm": 5.0,
+  "f_left": 27.492996215820312,
+  "f_right": 23.465471267700195,
+  "t_grip": null,
+  "util_max": 0.5182571947574616,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": -1.0,
+  "offset_mm": 0.0,
+  "f_left": 38.30458068847656,
+  "f_right": 36.389404296875,
+  "t_grip": null,
+  "util_max": 0.5180590987205504,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": -1.0,
+  "offset_mm": 5.0,
+  "f_left": 37.9296875,
+  "f_right": 36.74345016479492,
+  "t_grip": null,
+  "util_max": 0.5179409742355348,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": -0.75,
+  "offset_mm": 0.0,
+  "f_left": 45.11639404296875,
+  "f_right": 44.821571350097656,
+  "t_grip": 0.395,
+  "util_max": 0.5180567979812623,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": -0.75,
+  "offset_mm": 5.0,
+  "f_left": 45.15620040893555,
+  "f_right": 44.78916549682617,
+  "t_grip": 0.395,
+  "util_max": 0.5182542145252228,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": -0.5,
+  "offset_mm": 0.0,
+  "f_left": 44.460933685302734,
+  "f_right": 44.67754364013672,
+  "t_grip": 0.39,
+  "util_max": 0.5181795179843902,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": -0.5,
+  "offset_mm": 5.0,
+  "f_left": 44.402992248535156,
+  "f_right": 44.74504089355469,
+  "t_grip": 0.39,
+  "util_max": 0.517980021238327,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": -0.3,
+  "offset_mm": 0.0,
+  "f_left": 44.31584167480469,
+  "f_right": 44.701839447021484,
+  "t_grip": 0.385,
+  "util_max": 0.5181480467319488,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": -0.3,
+  "offset_mm": 5.0,
+  "f_left": 44.24308776855469,
+  "f_right": 44.78648376464844,
+  "t_grip": 0.385,
+  "util_max": 0.5182157933712006,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": 0.0,
+  "offset_mm": 0.0,
+  "f_left": 44.415531158447266,
+  "f_right": 44.54568862915039,
+  "t_grip": 0.375,
+  "util_max": 0.5182244777679444,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": 0.0,
+  "offset_mm": 5.0,
+  "f_left": 44.065330505371094,
+  "f_right": 44.91695785522461,
+  "t_grip": 0.375,
+  "util_max": 0.5181107580661773,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": 0.3,
+  "offset_mm": 0.0,
+  "f_left": 44.46489715576172,
+  "f_right": 44.51475524902344,
+  "t_grip": 0.37,
+  "util_max": 0.5181491672992706,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": 0.3,
+  "offset_mm": 5.0,
+  "f_left": 44.34355163574219,
+  "f_right": 44.69674301147461,
+  "t_grip": 0.37,
+  "util_max": 0.5181358098983765,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": 0.5,
+  "offset_mm": 0.0,
+  "f_left": 44.478492736816406,
+  "f_right": 44.46778869628906,
+  "t_grip": 0.365,
+  "util_max": 0.5181693673133849,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": 0.5,
+  "offset_mm": 5.0,
+  "f_left": 44.277671813964844,
+  "f_right": 44.68695831298828,
+  "t_grip": 0.365,
+  "util_max": 0.5179465115070343,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": 1.0,
+  "offset_mm": 0.0,
+  "f_left": 44.476566314697266,
+  "f_right": 44.488548278808594,
+  "t_grip": 0.35000000000000003,
+  "util_max": 0.5179743230342866,
+  "held": true,
+  "dropped": false
+ },
+ {
+  "width_mm": 1.0,
+  "offset_mm": 5.0,
+  "f_left": 44.37247848510742,
+  "f_right": 44.605674743652344,
+  "t_grip": 0.35000000000000003,
+  "util_max": 0.5181772589683532,
+  "held": true,
+  "dropped": false
+ }
+]

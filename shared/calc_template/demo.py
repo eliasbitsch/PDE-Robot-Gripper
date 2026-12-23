@@ -69,7 +69,7 @@ def _(mo):
     mo.md(r"""
     ## 2. Formulas in LaTeX
 
-    Gripping force with friction (VDI 2860):
+    Gripping force with friction:
 
     $$F_\mathrm{G} = \frac{S \cdot m \cdot (g + a)}{n \cdot \mu}$$
 

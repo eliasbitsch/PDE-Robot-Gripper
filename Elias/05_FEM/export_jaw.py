@@ -1,8 +1,8 @@
-"""Export the right jaw (side = +1) as STEP for the FEM. Run with FreeCAD: fc.sh export_jaw.py"""
+"""Export the right jaw (side = +1) as STEP for the FEM. Run with FreeCAD: scripts/fcrun.py export_jaw.py"""
 import os
 import sys
 
-HERE = os.path.dirname(os.path.abspath(sys.argv[0]))   # fc.sh passes the script path, no __file__
+HERE = os.path.dirname(os.path.abspath(sys.argv[0]))   # scripts/fcrun.py passes the script path, no __file__
 sys.path.insert(0, os.path.join(HERE, "..", "02_CAD_Body"))
 import parts.core as C  # noqa: E402
 

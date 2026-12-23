@@ -22,7 +22,7 @@ OUT = os.path.join(HERE, "out", "parts")
 V = App.Vector
 VIEWS = {"front": V(0, -1, 0), "top": V(0, 0, 1), "left": V(-1, 0, 0), "iso": V(1, -1, 1)}
 PARTS = ["Housing", "Cover", "Hood", "Bracket", "Slide_L", "Slide_R", "Holder_R", "Jaw_R", "Adapter_ISO9409", "Pinion_Shaft",
-         "Window_Plate", "Bevel_Wheel", "Bevel_Pinion"]
+         "Window_Plate", "Bevel_Wheel", "Bevel_Pinion", "Brake_Adapter", "Encoder_Support"]
 DEFL = 0.05
 
 
@@ -140,6 +140,74 @@ def outer_diameters(s):
     return sorted(out, key=lambda r: (r[1], r[2]))
 
 
+def bosses(s):
+    """Round outer features (bosses, spigots): diameter, centre and length along their axis."""
+    out = []
+    for f in s.Faces:
+        su = f.Surface
+        if not isinstance(su, Part.Cylinder):
+            continue
+        u0, u1, v0, v1 = f.ParameterRange
+        p, n = f.valueAt((u0 + u1) / 2, (v0 + v1) / 2), f.normalAt((u0 + u1) / 2, (v0 + v1) / 2)
+        a, c = V(su.Axis).normalize(), V(su.Center)
+        if u1 - u0 < math.pi - 0.01 or (c + a * (p - c).dot(a) - p).dot(n) > 0:
+            continue
+        ts = [(v.Point - c).dot(a) for v in f.Vertexes]
+        e0, e1 = c + a * min(ts), c + a * max(ts)
+        out.append(dict(d=round(2 * su.Radius, 2), p0=[round(q, 2) for q in e0], p1=[round(q, 2) for q in e1]))
+    return sorted(out, key=lambda r: -r["d"])
+
+
+def planes(s):
+    """Faces square to an axis: axis, position and extent on the other two axes. Round faces (hole floors, shoulders)
+    are left out, the hole table gives their depth."""
+    out = {}
+    for f in s.Faces:
+        if not isinstance(f.Surface, Part.Plane):
+            continue
+        n = f.normalAt(0, 0)
+        ax = max(range(3), key=lambda i: abs(n[i]))
+        if abs(n[ax]) < 1 - 1e-6 or all(isinstance(e.Curve, Part.Circle) and e.isClosed() for e in f.Edges):
+            continue
+        b = f.BoundBox
+        lo, hi = (b.XMin, b.YMin, b.ZMin), (b.XMax, b.YMax, b.ZMax)
+        key = ("xyz"[ax], round(lo[ax], 2))
+        ext = [[lo[i], hi[i]] for i in range(3)]
+        if key in out:
+            ext = [[min(a[0], c[0]), max(a[1], c[1])] for a, c in zip(ext, out[key])]
+        out[key] = ext
+    return [dict(axis=k[0], pos=k[1], ext=[[round(v, 2) for v in e] for e in x]) for k, x in sorted(out.items())]
+
+
+def radii(s):
+    """Fillets and rounded corners (cylinder or torus faces below half a turn): radius -> number of faces."""
+    out = {}
+    for f in s.Faces:
+        su = f.Surface
+        r = su.Radius if isinstance(su, Part.Cylinder) else su.MinorRadius if isinstance(su, Part.Toroid) else None
+        u0, u1, _, _ = f.ParameterRange
+        if r and (isinstance(su, Part.Toroid) or u1 - u0 < math.pi - 0.01):
+            out[round(r, 2)] = out.get(round(r, 2), 0) + 1
+    return sorted(out.items())
+
+
+def chamfers(s):
+    """Narrow plane faces at 45 deg to two axes: leg length -> number of faces."""
+    out = {}
+    for f in s.Faces:
+        if not isinstance(f.Surface, Part.Plane):
+            continue
+        n = sorted(abs(c) for c in f.normalAt(0, 0))
+        if n[0] > 1e-3 or abs(n[1] - n[2]) > 1e-3:
+            continue
+        b = f.BoundBox
+        nn = f.normalAt(0, 0)
+        leg = min(d for d, c in zip((b.XLength, b.YLength, b.ZLength), nn) if abs(c) > 0.1)
+        if leg < 4:
+            out[round(leg, 2)] = out.get(round(leg, 2), 0) + 1
+    return sorted(out.items())
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     doc = App.openDocument(os.path.join(CAD, "out", "gripper.FCStd"))
@@ -154,7 +222,8 @@ def main():
         s.translate(V(-bb.XMin, -bb.YMin, -bb.ZMin))
         bb = s.BoundBox
         res = dict(name=name, material=getattr(o, "Material", ""), bbox=[bb.XLength, bb.YLength, bb.ZLength],
-                   volume=s.Volume, views={}, holes=holes(s), outer=outer_diameters(s))
+                   volume=s.Volume, views={}, holes=holes(s), outer=outer_diameters(s),
+                   bosses=bosses(s), planes=planes(s), radii=radii(s), chamfers=chamfers(s))
         for vn, d in VIEWS.items():
             r = TechDraw.projectEx(s, d)
             res["views"][vn] = dict(dir=[d.x, d.y, d.z], M=affine(d), visible=poly(r[0]) + poly(r[3]),
