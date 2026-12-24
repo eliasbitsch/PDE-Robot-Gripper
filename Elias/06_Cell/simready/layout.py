@@ -15,7 +15,6 @@ sys.path.insert(0, os.path.join(HERE, ".."))
 import cell_params as CP  # noqa: E402
 
 MM = 0.001
-DOOR_X = (-0.35, 1.05)          # door bay on the operator side, m
 CAB_X = -0.75                   # switch cabinet next to the door, outside the fence
 
 
@@ -43,24 +42,8 @@ def placements():
     if manifest("flat_belt"):
         s = np.array([(CP.BELT_X[1] - CP.BELT_X[0]) * MM / 2.0, CP.BELT_W * MM / 0.9, CP.H_PICK * MM / 1.781])
         out.append(("flat_belt", s, np.array([CP.BELT_X[0] * MM, 0.0, 0.0]), 0.0))
-    # fence (Abb. 1: 2100 high, inner faces y = +-Y_FENCE): mesh panels wire_machineGuard_a03 (1.3 m, post at its +x
-    # end) cut to the bays, on the operator side (-y) the door wire_machineGuard_a01 (1.4 m, with the guard locking
-    # box) next to the switch cabinet; the ends are closed by the machine and the buffer housing (cell_parts.py)
-    sz = CP.H_FENCE * MM / 1.7
-    yf = (CP.Y_FENCE * MM + 0.075)
-    xa, xb = CP.X_FENCE[0] * MM, CP.X_FENCE[1] * MM
-    if manifest("wire_machineGuard_a03"):
-        def bay(x0, x1, y):
-            sx = (x1 - x0) / 1.3
-            out.append(("wire_machineGuard_a03", np.array([sx, 1.0, sz]), np.array([x1 - sx * 0.075, y, 0.0]), 0.0))
-        xm = 0.5 * (xa + xb)
-        bay(xa, xm, yf)
-        bay(xm, xb, yf)
-        bay(xa, DOOR_X[0], -yf)
-    if manifest("wire_machineGuard_a01"):
-        out.append(("wire_machineGuard_a01", np.array([(DOOR_X[1] - DOOR_X[0]) / 1.396, 1.0, sz]),
-                    np.array([0.5 * (DOOR_X[0] + DOOR_X[1]), -yf, 0.0]), 0.0))
-    for own in ("machine", "buffer_housing", "chain_conveyors", "fence_fill"):
+    # own parts in world coordinates (cell_parts.py); the guards stand on the fence boxes of Abb. 1
+    for own in ("machine", "buffer_housing", "chain_conveyors", "guards"):
         if manifest(own):
             out.append((own, np.ones(3), np.zeros(3), 0.0))
     # hall floor, top face at z = 0

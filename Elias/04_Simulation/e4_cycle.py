@@ -131,6 +131,7 @@ def run_chain(m, d, side, chain, carrier, suffix):
     print(f"closest unexpected: {worst['obstacle']} {worst['min_mm']:.1f} mm in '{worst['segment']}'")
     print("axis margin min [deg]:", np.round(margin.min(axis=0), 1), " speed use max:", np.round(speed_use.max(axis=0), 2))
     plots(t, dist, seg, names, margin, speed_use, t_cycle, suffix, chain)
+    plots(t, dist, seg, names, None, None, t_cycle, suffix, chain, de=True)
     return out
 
 
@@ -143,14 +144,20 @@ def main():
     return out
 
 
-def plots(t, dist, seg, names, margin, speed_use, t_cycle, suffix="", chain="chain_2"):
+OBSTACLE_DE = dict(fence_left="Zaun links", fence_right="Zaun rechts", plant="Produktionsanlage", belt="Pufferband", chain_1="Kette 1", chain_2="Kette 2",
+                   carrier="Werkstückträger Kette 2", carrier_1="Werkstückträger Kette 1", pedestal="Sockel", floor="Boden")
+SEGMENT_DE = ["Greifen", "Anheben", "Transfer (beladen)", "Absenken", "Öffnen", "Anheben (leer)", "Rückfahrt (leer)", "Absenken"]
+
+
+def plots(t, dist, seg, names, margin, speed_use, t_cycle, suffix="", chain="chain_2", de=False):
+    """de: German labels, for the report. Without margin only the clearance diagram."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
     cols = plt.cm.tab10(np.linspace(0, 1, 10))
 
     def shade(ax):
-        for k, n in enumerate(names):
+        for k, n in enumerate(SEGMENT_DE if de else names):
             w = np.where(seg == k)[0]
             if len(w):
                 ax.axvspan(t[w[0]], t[w[-1]] + DT, color="0.92" if k % 2 else "white", zorder=0)
@@ -162,15 +169,18 @@ def plots(t, dist, seg, names, margin, speed_use, t_cycle, suffix="", chain="cha
     fig, ax = plt.subplots(figsize=(11, 4.2))
     shade(ax)
     for j, (o, v) in enumerate(dist.items()):
-        ax.plot(t, v, color=cols[j % 10], lw=1.4, label=o)
+        ax.plot(t, v, color=cols[j % 10], lw=1.4, label=OBSTACLE_DE[o] if de else o)
     ax.axhline(0, color="k", lw=0.8)
     ax.set_ylim(-20, 520)
-    ax.set_xlabel("t in the cycle [s]   (dashed: 5 s cycle)")
-    ax.set_ylabel("smallest distance robot + gripper [mm]")
+    ax.set_xlabel("Zeit im Zyklus [s]   (gestrichelt: Taktzeit 5 s)" if de else "t in the cycle [s]   (dashed: 5 s cycle)")
+    ax.set_ylabel("kleinster Abstand Roboter + Greifer [mm]" if de else "smallest distance robot + gripper [mm]")
     ax.legend(ncol=5, fontsize=7.5, frameon=False, loc="upper left", bbox_to_anchor=(0, -0.16))
+    ax.set_title(f"Ablage auf Kette {chain[-1]}" if de else f"place on {chain.replace('_', ' ')}", fontsize=9, loc="right")
     fig.tight_layout()
-    ax.set_title(f"place on {chain.replace('_', ' ')}", fontsize=9, loc="right")
-    fig.savefig(os.path.join(HERE, "figures", f"e4_clearance{suffix}.png"), dpi=130)
+    fig.savefig(os.path.join(HERE, "figures", f"e4_clearance{suffix}{'_de' if de else ''}.png"), dpi=130)
+    plt.close(fig)
+    if margin is None:
+        return
 
     fig, ax = plt.subplots(2, 1, figsize=(11, 5.2), sharex=True)
     for a in ax:

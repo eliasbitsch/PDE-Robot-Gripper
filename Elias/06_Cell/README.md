@@ -15,6 +15,8 @@ Kinematics and layout in `cell_params.py`, shared with MuJoCo (`04_Simulation`).
 
 ![supply cable at the pick](figures/cell_cable.png)
 
+![enclosure with clear solid panels and top cover, MuJoCo model](figures/cell_guards.png)
+
 Interfaces shown in `cell_play.FCMacro`:
 - hybrid cable (motor, brake, encoder, OD 9.1 mm) from the gripper's cable gland (Lapp SKINTOP ST-M 16x1.5) to the
   customer connector **R2 on the tubular** of the arm (position assumed), 660 mm free length; its shape in every frame is the

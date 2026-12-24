@@ -1,6 +1,6 @@
 """Own visual parts of the cell around the robot, in world coordinates (m), same layout as usd2obj.py.
 
-python cell_parts.py   ->  obj/machine, obj/buffer_housing, obj/chain_conveyors, obj/fence_fill
+python cell_parts.py   ->  obj/machine, obj/buffer_housing, obj/chain_conveyors, obj/guards
 
 machine: CNC machining centre (finishes slot and bore of part B) that closes the enclosure on the place side and
          takes the two workpiece carrier chains through two inlets; operator side (-y) with sliding door, window,
@@ -8,7 +8,7 @@ machine: CNC machining centre (finishes slot and bore of part B) that closes the
 buffer_housing: buffer line housing that closes the pick side; the belt leaves it through a tunnel opening sized
          after ISO 13857 (no reach to the robot), lid window over the queued parts.
 chain_conveyors: two rigid chain conveyors as in Abb. 1 (top run into the machine, return underneath, end sprocket).
-fence_fill: mesh panels between the buffer housing and the side fences and above the housing.
+guards: solid guards of clear polycarbonate on both sides, around the buffer housing and on top, door with guard locking.
 Collisions stay with the boxes of cell_params / build_model.
 """
 import json
@@ -27,6 +27,7 @@ from derived import OBJ, box, font, noisy  # noqa: E402
 MM = 0.001
 GREY, ANTH, BLACK = [0.80, 0.81, 0.79], [0.20, 0.21, 0.23], [0.03, 0.03, 0.03]
 ALU, GLASS = [0.70, 0.72, 0.74], [0.55, 0.70, 0.80, 0.28]
+PANE = [0.62, 0.78, 0.86, 0.13]                               # clear polycarbonate
 # chain loop (Abb. 1): sprocket at the robot-side end, carriers fixed to the chain, top run into the machine
 SPROCKET_R = 0.15
 X_WHEEL = (CP.X_PLACE + CP.CARRIER[0] / 2) * MM
@@ -279,35 +280,66 @@ def chain_conveyors():
     emit("chain_conveyors", g)
 
 
-def mesh_panel(g, x0, x1, y, z0, z1, axis=0, pitch=0.05):
-    """Black mesh panel (frame 30 mm, wires 3 mm) in a vertical plane: along x at y (axis 0) or along y at x (axis 1)."""
-    def b(a0, a1, c0, c1, th=0.015):
-        if axis == 0:
-            return box((a0, y - th, c0), (a1, y + th, c1))
-        return box((y - th, a0, c0), (y + th, a1, c1))
-    f = 0.03
-    g["black"][1] += [b(x0, x1, z0, z0 + f), b(x0, x1, z1 - f, z1), b(x0, x0 + f, z0, z1), b(x1 - f, x1, z0, z1)]
-    for a in np.arange(x0 + pitch, x1 - f, pitch):
-        g["black"][1].append(b(a - 0.0015, a + 0.0015, z0, z1, 0.004))
-    for c in np.arange(z0 + pitch, z1 - f, pitch):
-        g["black"][1].append(b(x0, x1, c - 0.0015, c + 0.0015, 0.004))
+def guards():
+    """Solid guards (06_Cell/CELL_SAFETY.md): clear polycarbonate panes in frames on both sides, beside and above the
+    buffer housing, and as top cover. Inner faces at y = +-Y_FENCE like the collision boxes. Door on the operator side."""
+    g = {"yellow": [[0.84, 0.47, 0.0], []], "black": [BLACK, []], "alu": [ALU, []], "red": [[0.75, 0.05, 0.05], []],
+         "pane": [PANE, []], "cover": [PANE, []]}
+    xa, xb, H = X_MACHINE, X_BUFFER, CP.H_FENCE * MM
+    y0, y1 = CP.Y_FENCE * MM, (CP.Y_FENCE + CP.T_FENCE) * MM
+    p, r = 0.04, 0.03                                        # post width, frame width of a pane
 
+    def pane(mat, lo, hi, n):
+        """Framed pane filling the box lo ... hi, plate 8 mm thick in the middle of axis n."""
+        lo, hi = np.array(lo, float), np.array(hi, float)
+        a, b = [k for k in range(3) if k != n]
+        for k, o in ((a, b), (b, a)):
+            for end in (0, 1):
+                l, h = lo.copy(), hi.copy()
+                l[k], h[k] = (lo[k], lo[k] + r) if end == 0 else (hi[k] - r, hi[k])
+                if k == b:                                   # no overlap in the corners
+                    l[o] += r
+                    h[o] -= r
+                l[n] += 0.005
+                h[n] -= 0.005
+                g["black"][1].append(box(l, h))
+        c = 0.5 * (lo[n] + hi[n])
+        lo[[a, b]] += r
+        hi[[a, b]] -= r
+        lo[n], hi[n] = c - 0.004, c + 0.004
+        g[mat][1].append(box(lo, hi))
 
-def fence_fill():
-    g = {"black": [BLACK, []], "yellow": [[0.84, 0.47, 0.0], []]}
-    xf, Y, Hf = X_BUFFER + 0.0, (CP.Y_FENCE + 75) * MM, CP.H_FENCE * MM
-    for s in (-1, 1):                                        # beside the buffer housing
-        a, b_ = sorted((s * 0.43, s * Y))                     # panels start at the post faces, not inside the posts
-        mesh_panel(g, a, b_, xf - 0.02, 0.1, Hf, axis=1)
-        # no post at s * Y: the fence bay mesh ends in its own post there, two posts in one place z-fight
-        g["yellow"][1].append(box((xf - 0.08, s * Y - 0.06, 0), (xf + 0.04, s * Y + 0.06, 0.008)))
-        g["yellow"][1].append(box((xf - 0.05, s * 0.4 - 0.03, 0), (xf + 0.01, s * 0.4 + 0.03, Hf)))
-    mesh_panel(g, -0.37, 0.37, xf - 0.02, 1.53, Hf, axis=1)  # above the housing, between the posts
-    emit("fence_fill", g)
+    xm = 0.5 * (xa + xb)
+    door = (-0.35, xb - p)
+    for s, posts in ((1, (xa, xm - p / 2, xb - p)), (-1, (xa, door[0] - p, xb - p))):
+        lo_y, hi_y = sorted((s * y0, s * y1))
+        for x in posts:
+            g["yellow"][1].append(box((x, lo_y, 0), (x + p, hi_y, H)))
+        for x, xn in zip(posts[:-1], posts[1:]):
+            pane("pane", (x + p, lo_y, 0.01), (xn, hi_y, H), 1)
+    # door: hinges, handle, guard locking with its actuator on the post
+    ho = -y1
+    for z in (0.35, 1.05, 1.75):
+        g["alu"][1].append(box((door[1] - 0.03, ho - 0.012, z), (door[1] + 0.03, ho, z + 0.09)))
+    g["black"][1].append(box((door[0] + 0.005, ho - 0.05, 0.95), (door[0] + 0.025, ho - 0.035, 1.2)))
+    g["black"][1] += [box((door[0] + 0.005, ho - 0.035, z), (door[0] + 0.025, ho, z + 0.02)) for z in (0.95, 1.18)]
+    g["red"][1].append(box((door[0] - 0.04, ho - 0.045, 1.3), (door[0] - 0.002, ho, 1.48)))
+    g["yellow"][1].append(box((door[0] + 0.002, ho - 0.035, 1.34), (door[0] + 0.04, ho, 1.44)))
+    # pick side: posts at the buffer housing, panes beside and above it
+    for s in (-1, 1):
+        lo_y, hi_y = sorted((s * 0.41, s * 0.45))
+        g["yellow"][1].append(box((xb - p, lo_y, 0), (xb, hi_y, H)))
+        a, b = sorted((s * 0.45, s * y0))
+        pane("pane", (xb - p, a, 0.01), (xb, b, H), 0)
+    pane("pane", (xb - p, -0.41, 1.5), (xb, 0.41, H), 0)
+    # top cover on the posts, two panes
+    for x, xn in ((xa, xm), (xm, xb)):
+        pane("cover", (x, -y1, H), (xn, y1, H + 0.04), 2)
+    emit("guards", g)
 
 
 if __name__ == "__main__":
     machine()
     buffer_housing()
     chain_conveyors()
-    fence_fill()
+    guards()

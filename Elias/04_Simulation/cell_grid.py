@@ -92,7 +92,7 @@ def legend(dr, F1, F2, seat_max, mid_dev):
 
 def main(nx=10, ny=10):
     rec = record(T0 + DUR + PHASE + 0.5)
-    m, d = C.build(os.path.join(S.B.OUT, "cell.xml"), cut=0, film=True)
+    m, d = C.build(os.path.join(S.B.OUT, "cell.xml"), film=True)
     look(m)
     mujoco.mj_kinematics(m, d)                                # light directions reach the scene through data
     ext = m.stat.extent

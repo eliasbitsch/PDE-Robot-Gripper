@@ -127,7 +127,7 @@ def carrier_pose(s):
     return np.array([CPT.X_WHEEL - u, CPT.Z_WHEEL - RC]), math.pi
 
 
-def build(m0_path, cut=+1, film=False):
+def build(m0_path, film=False):
     spec = mujoco.MjSpec.from_file(m0_path)
     if film:                       # stage look: black surround, spots on the cell instead of the sun
         for tx in spec.textures:
@@ -167,13 +167,6 @@ def build(m0_path, cut=+1, film=False):
     m = spec.compile()
     for n in ("carrier", "carrier_1"):
         m.geom_rgba[m.geom(n).id, 3] = 0.0
-    # fence bays on the camera side (cut = sign of y) see-through, as a cut-away
-    from simready import layout as SR
-    for k, (asset, _, o, _) in enumerate(SR.placements()):
-        if asset.startswith("wire_machineGuard") and o[1] * cut > 0:
-            for g in range(m.ngeom):
-                if m.geom_type[g] == mujoco.mjtGeom.mjGEOM_MESH and m.mesh(m.geom_dataid[g]).name.startswith(f"sr{k}_"):
-                    m.geom_rgba[g, 3] = min(m.geom_rgba[g, 3], 0.18)
     return m, mujoco.MjData(m)
 
 
@@ -193,16 +186,14 @@ def main(n_cycles=4, clean=False, slow=1.0, hook=None, ts_given=None):
 
 
 def _main(n_cycles, clean, slow, hook, ts_given):
-    # explainer film: no see-through fence bays; transparent geoms are re-sorted every frame and flicker when the camera
-    # moves. The wire mesh is open anyway.
-    m, d = build(os.path.join(S.B.OUT, "cell.xml"), cut=0 if clean else +1, film=clean)
+    m, d = build(os.path.join(S.B.OUT, "cell.xml"), film=clean)
     # the model spans ~17 m (plant, belt), so MuJoCo's default near/far (0.17 m ... 870 m) and the 35 m shadow box
     # leave too little depth and shadow resolution: coplanar faces z-fight and the shadows shimmer. Fit both to the cell.
     ext = m.stat.extent
     m.vis.map.znear, m.vis.map.zfar = (0.05 if clean else 0.3) / ext, 20.0 / ext
     m.vis.map.shadowclip = 3.5 / ext
     m.vis.quality.shadowsize, m.vis.quality.offsamples = 8192, 8
-    SS = 2 if clean else 1                                     # supersampling against shimmer on the wire mesh
+    SS = 2 if clean else 1                                     # supersampling against shimmer on fine edges
     m.vis.global_.offwidth, m.vis.global_.offheight = max(W * SS, m.vis.global_.offwidth), max(H * SS, m.vis.global_.offheight)
     sides = {+1: None, -1: None}
     for side in sides:
@@ -235,10 +226,9 @@ def _main(n_cycles, clean, slow, hook, ts_given):
 
     r = mujoco.Renderer(m, H * SS, W * SS)
     opt = mujoco.MjvOption()
+    # no shadows: MuJoCo lets the clear panes and the top cover cast full ones, which leaves the robot in the dark
+    m.light_castshadow[:] = 0
     if clean:
-        # no shadows in the film: the wire-mesh fence casts a grid finer than any shadow map, which breaks up into
-        # blotches on parts and gripper and flickers while the camera moves; a stronger headlight shades instead
-        m.light_castshadow[:] = 0
         m.vis.headlight.diffuse[:] = (0.22, 0.22, 0.22)       # a little fill from the camera, the spots do the rest
         m.vis.headlight.ambient[:] = (0.06, 0.06, 0.06)                                                  # shell parts into group 5, switched off for the cut view
         for g in range(m.ngeom):

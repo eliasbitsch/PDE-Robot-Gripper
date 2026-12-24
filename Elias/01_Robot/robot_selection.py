@@ -166,7 +166,7 @@ def main():
     return out
 
 
-def plots(xs, hs, grid, cur, best, pl):
+def plot_map(xs, hs, grid, cur, best, de=False):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -175,17 +175,25 @@ def plots(xs, hs, grid, cur, best, pl):
     g = np.ma.masked_invalid(grid)
     im = ax.pcolormesh(xs, hs, g, cmap="RdYlGn", vmin=-5, vmax=40, shading="nearest")
     cs = ax.contour(xs, hs, np.nan_to_num(grid, nan=-10), levels=[MARGIN_DEG], colors="k", linewidths=1.2)
-    ax.clabel(cs, fmt=f"{MARGIN_DEG:.0f}° margin", fontsize=8)
-    ax.plot(cur["x"], cur["h"], "o", ms=11, mfc="none", mec="#C2410C", mew=2.5, label="chosen: x -100, pedestal 500")
+    ax.clabel(cs, fmt=f"{MARGIN_DEG:.0f}° " + ("Reserve" if de else "margin"), fontsize=8)
+    ax.plot(cur["x"], cur["h"], "o", ms=11, mfc="none", mec="#C2410C", mew=2.5, label="gewählt: x = -100, Sockel 500" if de else "chosen: x -100, pedestal 500")
     if best:
-        ax.plot(best["x"], best["h"], "s", ms=8, mfc="none", mec="k", mew=1.5, label="lowest feasible pedestal")
-    ax.set_xlabel("base offset x towards the belt [mm]")
-    ax.set_ylabel("pedestal height [mm]")
-    ax.set_title("IRB 1300-7/1.4: smallest axis margin over all waypoints [deg]\n(white = no IK solution, red = arm > 95 % stretched)")
-    fig.colorbar(im, ax=ax, label="min. axis margin [deg]")
+        ax.plot(best["x"], best["h"], "s", ms=8, mfc="none", mec="k", mew=1.5, label="niedrigster möglicher Sockel" if de else "lowest feasible pedestal")
+    ax.set_xlabel("Versatz der Basis in x zum Band hin [mm]" if de else "base offset x towards the belt [mm]")
+    ax.set_ylabel("Sockelhöhe [mm]" if de else "pedestal height [mm]")
+    ax.set_title("IRB 1300-7/1.4: kleinste Achsreserve über alle Wegpunkte [°]\n(weiß = nicht erreichbar, rot = Arm über 95 % gestreckt)" if de else
+                 "IRB 1300-7/1.4: smallest axis margin over all waypoints [deg]\n(white = no IK solution, red = arm > 95 % stretched)")
+    fig.colorbar(im, ax=ax, label="kleinste Achsreserve [°]" if de else "min. axis margin [deg]")
     ax.legend(loc="lower left", fontsize=8, frameon=True)
     fig.tight_layout()
-    fig.savefig(os.path.join(HERE, "figures", "placement_map.png"), dpi=130)
+    fig.savefig(os.path.join(HERE, "figures", "placement_map_de.png" if de else "placement_map.png"), dpi=130)
+    plt.close(fig)
+
+
+def plots(xs, hs, grid, cur, best, pl):
+    for de in (False, True):
+        plot_map(xs, hs, grid, cur, best, de)
+    import matplotlib.pyplot as plt
 
     fig, ax = plt.subplots(figsize=(5.2, 5.2))
     for mk, zm, lm in zip(LD_MASS, LD_ZMAX, LD_LMAX):

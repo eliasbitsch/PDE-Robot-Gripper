@@ -31,7 +31,7 @@ X_PICK, H_PICK = 900.0, 1000.0       # buffer belt
 X_PLACE, H_PLACE, DY_CHAIN = -900.0, 1300.0, 300.0   # workpiece carrier on two chains
 H_FENCE = 2100.0
 # Enclosure (Abb. 1): 1200 mm wide (y = -600 ... 600, inner faces), 2100 high, closed by the production line on the
-# place side and open towards the buffer belt; panels 40 mm (mesh panels on posts)
+# place side and open towards the buffer belt; panels 40 mm (solid panels on posts)
 Y_FENCE, T_FENCE = 600.0, 40.0
 X_FENCE = (X_PLACE - 250.0, X_PICK + 150.0)
 CHAIN_W, CARRIER = 120.0, (240.0, 160.0, 30.0)

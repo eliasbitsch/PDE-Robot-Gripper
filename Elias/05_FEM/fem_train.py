@@ -220,6 +220,7 @@ def run(lc=2.0, only=None, tag="train", png=os.path.join(HERE, "figures", "train
                             carriage=rf.get("NFIX"), rack=rf.get("NPIN")))
         if name.startswith("LC2") and png:
             render(nodes, elems, ids, u, vm, png, fx)
+            render(nodes, elems, ids, u, vm, png.replace(".png", "_de.png"), fx, de=True)
     out = dict(bc=BC, step=os.path.basename(STEP), lc=lc, nodes=len(nodes), elements=len(elems), pad_area=area, support_nodes=len(fixed), cases=results,
                t_mesh=t_mesh, t_solve=t_solve)
     return out
@@ -232,7 +233,7 @@ def run_all(lc=2.0):
     return out
 
 
-def render(nodes, elems, ids, u, vm, path, force, scale=300.0):
+def render(nodes, elems, ids, u, vm, path, force, scale=300.0, de=False):
     import pyvista as pv
     pv.OFF_SCREEN = True
     index = {t: i for i, t in enumerate(ids)}
@@ -241,12 +242,16 @@ def render(nodes, elems, ids, u, vm, path, force, scale=300.0):
     types = np.full(len(elems), pv.CellType.TETRA, dtype=np.uint8)
     g0 = pv.UnstructuredGrid(cells, types, pts0)
     g = pv.UnstructuredGrid(cells, types, pts0 + scale * u)
-    g.point_data["von Mises [MPa]"] = vm
+    bar = "Vergleichsspannung [MPa]" if de else "von Mises [MPa]"
+    g.point_data[bar] = vm
+    top = int(np.ceil(np.percentile(vm, 99.5)))              # whole MPa, so every label of the scale is exact
     p = pv.Plotter(off_screen=True, window_size=(1100, 800))
     p.add_mesh(g0, style="wireframe", color="#9aa5ab", opacity=0.12)
-    p.add_mesh(g, scalars="von Mises [MPa]", cmap="turbo", clim=(0, float(np.percentile(vm, 99.5))),
-               scalar_bar_args=dict(title="von Mises [MPa]", vertical=True, n_labels=5, fmt="%.0f"))
-    p.add_text(f"LC2 F = {force:.1f} N per jaw, deformation x{scale:.0f}", font_size=11)
+    p.add_mesh(g, scalars=bar, cmap="turbo", clim=(0, top),
+               scalar_bar_args=dict(title=bar, vertical=True, n_labels=top + 1 if top <= 8 else 2, fmt="%.0f", title_font_size=16, label_font_size=16,
+                                    position_x=0.85, width=0.06))
+    p.add_text(f"LF2: F = {force:.1f} N je Backe, Verformung {scale:.0f}-fach".replace(".", ",") if de else
+               f"LC2 F = {force:.1f} N per jaw, deformation x{scale:.0f}", font_size=11)
     p.view_vector((1.0, -1.4, 0.5), viewup=(0, 0, 1))
     p.reset_camera()
     p.screenshot(path)

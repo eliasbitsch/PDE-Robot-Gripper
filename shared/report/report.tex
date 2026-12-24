@@ -72,7 +72,7 @@ Die Aufstellung wurde über ein Raster aus Basisversatz und Sockelhöhe untersuc
 gestreckt. Der niedrigste mögliche Sockel (\SI{<<low_h>>}{mm}) ließe <<low_m>>$^\circ$ bei <<low_s>>\,\% Streckung.
 
 \begin{figure}[H]\centering
-\bild[0.62]{Elias/01_Robot/figures/placement_map.png}
+\bild[0.62]{Elias/01_Robot/figures/placement_map_de.png}
 \caption{Aufstellungsstudie: kleinster Achsabstand zur Grenze über Basisversatz und Sockelhöhe}
 \end{figure}
 
@@ -214,7 +214,7 @@ Schlitten, Backenhalter und Backe wurden als verbundene Kette mit quadratischen 
 \end{table}
 
 \begin{figure}[H]\centering
-\bild[0.55]{Elias/05_FEM/figures/train_lc2_von_mises.png}
+\bild[0.8]{Elias/05_FEM/figures/train_lc2_von_mises_de.png}
 \caption{Vergleichsspannung bei vollem Motorstrom, Verformung 300-fach überhöht}
 \end{figure}
 
@@ -253,7 +253,7 @@ Hindernis & Kette 2 & Kette 1 \\ \midrule
 Achsgeschwindigkeit <<tempo>>\,\% des Datenblattwerts.
 
 \begin{figure}[H]\centering
-\bild[0.95]{Elias/04_Simulation/figures/e4_clearance.png}
+\bild[0.95]{Elias/04_Simulation/figures/e4_clearance_de.png}
 \caption{Abstände über den Zyklus, Kette 2}
 \end{figure}
 
@@ -293,7 +293,7 @@ kleinster Abstand überhaupt, alle Steifigkeiten & \SI{<<kab_min>>}{mm} & \SI{20
 \end{table}
 
 \begin{figure}[H]\centering
-\bild[1.0]{Elias/04_Simulation/figures/cable.png}
+\bild[1.0]{Elias/04_Simulation/figures/cable_de.png}
 \caption{Leitung über den Zyklus: Abstand der Enden, Biegeradius, Abstand zur Umgebung}
 \end{figure}
 
@@ -322,7 +322,10 @@ Heiße Haube (\SI{<<t_haube>>}{\celsius}) & Warnzeichen \\ \bottomrule
 
 Für die Sicherheitsfunktionen (Türverriegelung, Not-Halt, Raumgrenzen) wird Performance Level d, Kategorie 3 nach ISO 13849-1 angesetzt \cite{iso13849}.
 
-Im Zellenmodell und im Video sind die Seitenwände noch als Gitter dargestellt und die obere Abdeckung ist weggelassen, damit der Roboter sichtbar bleibt.
+\begin{figure}[H]\centering
+\bild[0.72]{Elias/06_Cell/figures/cell_guards.png}
+\caption{Einhausung im Zellenmodell: Paneele und Abdeckung aus klarem Polycarbonat, links das Pufferband, rechts die Produktionsanlage}
+\end{figure}
 
 \textbf{Anhalteweg:} Bei einem Stopp der Kategorie 0 verlässt der Arm seine Bahn. Der Stopp wurde für jeden Zeitpunkt des Zyklus mit den Verzögerungen der ABB-Produktspezifikation
 nachgerechnet. Achse 1 läuft höchstens <<stop_deg>>$^\circ$ nach; der kleinste Abstand zum Zaun beträgt dabei \SI{<<stop_min>>}{mm}, zur Produktionsanlage \SI{<<stop_plant>>}{mm}.

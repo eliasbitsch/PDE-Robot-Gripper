@@ -31,8 +31,8 @@ is built (ISO 12100). Values from ISO 13857 and ISO 13855 are read from the
 - **Door:** interlocking with guard locking (ISO 14119). It opens only after the robot has stopped, so the approach
   distance of ISO 13855 does not apply to it. A light curtain in place of the tunnel would need S = 1600 T + 850 mm: with
   the 0.40 s stopping time of axis 1 alone that is 1490 mm, more than the 1100 mm of belt outside the enclosure.
-- **In the model:** hood, closed end faces and the door are drawn (`04_Simulation/cell_parts.py`). The side panels still look
-  like wire mesh (library asset) and the top cover is left out so that the robot stays visible.
+- **In the model:** hood, end faces, side panels, door with guard locking and top cover are drawn (`simready/cell_parts.py`).
+  Panels and cover are clear polycarbonate, so the robot stays visible.
 
 ## Stopping (category 0)
 

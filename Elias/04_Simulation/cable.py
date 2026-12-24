@@ -214,6 +214,7 @@ def main(workers=6):
     np.savez_compressed(os.path.join(S.B.OUT, "cable_shapes.npz"), **shp)
     json.dump(dict(cable_od=GP.CABLE_D, chains=play), open(os.path.join(HERE, "..", "06_Cell", "cell_path.json"), "w"), separators=(",", ":"))
     plot(res)
+    plot(res, de=True)
     return res
 
 
@@ -225,7 +226,7 @@ def playback(shapes, info, every=2):
                 cable=np.round(1000 * shapes[k][:, ::2], 1).tolist())
 
 
-def plot(res):
+def plot(res, de=False):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -233,20 +234,20 @@ def plot(res):
     for (chain, col) in (("chain_2", "#C2410C"), ("chain_1", "#1F6F8B")):
         r = res[chain]["rows"]
         t = [x["t"] for x in r]
-        ax[0].plot(t, [1000 * x["chord"] for x in r], color=col, label=chain.replace("_", " "))
+        ax[0].plot(t, [1000 * x["chord"] for x in r], color=col, label=chain.replace("chain_", "Kette " if de else "chain "))
         ax[1].plot(t, [1000 * x["r_min"] for x in r], color=col)
         ax[2].plot(t, [1000 * min(x["dist"].values()) for x in r], color=col)
-    for a, lim, lab, yl in ((ax[0], 1000 * LENGTH, "free length", "distance gland - R2 [mm]"),
-                            (ax[1], 1000 * R_MIN, "15 x OD", "smallest bend radius [mm]"),
-                            (ax[2], 1000 * CLEAR_MIN, "wanted", "smallest distance of the cable [mm]")):
+    for a, lim, lab, yl in ((ax[0], 1000 * LENGTH, *(("freie Länge", "Abstand Verschraubung - R2 [mm]") if de else ("free length", "distance gland - R2 [mm]"))),
+                            (ax[1], 1000 * R_MIN, *(("15 x Außendurchmesser", "kleinster Biegeradius [mm]") if de else ("15 x OD", "smallest bend radius [mm]"))),
+                            (ax[2], 1000 * CLEAR_MIN, *(("gefordert", "kleinster Abstand der Leitung [mm]") if de else ("wanted", "smallest distance of the cable [mm]")))):
         a.axhline(lim, color="k", lw=1, ls="--", label=lab)
-        a.set_xlabel("t in the cycle [s]")
+        a.set_xlabel("Zeit im Zyklus [s]" if de else "t in the cycle [s]")
         a.set_ylabel(yl)
         a.set_ylim(0, None)
         a.grid(alpha=0.3)
         a.legend(frameon=False, fontsize=8)
     fig.tight_layout()
-    fig.savefig(os.path.join(HERE, "figures", "cable.png"), dpi=130)
+    fig.savefig(os.path.join(HERE, "figures", "cable_de.png" if de else "cable.png"), dpi=130)
 
 
 if __name__ == "__main__":

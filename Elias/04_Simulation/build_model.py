@@ -76,7 +76,7 @@ def build():
     import trimesh
     trimesh.load(os.path.join(MESH, "part_b.stl")).smooth_shaded.export(os.path.join(MESH, "part_b_render.obj"), include_normals=True)
     assets.append(f'<mesh name="part_b" file="{os.path.join(MESH, "part_b_render.obj")}" scale="{MM} {MM} {MM}"/>')
-    # looks over the exact boxes, if built: SimReady belt, fence, floor + own machine, buffer housing, chains, cabinet
+    # looks over the exact boxes, if built: SimReady belt, floor + own machine, buffer housing, chains, guards, cabinet
     sr_assets, sr_geoms, sr_used = SR.mjcf()
     assets += sr_assets
     hide = ' rgba="0 0 0 0"' if sr_used else ""
