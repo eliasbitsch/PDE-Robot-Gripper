@@ -7,7 +7,7 @@ Final submission and review: 22 Jan 2027.**
 ## State
 
 - **CAD:** `Elias/02_CAD_Body` builds the gripper, the parts list and the checks (mass, interference, walls, assembly
-  sequence). Changed since 12 Dec: Kendrion spring-applied brake, KHK racks, robot-grade hybrid cable, encoder support,
+  sequence). Changed since 12 Dec: Kendrion permanent-magnet brake, KHK racks, robot-grade hybrid cable, encoder support,
   cable gland on a 45° boss.
 - **Bought parts:** shop link per position in `out/bom.xlsx`, checked by `shop_links.py`; parts without a manufacturer
   STEP are modelled after the datasheet (`parts/`).

@@ -87,6 +87,7 @@ def _(f):
         train=_j("Elias", "05_FEM", "out", "train_results.json"),
         conv=_j("Elias", "05_FEM", "out", "convergence_train.json"),
         v4=_j("Elias", "05_FEM", "out", "v4_check.json"),
+        v4_beam=_j("Elias", "05_FEM", "v4_analytic.json"),
     )
     LC2 = next(c for c in D["train"]["cases"] if c["case"].startswith("LC2"))
     return D, LC2
@@ -279,6 +280,10 @@ def _(P, mo, sl):
 def _(D, P, mo):
     _t5 = max(v["t5_max"] for v in D["wrist"].values() if isinstance(v, dict))
     _bound = next(c for c in D["robot"]["checks"] if c["check"].startswith("wrist torque axis 4/5"))
+    _beam, _fem = D["v4_beam"], D["v4"][min(D["v4"], key=float)]          # V4 against the finest FEM run, same supports
+    _dev = [(_a / _f - 1) * 100 for _a, _f in ((_beam["sigma_check"], abs(_fem["standard"]["szz"])),
+                                               (_beam["w_rigid"], _fem["section"]["ux"]), (_beam["w_elastic"], _fem["rigid"]["ux"]))]
+    _within = "**within 5 %**" if max(map(abs, _dev)) <= 5 else "**not within 5 %**"
     mo.md(f"""
     ### Key values
 
@@ -292,7 +297,7 @@ def _(D, P, mo):
     | stroke | {P.D_OPEN:.0f} mm per jaw |
     | gripper mass | **{P.GRIPPER_MASS_TOTAL:.2f} kg** |
     | robot | ABB IRB 1300-7/1.4, wrist torque along the cycle {_t5:.1f} N·m = {_t5 / 13 * 100:.0f} % of 13 N·m (worst-case bound, tool horizontal: {_bound['value']:.1f} N·m = {_bound['use'] * 100:.0f} %) |
-    | beam theory (V4) vs. FEM | stress +1.6 %, deflection +4.1 % / +5.0 % - **within 5 %** (check of the analytical method on the 88 mm T-jaw step) |
+    | beam theory (V4) vs. FEM | stress {_dev[0]:+.1f} %, deflection {_dev[1]:+.1f} % / {_dev[2]:+.1f} % - {_within} (check of the analytical method on the 88 mm T-jaw of 21 Nov) |
     """)
     return
 
@@ -447,9 +452,9 @@ def _(D, P, img, mo, panel):
                    "twist of the part when the robot accelerates (design review 21 Nov)."),
             "Jaw drawing": panel(img("Elias", "03_Drawing", "out", "parts", "Jaw_R.png", h=_H),
                 see="Manufacturing drawing of the T-jaw.", so="Dimensions, tolerances and material for making the jaw."),
-            "Journey: Viktoriia's jaw V3": panel(img("Viktoriia", "03_CAD_Jaws", "jaw_L_render.png", h=_H),
-                see="Jaw V3 (19 Nov), narrow pad.",
-                so="Strong enough (FEM 6.9 MPa), but the narrow pad could not hold the twist of the part - the review widened it into the T-jaw."),
+            "Journey: first jaw V3 (19 Nov)": panel(img("Viktoriia", "03_CAD_Jaws", "jaw_L_render.png", h=_H),
+                see="The first jaw V3, 25 mm wide with a narrow pad.",
+                so="Strong enough (FEM of the jaw train: about 20 MPa at full current, safety above 20), but the narrow pad could not hold the twist of the part - the review widened it into the T-jaw."),
             "Robot placement": panel(img("Elias", "01_Robot", "figures", "placement_map.png", h=_H),
                 axes="x = how far the robot base sits towards the belt [mm]; y = pedestal height [mm]; colour = the "
                      "smallest distance of any joint to its limit over all waypoints of the cycle [°]. White = no IK "
@@ -512,13 +517,13 @@ def _(D, FEM, LC2, img, mo, panel):
                 so=f"Tilt and deflection are mesh-independent results. The peak stresses are not: on the finest mesh the "
                    f"holder edge reaches {_fine_h:.0f} MPa, still a safety of {_rp_h / _fine_h:.0f} - the real stress away from "
                    "the edge is lower."),
-            "Journey: von Mises, jaw V3": panel(img(*FEM, "jaw_v3_von_mises.png", h=_H),
-                axes="Colour = von Mises stress [MPa] in Viktoriia's jaw V3, full-current load.",
-                see=f"Peak {_v3['vm_peak']:.1f} MPa in the clean section between holder and pocket.",
-                so="V3 was strong enough; the review changed it because of the grip (twist of the part), not because of strength."),
-            "Journey: deflection, jaw V3": panel(img(*FEM, "jaw_v3_deflection.png", h=_H),
-                axes="Colour = displacement of jaw V3 [µm] under the same load.",
-                see=f"Largest deflection {_v3['ux']:.2f} µm at the pad.",
+            "T-jaw alone: von Mises (V4 check)": panel(img(*FEM, "jaw_v3_von_mises.png", h=_H),
+                axes="Colour = von Mises stress [MPa] in the 88 mm T-jaw of 21 Nov (package V3), full-current load, deformation drawn 200 × larger.",
+                see=f"Peak {_v3['vm_peak']:.1f} MPa at the edge of the web, just above the plate. The red line higher up is the edge of the clamping, where the model gives no valid stress; it is left out.",
+                so="This single jaw is the FEM model the beam calculation (V4) is checked against."),
+            "T-jaw alone: deflection (V4 check)": panel(img(*FEM, "jaw_v3_deflection.png", h=_H),
+                axes="Colour = displacement of the same jaw in the grip direction [µm], same load.",
+                see=f"{_v3['ux']:.2f} µm on the centre line at the height of the pad centre.",
                 so="Beam theory (V4) and FEM agree within 5 % on this jaw - the check that our hand calculation can be trusted."),
         }),
     ])

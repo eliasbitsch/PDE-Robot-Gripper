@@ -57,7 +57,8 @@ PARTS = {"slide": "EN AW-6082 T6", "holder": "EN AW-6082 T6", "jaw": "EN AW-7075
 
 # Boundary conditions
 BC = [
-    "slide: fixed on its contact face with the ball carriage (carriage taken as rigid, steel vs aluminium)",
+    "slide: held in y and z on its contact face with the ball carriage (carriage taken as rigid, steel vs aluminium)",
+    "grip direction x: held by the rack (rigid body) at the pitch line of the pinion mesh",
     "slide - holder and holder - jaw: bonded (screws and dowels preloaded, no gap opening checked here)",
     "load: uniform traction on the pad area of the jaw, resultant at the pad centre",
 ]

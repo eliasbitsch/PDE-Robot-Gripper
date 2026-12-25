@@ -132,7 +132,7 @@ instant (0.517); it is 3 % above V2's 0.50, consistent with the simulated robot 
 (TCP up to 6.0 m/s²). The quasi-static value is a balance check
 on the simulated acceleration and normal force, not an independent prediction. The part does not slip anywhere.
 
-**Monte Carlo study** (`robustness.py`, `out/robustness.json`, `figures/robustness.png`): 10 000 full cycles,
+**Monte Carlo study** (`robustness_gpu.py`, `out/robustness.json`, `figures/robustness.png`): 10 000 full cycles,
 Latin hypercube over the part position (+-5 mm, CAD_PLAN point 0, assumed), pad friction (0.2 ... 0.3), grip force
 (44.5 N +-5 %, calibration at commissioning) and part mass (+0 ... +3 %, PA 6 moisture in standard climate 23 °C /
 50 % RH, data sheet 2.5 ... 3 %; a lighter part is easier). All 10 000 held, no pad lost contact, worst pad per

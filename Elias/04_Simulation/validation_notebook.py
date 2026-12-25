@@ -31,7 +31,7 @@ def _(mo):
 
     ABB IRB 1300 with the gripper on the flange, part B from the buffer belt to the workpiece carrier.
     Change a value and the hand calculation **and** the MuJoCo simulation recompute (a few seconds).
-    The FEM further down takes minutes and has its own button.
+    The strength of the jaw train is not repeated here: chapter 4, *Strength by FEM* (`Elias/05_FEM/fem_notebook.py`), shows it for all load cases.
     """)
     return
 
@@ -53,6 +53,8 @@ def _(GP, L, mo, mu, safety, t_tr):
     _m, _g = GP.B_MASSE, GP.G
     a_design = 4.5 * GP.WEG_RAEUMLICH / t_tr.value ** 2        # trapezoid with T/3 ramps over the straight line
     f_req = safety.value * _m * (_g + a_design) / (GP.N_BACKEN * mu.value)
+    _a_cap = GP.A_PATH_REAL
+    _f_cap = safety.value * _m * (_g + _a_cap) / (GP.N_BACKEN * mu.value)
     mo.md(rf"""
     ## 1. Hand calculation (friction grip)
 
@@ -60,6 +62,14 @@ def _(GP, L, mo, mu, safety, t_tr):
     = {a_design:.2f}\ \mathrm{{m/s^2}} \qquad
     F_\mathrm{{G}} = \frac{{S\, m\,(g + a)}}{{n\, \mu}} = \frac{{{safety.value:.2f} \cdot {_m:.3f} \cdot ({_g:.2f} + {a_design:.2f})}}{{2 \cdot {mu.value:.2f}}}
     = \mathbf{{{f_req:.1f}\ N}}$$
+
+    This assumes a straight line from pick to place. The robot swings around axis 1 instead and accelerates harder; its program
+    caps the TCP at {_a_cap:.2f} m/s². The same formula with this value:
+
+    $$F_\mathrm{{G}} = \frac{{{safety.value:.2f} \cdot {_m:.3f} \cdot ({_g:.2f} + {_a_cap:.2f})}}{{2 \cdot {mu.value:.2f}}}
+    = \mathbf{{{_f_cap:.1f}\ N}}$$
+
+    The gripper is set to {GP.F_GRIP_SET:.1f} N, the second value for µ = {GP.MU_OILY:.1f} and S = {GP.S_SICHERHEIT:.0f}.
 
     Emergency stop from the ABB stop data: axis 1 at {L.ALPHA_STOP[1]:.1f} rad/s², TCP at {L.R_TCP_A1} m
     → {L.A_STOP:.1f} m/s².
@@ -78,12 +88,12 @@ def _(V, estop, force, mo, mu, t_tr):
 
 @app.cell
 def _(GP, a_design, force, mo, mu, runs):
-    exp_util = GP.B_MASSE * (GP.G + a_design) / (GP.N_BACKEN * mu.value * force.value)
-    _rows = ["| Case | friction use: hand calc. | sim median | sim peak (50 ms) | TCP accel. max | part movement | result |",
+    exp_util, exp_cap = (GP.B_MASSE * (GP.G + _a) / (GP.N_BACKEN * mu.value * force.value) for _a in (a_design, GP.A_PATH_REAL))
+    _rows = [f"| Case | friction use: hand calc. at {a_design:.2f} / {GP.A_PATH_REAL:.2f} m/s² | sim median | sim peak (50 ms) | TCP accel. max | part movement | result |",
             "|---|---|---|---|---|---|---|"]
     for _name, (_r, _) in runs.items():
         _res = "held" if _r["held"] else ("**dropped**" if _r["dropped"] else "**slips**")
-        _rows.append(f"| {_name} | {exp_util:.2f} | {_r['util_median']:.2f} | {_r['util_max']:.2f} | "
+        _rows.append(f"| {_name} | {exp_util:.2f} / {exp_cap:.2f} | {_r['util_median']:.2f} | {_r['util_max']:.2f} | "
                      f"{_r['a_tcp_max']:.1f} m/s² | {_r['slip_max']:.2f} mm (beyond creep base {_r['slip_excess']:+.2f}) | {_res} |")
     mo.md(f"""
     ## 2. Simulation against the hand calculation
@@ -141,9 +151,40 @@ def _(HERE, V, anim, estop, force, mo, mu, os, slow, t_tr, vid_case):
 
 
 @app.cell
+def _(GP, HERE, json, mo, os):
+    _es_path, _pf_path, _br_path = (os.path.join(HERE, "out", f) for f in ("e_stop.json", "power_fail.json", "brake_play.json"))
+    mo.stop(not all(os.path.exists(p) for p in (_es_path, _pf_path, _br_path)),
+            mo.md("_Run `python e_stop.py`, `python power_fail.py` and `python brake_play.py` first._"))
+    _es, _pf, _br = (json.load(open(p, encoding="utf-8")) for p in (_es_path, _pf_path, _br_path))
+    _worst = lambda tag: max((_es["scenarios"][tag][c] for c in ("chain_1", "chain_2")), key=lambda w: w["N"])
+    _w, _w2 = _worst("data sheet"), _worst("x2")
+    _open = _br["cases"]["NBR E 5.5 MPa"]["t_open_ms"]
+    _late = next(c for c in _pf["cases"] if abs(c["t_brake"] - GP.BRAKE_T_CLOSE) < 1e-6)
+    mo.vstack([
+        mo.md(f"""
+    ## 3. Emergency stop and power failure
+
+    **Emergency stop.** Section 2 replays one stop. `e_stop.py` starts a category 0 stop every 10 ms of the loaded cycle, on both chains.
+    At the worst instant the part sees **{_w['a_abs']:.1f} m/s²** (at its centre of mass, gravity included; the table above gives
+    the TCP without gravity). That needs {_w['N']:.1f} N per jaw. The setpoint of {_es['setpoint']:.1f} N holds with
+    **S = {_es['setpoint'] / _w['N']:.2f}**. If the robot braked twice as hard as its data sheet says, {_w2['N']:.1f} N would be needed:
+    more than the setpoint, less than the motor can give ({_es['current_limit']:.1f} N).
+    """),
+        mo.image(src=os.path.join(HERE, "figures", "e_stop.png"), width=900),
+        mo.md(f"""
+    **Power failure.** Without current the elastic preload opens the jaws in about {_open:.1f} ms, but the brake needs
+    {_late['t_brake'] * 1000:.0f} ms to close: the part would {'stay' if _late['held'] else 'fall'}. The controller therefore keeps the motor powered from a 24 V
+    buffer until the brake has closed ("brake after 0 ms" in the plot), and the {_pf['cases'][0]['fn_end']:.1f} N stay. If the motor current is lost
+    at once, for example by a broken motor cable, the part falls inside the guarded cell.
+    """),
+        mo.image(src=os.path.join(HERE, "figures", "power_fail.png"), width=900)])
+    return
+
+
+@app.cell
 def _(mo):
     mo.md(r"""
-    ## 3. Closing time with the motor curve
+    ## 4. Closing time with the motor curve
 
     Requirement: close 8 mm per jaw and build up the grip force within 0.4 s (cycle budget; the first
     handover said 0.3 s). The default is the profile the gripper is built with. Stepper ST4118S on GP42 1:7.07, curve from
@@ -198,52 +239,16 @@ def _(cl_fast, cl_force, cl_prof, cl_vt, mo, np, plt):
 """),
         mo.hstack([_fig, _f2], justify="start")])
     return
-@app.cell
-def _(mo):
-    mo.md(r"""
-    ## 4. FEM of the jaw train (slide + holder + T-jaw)
-
-    Last results below. **Run FEM** recomputes all five load cases (about 5 min at 3 mm).
-    """)
-    return
-
-
-@app.cell
-def _(mo):
-    lc = mo.ui.slider(2.0, 4.0, step=0.5, value=3.0, label="element size [mm]", show_value=True)
-    fem_go = mo.ui.run_button(label="Run FEM")
-    mo.hstack([lc, fem_go], justify="start", gap=2)
-    return fem_go, lc
-
-
-@app.cell
-def _(HERE, fem_go, json, lc, mo, os):
-    import fem_train as _T
-    _path = os.path.join(HERE, "..", "05_FEM", "out", "train_results.json")
-    if fem_go.value:
-        with mo.status.spinner(title="FEM: meshing and solving LC1-LC5 ..."):
-            _fem = _T.run_all(lc.value)
-    else:
-        mo.stop(not os.path.exists(_path), mo.md("_No FEM results yet - press **Run FEM**._"))
-        _fem = json.load(open(_path))
-    _rows = ["| Load case | u pad [µm] | tilt [°] | slide MPa / S | holder MPa / S | jaw MPa / S |", "|---|---|---|---|---|---|"]
-    for _c in _fem["cases"]:
-        _cells = [f"{_c['parts'][_k]['vm_peak']:.1f} / {_c['parts'][_k]['safety']:.1f}" for _k in ("slide", "holder", "jaw")]
-        _rows.append(f"| {_c['case']} | {_c['u_pad'] * 1000:.1f} | {_c.get('tilt_deg', float('nan')):.3f} | " + " | ".join(_cells) + " |")
-    _png = os.path.join(HERE, "..", "05_FEM", "figures", "train_lc2_von_mises.png")
-    mo.vstack([mo.md(f"{_fem['elements']} elements, element size {_fem['lc']} mm\n\n" + "\n".join(_rows)),
-               mo.image(src=_png, width=700) if os.path.exists(_png) else mo.md("")])
-    return
 
 
 @app.cell
 def _(mo):
     mo.md(r"""
-    ## Robustness - Monte Carlo over the scattered inputs
+    ## 5. Robustness - Monte Carlo over the scattered inputs
     Full cycles (built two-stage closing from fully open, lift, transfer, lower) with the part position (+-5 mm),
     pad friction (0.2 ... 0.3), grip force (44.5 N +-5 %) and part mass (+0 ... +3 %) scattered by Latin hypercube;
-    a stress set pushes friction and force far below spec. The stored study comes from `python robustness.py`
-    (12 000 cycles, about an hour on 9 processes); the button below runs a small serial sample in the notebook.
+    a stress set pushes friction and force far below spec. The stored study comes from
+    `python robustness_gpu.py`; the button below runs a small serial sample on the CPU.
     """)
     return
 
@@ -261,21 +266,22 @@ def _(HERE, json, mo, np, os, rb_go, rb_n):
     import robustness as _R
     _path = os.path.join(HERE, "out", "robustness.json")
     mo.stop(not os.path.exists(_path), mo.md("_No study yet - run `python robustness_gpu.py`._"))
-    _res = json.load(open(_path))["results"]
+    _study = json.load(open(_path))
+    _res = _study["results"]
     _spec = [r for r in _res if r["study"] == "spec"]
     _stress = [r for r in _res if r["study"] == "stress"]
     _u = np.array([r["util_max"] for r in _spec])
     _mf_fail = max((r["mu"] * r["force"] for r in _stress if not r["held"]), default=None)
     _mf_spec = min(r["mu"] * r["force"] for r in _spec)
     _png = os.path.join(HERE, "figures", "robustness.png")
-    _txt = (f"**Stored study:** {sum(r['held'] for r in _spec)} of {len(_spec)} grips inside spec held; peak friction use "
+    _txt = (f"**Stored study** ({len(_res):,} cycles, {_study['runtime_s'] / 60:.1f} min on the GPU): {sum(r['held'] for r in _spec)} of {len(_spec)} grips inside spec held; peak friction use "
             f"median {np.median(_u):.2f}, highest {_u.max():.2f} (safety {1 / _u.max():.2f} in the worst sampled grip). "
             f"Stress: {sum(not r['held'] for r in _stress)} of {len(_stress)} fail; sampled friction capacity mu F per jaw: "
             f"weakest grip in spec {_mf_spec:.2f} N, strongest failure "
             + (f"{_mf_fail:.2f} N." if _mf_fail is not None else "none."))
     _out = [mo.md(_txt), mo.image(src=_png, width=900)]
     if rb_go.value:
-        _base = json.load(open(_path))["creep_grid"]["base"]
+        _base = _study["creep_grid"]["base"]
         with mo.status.spinner(title=f"{rb_n.value} cycles, about 3 s each ..."):
             _smp = [_R.one((s, _base)) for s in _R.sample("spec", rb_n.value, int(np.random.default_rng().integers(1 << 30)))]
         _rows = ["| offset [mm] | mu | F [N] | mass x | peak friction use | slip beyond creep [mm] | |", "|---|---|---|---|---|---|---|"]
@@ -302,7 +308,7 @@ def _(HERE, json, mo, os):
     _st = ["| smallest distance during a category 0 stop [mm] | chain 2 | chain 1 |", "|---|---|---|"]
     for _o in ("fence_left", "fence_right", "plant"):
         _st.append(f"| {_o.replace('_', ' ')} | " + " | ".join(f"{_stop[c][_o]['min_mm']:.0f}" for c in ("chain_2", "chain_1")) + " |")
-    mo.vstack([mo.md("## Supply cable and stopping\nFree cable from the gland to the connector on the upper arm (`cable.py`) and a category 0 stop "
+    mo.vstack([mo.md("## 6. Supply cable and stopping\nFree cable from the gland to the connector on the upper arm (`cable.py`) and a category 0 stop "
                      "started every 20 ms of the cycle (`stop_clearance.py`)."),
                mo.md("\n".join(_row)), mo.image(src=os.path.join(HERE, "figures", "cable.png"), width=1000), mo.md("\n".join(_st))])
     return

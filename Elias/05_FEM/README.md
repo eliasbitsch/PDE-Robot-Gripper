@@ -59,7 +59,7 @@ The jaw carries the pad load into the holder at the right place, so holder and s
 | LC4 emergency stop | 63.6 | 17.5 | -17.5 | 1.5 | LC2 plus the part's inertia at 82 m/s² (ABB e-stop design acceleration incl. gravity, spec p. 54) |
 | LC5 brake limit | 141.4 | 0.0 | 0.0 | 1.2 | power off, jaw pushed until the brake slips (misuse / collision); 0.4 N·m permanent-magnet brake |
 
-**Model.** Slide fixed on its contact patch with the ball carriage (carriage taken as rigid), slide - holder and
+**Model.** Slide held by the ball carriage (taken as rigid) and the rack, see Supports below; slide - holder and
 holder - jaw bonded (preloaded screws and dowels), load as uniform traction on the pad area. EN AW-6082 T6 for
 slide and holder (Rp0.2 250 MPa), EN AW-7075 T6 for the jaw (460 MPa).
 

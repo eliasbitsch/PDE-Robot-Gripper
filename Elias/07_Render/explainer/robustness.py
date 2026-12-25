@@ -1,7 +1,7 @@
 """Explainer scene: Monte Carlo robustness of the grip (Manim CE).
 
 manim -r 854,480 --fps 30 robustness.py Robustness
-Data: 04_Simulation/out/robustness.json (python robustness.py), full cycles in the validated MuJoCo model.
+Data: 04_Simulation/out/robustness.json (python robustness_gpu.py), full cycles in the validated MuJoCo model.
 """
 import json
 import os

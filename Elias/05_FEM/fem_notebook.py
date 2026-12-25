@@ -187,8 +187,9 @@ def _(mo):
     mo.md(r"""
     ## 2. Jaw train - slide + jaw holder + T-jaw
 
-    Right side of the gripper. The slide is fixed on its contact patch with the ball carriage, slide, holder and
-    jaw are bonded, the load acts on the pad area of the jaw. The jaw is the T-jaw of the final model.
+    Right side of the gripper. The carriage holds the slide in y and z only, because it runs along x on the rail. The grip
+    force goes into the rack, a rigid body held in x at the pitch line of the pinion mesh. Slide, holder and jaw are
+    bonded, the load acts on the pad area of the jaw. The jaw is the T-jaw of the final model.
 
     The last results are shown straight away. **Run all load cases** meshes once and solves all five load cases
     (about 5 min at 3 mm, longer when finer - plug the laptop in).
@@ -203,7 +204,10 @@ def _(L, mo):
 
     {L.table()}
 
-    Emergency stop deceleration {L.A_STOP} m/s² is an assumption until V2 delivers the value.
+    LC4 uses {L.A_STOP_DESIGN:.0f} m/s² including gravity, the maximum Cartesian design acceleration ABB gives for an emergency stop
+    at nominal load (product specification p. 54). The part's inertia, {L.F_STOP_SHEAR:.1f} N per jaw, acts at 45° between
+    path direction and vertical. Whether the part stays in the jaws is checked in chapter 6.
+
     Criteria: von Mises below Rp0.2 / S; pad tilt: grip safety with the pressure wedge (`tilt_check.py`), the old {L.TILT_MAX}° line is for reference only.
     """)
     return
@@ -237,7 +241,7 @@ def _(mo, res):
         for _k in ("slide", "holder", "jaw"):
             v = c["parts"][_k]
             cells.append(f"{v['vm_peak']:.1f} / {v['safety']:.1f}{'' if v['ok'] else ' ⚠'}")
-        tilt = f"{c['tilt_deg']:.3f}{'' if c.get('tilt_ok', True) else ' ⚠'}" if "tilt_deg" in c else "-"
+        tilt = f"{c['tilt_deg']:.3f}" if "tilt_deg" in c else "-"       # no limit here: tilt_check.py judges the grip
         rows.append(f"| {c['case']} | {c['u_pad'] * 1000:.1f} | {tilt} | " + " | ".join(cells) + " |")
     mo.md(f"""
     ### Results ({res['elements']} elements, element size {res['lc']} mm)
