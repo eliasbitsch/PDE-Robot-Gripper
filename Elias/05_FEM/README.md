@@ -4,8 +4,8 @@ Scripted chain: `jaw.step` -> gmsh (C3D10) -> CalculiX -> matplotlib / PyVista. 
 
 | File | Purpose |
 |---|---|
-| `fem_jaw.py` | mesh, boundary conditions, solve, read results; `python fem_jaw.py` runs the mesh convergence study |
-| `fem_notebook.py` | interactive, two parts: 1. jaw alone (pick load case, element size, clamp), 2. jaw train (below); `marimo edit fem_notebook.py` |
+| `fem_jaw.py` | mesh, boundary conditions, solve, read results; `python fem_jaw.py` runs the mesh convergence study (`jaw_convergence.json`) |
+| `fem_notebook.py` | interactive, two parts: 1. jaw alone against beam theory and V4 (pick load case, support, element size), 2. jaw train (below); `marimo edit fem_notebook.py` |
 | `analytic.py` | beam-theory cross-check (Euler-Bernoulli + shear); the graded hand calculation is V4 |
 | `export_jaw.py` | regenerates `jaw.step` from the CAD parameters (FreeCAD: `scripts/fcrun.py export_jaw.py`) |
 | `figures/` | convergence plot, von Mises and deflection images |
@@ -13,22 +13,30 @@ Scripted chain: `jaw.step` -> gmsh (C3D10) -> CalculiX -> matplotlib / PyVista. 
 Setup: `pip install gmsh pyvista marimo matplotlib numpy`. CalculiX comes with FreeCAD
 (`bin/ccx.exe`); otherwise set the `CCX` environment variable.
 
-**Model.** Holder face (x = 44, z = -47 ... -28.5; clamp height of November) fixed in x only, dowel holes fixed in y and z,
-grip force as uniform pressure on the pocket floor (x = 39). EN AW-7075 T6, E = 71.7 GPa, Rp0.2 = 460 MPa.
+**Model.** Right T-jaw of the current CAD (`jaw.step`, web 25 x 8 mm, plate 88 x 8 mm). Holder face (x = 44, z = -48 ... -28.5)
+fixed in x only, dowel holes fixed in y and z, grip force as uniform pressure on the pocket floor (x = 39). EN AW-7075 T6,
+E = 71.7 GPa, Rp0.2 = 460 MPa. Two more supports for the comparison: holder face clamped, whole section at the holder edge clamped
+(this is the clamped end of beam theory).
 
-**Results, 11 Nov 2026, F = 63.6 N (full current):**
+**Results, 25 Dec 2026, F = 63.6 N (full current)**, `jaw_convergence.json`, 1 mm, 93k elements. Deviation = beam against FEM:
 
-| | FEM (158k el.) | beam theory | |
-|---|---|---|---|
-| bending stress at z = -53.5 | 5.71 MPa | 5.73 MPa | -0.3 %, converged |
-| deflection at load centre | 17.0 µm | 11.6 µm | +47 %; rigid clamp in FEM: 15.0 µm |
-| peak von Mises | ~20 MPa | - | sharp pocket corner, grows with refinement |
+| | FEM | simple beam (`analytic.py`) | | V4 | |
+|---|---|---|---|---|---|
+| bending stress at z = -53.5, section clamped | 4.25 MPa | 4.18 MPa | -1.7 % | 4.13 MPa | -2.7 % |
+| bending stress at z = -53.5, holder face and dowels | 4.11 MPa | 4.18 MPa | +1.5 % | 4.13 MPa | +0.5 % |
+| deflection at the load centre, section clamped | 3.86 µm | 3.17 µm | -18.0 % | 3.84 µm | -0.4 % |
+| deflection, holder face clamped | 5.41 µm | - | - | 5.50 µm | +1.7 % |
+| deflection, holder face and dowels | 6.39 µm | - | - | - | - |
 
-- The stress matches within 0.3 % from 9k elements on. The ≤ 5 % criterion is met on stress.
-- The deflection gap is the classic clamp question: beam theory assumes a rigid clamp at the holder
-  edge, the real jaw also deforms inside the holder zone and around the holes. The printed check (V5) decides.
-- The peak sits on the sharp edge between pocket wall and rim and is a singularity. A milled pocket has a
-  corner radius anyway; with R1 in the CAD it converges. Safety is > 20 against Rp0.2 either way.
+- The stress matches both beams. The simple beam misses the deflection: it lets the 88 mm plate carry with its full width right
+  below the 25 mm web, the real plate has to take over the stress sideways first and bends more.
+- V4 models this spreading at 45°. The angle was chosen after a first comparison with an FEM (see the V4 check below), so its deflection is
+  a calibrated agreement. V4 describes jaw V3 (R4 fillet between web and plate, smaller pad screws); the current CAD has a sharp corner there.
+- Last refinement: stress 0.3 %, deflections 0.7 % / 0.8 % / 0.4 % (dowels / face / section). The peak von Mises (9.2 MPa, safety 50)
+  sits on a sharp edge and keeps growing.
+- Deflection and stress are read from a line fitted over the nodes around the height. The plain mean used by `v4_check.py` shifts by up to
+  3 % from mesh to mesh, depending on where the nodes lie.
+- The former results (11 Nov: 5.71 MPa, 17.0 µm) belonged to the first, 25 mm wide jaw.
 
 ## Jaw train (slide + jaw holder + T-jaw)
 

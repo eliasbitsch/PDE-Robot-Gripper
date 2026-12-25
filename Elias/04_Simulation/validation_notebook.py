@@ -168,9 +168,8 @@ def _(GP, mo):
 def _(cl_fast, cl_force, cl_prof, cl_vt, mo, np, plt):
     import closing_time as C
     import drive as DRV
-    C.V_TOUCH = cl_vt.value / 1000
     with mo.status.spinner(title="MuJoCo: closing ..."):
-        _r, _lg = C.run(cl_prof.value, cl_fast.value, force=cl_force.value)
+        _r, _lg = C.run(cl_prof.value, cl_fast.value, force=cl_force.value, v_touch=cl_vt.value / 1000)
     _tq = C.profile_torque_check(cl_fast.value, C.D_OPEN - C.D_GRIP - {"direct": 0.0, "two-stage": 0.001, "tolerant": 0.001 + C.TOL}[cl_prof.value])
     _mt = DRV.min_time(C.D_OPEN - C.D_GRIP)
     _fig = C.plot({cl_prof.value: _lg}, None, fig=True)

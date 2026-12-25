@@ -1,10 +1,10 @@
 """FEM of the jaw (E5): STEP -> gmsh (C3D10) -> CalculiX -> results.
 
-Model (right jaw, CAD frame, see gripper_params.py):
+Model (right T-jaw of the current CAD, CAD frame, see gripper_params.py):
   support  outer face x = 44 where the holder sits (z = HOLDER_Z_LOW ... -28.5): u_x = 0
            dowel holes (2 x d4 at z = -32): u_y = u_z = 0
   load     grip force as uniform pressure on the pad pocket floor (x = 39), direction +x
-Run: python fem_jaw.py            one run at the default mesh + convergence study
+Run: python fem_jaw.py            mesh convergence study -> jaw_convergence.json (committed, read by fem_notebook.py)
 """
 import glob
 import json
@@ -39,8 +39,8 @@ X_SUPPORT = P.PAD_X0 + P.PAD_T + P.JAW_T             # 44, face on the holder
 X_FLOOR = P.PAD_X0 + P.PAD_T + P.PAD_PLATE_T          # 39, pocket floor
 X_LOAD = X_FLOOR                                      # loaded face; jaw_variants.py sets 36 for a jaw without pocket
 Z_HOLDER = P.HOLDER_Z_LOW                             # lower end of the holder contact
-Z_LOAD = (P.PAD_Z[0], P.PAD_Z[1])                     # -95 ... -60
-Z_CHECK = -53.5                                       # clean section between holder and pocket
+Z_LOAD = (P.PAD_Z[0], P.PAD_Z[1])
+Z_CHECK = -53.5                                       # web section between the holder and the wide plate
 LOAD_CASES = {"nominal (mu = 0.2)": P.F_GRIP_OILY, "full current": P.F_JAW_MAX}
 TOL = 1e-3
 
@@ -221,10 +221,14 @@ def run(lc=1.5, force=P.F_JAW_MAX, base="jaw", keep_mesh=False, clamp=False):
     # plate mainly along its edges, a strip in the middle reads ~6 % low)
     sel_s = ((np.abs(xyz[:, 0] - X_SUPPORT) < TOL) & (np.abs(xyz[:, 2] - Z_CHECK) < max(lc, 1.0))
              & (np.abs(xyz[:, 1]) < P.JAW_W / 2 - 0.1))
+    # The plain means above depend on where the nodes of the window lie (+-2 % between meshes). A line fitted over z and
+    # read at the height itself does not; the convergence study and the notebook use it, V4's reference values the means.
+    at = lambda sel, val, z: float(np.polyfit(xyz[sel, 2] - z, val[sel], 1)[1])
     free = xyz[:, 2] < Z_HOLDER - 2.0           # away from the support singularities
     i_peak = int(np.argmax(np.where(free, vm, 0)))
     res = dict(lc=lc, force=force, nodes=len(nodes), elements=len(elems), load_area=area,
                ux_load=float(np.mean(u[sel_u, 0])), szz_check=float(np.mean(s[sel_s, 2])),
+               ux_fit=at(sel_u, u[:, 0], zc), szz_fit=at(sel_s, s[:, 2], Z_CHECK),
                vm_peak=float(vm[i_peak]), vm_peak_at=[float(v) for v in xyz[i_peak]],
                u_max=float(np.max(np.linalg.norm(u, axis=1))), safety=float(RP02 / vm[i_peak]))
     if keep_mesh:
@@ -232,15 +236,28 @@ def run(lc=1.5, force=P.F_JAW_MAX, base="jaw", keep_mesh=False, clamp=False):
     return res
 
 
-def convergence(sizes=(4.0, 2.5, 1.6, 1.0, 0.7), force=P.F_JAW_MAX):
+STUDY = os.path.join(HERE, "jaw_convergence.json")
+SUPPORTS = {"standard": False, "rigid": True, "section": "section"}     # name -> clamp argument of run()
+
+
+def geometry():
+    """What the study depends on; the notebook shows a stored study only when this still fits."""
+    return dict(z_holder=Z_HOLDER, z_load=list(Z_LOAD), jaw_w=P.JAW_W, jaw_w_pad=P.JAW_W_PAD, jaw_pad_top=P.JAW_PAD_TOP, jaw_t=P.JAW_T)
+
+
+def convergence(sizes=(4.0, 2.5, 2.0, 1.4, 1.0), force=P.F_JAW_MAX):
     rows = []
     for lc in sizes:
         r = run(lc, force, base=f"conv_{lc:.1f}".replace(".", "_"))
+        for name in ("rigid", "section"):       # same mesh, other supports
+            c = run(lc, force, base=f"conv_{name}_{lc:.1f}".replace(".", "_"), clamp=SUPPORTS[name])
+            r["ux_" + name], r["szz_" + name] = c["ux_fit"], c["szz_fit"]
         rows.append(r)
-        print(f"lc {lc:4.1f} mm  {r['elements']:7d} el  ux {r['ux_load'] * 1000:7.3f} um  "
-              f"szz {r['szz_check']:7.3f} MPa  vm_peak {r['vm_peak']:6.2f} MPa")
-    with open(os.path.join(OUT, "convergence.json"), "w") as fh:
-        json.dump(rows, fh, indent=1)
+        print(f"lc {lc:4.1f} mm  {r['elements']:7d} el  ux {r['ux_fit'] * 1000:7.3f} um  "
+              f"(rigid {r['ux_rigid'] * 1000:.3f}, section {r['ux_section'] * 1000:.3f})  "
+              f"szz {r['szz_fit']:7.3f} MPa  vm_peak {r['vm_peak']:6.2f} MPa", flush=True)
+    with open(STUDY, "w") as fh:
+        json.dump(dict(geometry=geometry(), step=os.path.basename(STEP), rows=rows), fh, indent=1)
     return rows
 
 

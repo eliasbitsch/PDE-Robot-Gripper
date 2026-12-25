@@ -36,49 +36,96 @@ def _(mo):
 
 
 @app.cell
-def _(mo):
-    mo.md(r"""
+def _(F, mo):
+    mo.md(f"""
     ## 1. Jaw alone
 
-    Right jaw, EN AW-7075 T6. The holder face takes the grip force (normal direction only),
-    the two dowels locate it; the grip force acts as uniform pressure on the pad pocket floor.
-    Pick a load case and a mesh size, then press **Run**. One run takes a few seconds at 2.5 mm
-    and about a minute at 1 mm.
+    Right T-jaw of the current CAD, EN AW-7075 T6: web {F.P.JAW_W:.0f} x {F.P.JAW_T:.0f} mm, below it the {F.P.JAW_W_PAD:.0f} mm wide plate
+    that carries the pad. The holder face takes the grip force (normal direction only), the two dowels locate it; the
+    grip force acts as uniform pressure on the pad pocket floor.
+
+    Beam theory knows only a clamped end. The deflection therefore depends on how the jaw is held, and every beam deflection is
+    compared with the FEM that has the same support.
     """)
     return
+
+
+@app.cell
+def _(A, F, json, mo, os):
+    # stored study of this jaw (python fem_jaw.py); a study of another geometry is not shown
+    study = json.load(open(F.STUDY)) if os.path.exists(F.STUDY) else None
+    mo.stop(study is None or study["geometry"] != F.geometry(),
+            mo.md("_No study of the current jaw yet: run `export_jaw.py` (FreeCAD) and `python fem_jaw.py`._"))
+    study = study["rows"]
+    _v4 = json.load(open(os.path.join(F.HERE, "v4_analytic.json")))      # V4's own numbers, written by v4_check.py
+    _ref, _fem = A.reference(), study[-1]
+    _dev = lambda beam, fem: f"{(beam / fem - 1) * 100:+.1f} %"
+    _s, _s_std, _sec, _rig = abs(_fem["szz_section"]), abs(_fem["szz_fit"]), _fem["ux_section"] * 1000, _fem["ux_rigid"] * 1000
+    _row = lambda name, v, ref, v4: (f"| {name} | {v:.2f} MPa | {ref:.2f} MPa | {_dev(ref, v)} | {v4:.2f} MPa | {_dev(v4, v)} |")
+    mo.md(f"""
+    ### The jaw against beam theory
+
+    Full current, {_fem['force']:.1f} N, element size {_fem['lc']:g} mm, {_fem['elements']:,} elements. Deviation = beam against FEM.
+
+    | | FEM | simple beam | deviation | V4 | deviation |
+    |---|---|---|---|---|---|
+    {_row(f"bending stress at z = {F.Z_CHECK}, section at the holder edge clamped", _s, _ref['sigma_check'], _v4['sigma_check'])}
+    {_row(f"bending stress at z = {F.Z_CHECK}, holder face and dowels", _s_std, _ref['sigma_check'], _v4['sigma_check'])}
+    | deflection at the load centre, section at the holder edge clamped | {_sec:.2f} µm | {_ref['w_total'] * 1000:.2f} µm | {_dev(_ref['w_total'] * 1000, _sec)} | {_v4['w_rigid']:.2f} µm | {_dev(_v4['w_rigid'], _sec)} |
+    | deflection, holder face clamped | {_rig:.2f} µm | - | - | {_v4['w_elastic']:.2f} µm | {_dev(_v4['w_elastic'], _rig)} |
+    | deflection, holder face and dowels | {_fem['ux_fit'] * 1000:.2f} µm | - | - | - | - |
+
+    **Why the simple beam is too stiff.** `analytic.py` lets the {F.P.JAW_W_PAD:.0f} mm plate carry with its full width right below the
+    {F.P.JAW_W:.0f} mm web. In the real jaw the stress first has to spread sideways, so the plate bends more. The stress in the web does
+    not depend on this. The deviation stays in the table as it is.
+
+    **V4** (the page before this one) models the spreading at 45°. This angle was chosen after a first comparison with an FEM, so
+    its deflection is a calibrated agreement; its stress is independent. V4 describes jaw V3: the same outline, but with an R4 fillet
+    between web and plate and smaller pad screws. The current CAD has a sharp corner there and M5 screws.
+
+    **The support matters more than the beam model.** With the holder face free to slide on the dowels the jaw gives way by
+    {_fem['ux_fit'] * 1000 - _sec:.1f} µm more than with a clamped section. A beam does not contain that.
+    """)
+    return (study,)
 
 
 @app.cell
 def _(F, mo):
     case = mo.ui.dropdown({f"{k}: {v:.1f} N": v for k, v in F.LOAD_CASES.items()},
                           value=list(f"{k}: {v:.1f} N" for k, v in F.LOAD_CASES.items())[1], label="load case")
+    support = mo.ui.dropdown({"holder face and dowels": "standard", "holder face clamped": "rigid",
+                              "section at the holder edge clamped (as the beam)": "section"},
+                             value="holder face and dowels", label="support")
     jaw_lc = mo.ui.slider(0.8, 4.0, step=0.1, value=2.0, label="element size [mm]", show_value=True)
-    clamp = mo.ui.checkbox(label="rigid clamp (fix the holder face in all directions)")
     jaw_go = mo.ui.run_button(label="Run")
-    mo.hstack([case, jaw_lc, clamp, jaw_go], justify="start", gap=1.5, wrap=True)
-    return case, clamp, jaw_go, jaw_lc
+    mo.vstack([mo.md("### Try it\n\nPick a load case, a support and a mesh size, then press **Run**. One run takes a few seconds "
+                     "at 2.5 mm and a few minutes at 1 mm."),
+               mo.hstack([case, support, jaw_lc, jaw_go], justify="start", gap=1.5, wrap=True)])
+    return case, jaw_go, jaw_lc, support
 
 
 @app.cell
-def _(F, case, clamp, jaw_go, jaw_lc, mo):
+def _(F, case, jaw_go, jaw_lc, mo, support):
     mo.stop(not jaw_go.value, mo.md("_Press **Run** to compute._"))
     with mo.status.spinner(title="meshing and solving ..."):
-        jaw_res = F.run(jaw_lc.value, case.value, base="notebook", keep_mesh=True, clamp=clamp.value)
-        jaw_png = F.render(jaw_res, F.os.path.join(F.OUT, "notebook.png"), clim=(0, 12))
+        jaw_res = F.run(jaw_lc.value, case.value, base="notebook", keep_mesh=True, clamp=F.SUPPORTS[support.value])
+        jaw_png = F.render(jaw_res, F.os.path.join(F.OUT, "notebook.png"), clim=(0, 7))
     return jaw_png, jaw_res
 
 
 @app.cell
-def _(A, mo, jaw_res):
+def _(A, F, jaw_res, mo, support):
     ref = A.reference(jaw_res["force"])
-    dev_s = (abs(jaw_res["szz_check"]) / ref["sigma_check"] - 1) * 100
-    dev_w = (jaw_res["ux_load"] / ref["w_total"] - 1) * 100
+    _dev = lambda beam, fem: f"{(beam / fem - 1) * 100:+.1f} %"
+    _s, _u = abs(jaw_res["szz_fit"]), jaw_res["ux_fit"] * 1000
+    _w = (f"{ref['w_total'] * 1000:.2f} µm | {_dev(ref['w_total'] * 1000, _u)}" if support.value == "section"
+          else "- | other support than the beam")
     mo.md(f"""
-    | | FEM | beam theory | deviation |
+    | | FEM | simple beam | deviation |
     |---|---|---|---|
-    | bending stress, section z = -53.5 | {abs(jaw_res['szz_check']):.2f} MPa | {ref['sigma_check']:.2f} MPa | {dev_s:+.1f} % |
-    | deflection at the load centre | {jaw_res['ux_load'] * 1000:.2f} µm | {ref['w_total'] * 1000:.2f} µm | {dev_w:+.1f} % |
-    | peak von Mises (pocket corner, sharp edge) | {jaw_res['vm_peak']:.1f} MPa | - | safety {jaw_res['safety']:.0f} vs Rp0.2 |
+    | bending stress, section z = {F.Z_CHECK} | {_s:.2f} MPa | {ref['sigma_check']:.2f} MPa | {_dev(ref['sigma_check'], _s)} |
+    | deflection at the load centre | {_u:.2f} µm | {_w} |
+    | peak von Mises (at x {jaw_res['vm_peak_at'][0]:.0f}, y {jaw_res['vm_peak_at'][1]:.0f}, z {jaw_res['vm_peak_at'][2]:.0f} mm) | {jaw_res['vm_peak']:.1f} MPa | - | safety {jaw_res['safety']:.0f} vs Rp0.2 |
 
     {jaw_res['elements']:,} elements, {jaw_res['nodes']:,} nodes.
     """)
@@ -95,31 +142,34 @@ def _(jaw_png, mo):
 def _(mo):
     mo.md(r"""
     ### Mesh convergence of the jaw
-    Saved study from `python fem_jaw.py` (five element sizes, full-current load case).
+    Saved study from `python fem_jaw.py` (five element sizes, full-current load case). Dashed: simple beam.
     """)
     return
 
 
 @app.cell
-def _(A, F, json, mo, os, plt):
-    _path = os.path.join(F.OUT, "convergence.json")
-    mo.stop(not os.path.exists(_path), mo.md("_No study yet: run `python fem_jaw.py` once (about 7 minutes)._"))
-    _rows = json.load(open(_path))
+def _(A, mo, plt, study):
     _ref0 = A.reference()
-    _el = [r["elements"] for r in _rows]
+    _el = [r["elements"] for r in study]
     _fig, _ax = plt.subplots(1, 3, figsize=(12, 3.4))
-    _ax[0].plot(_el, [-r["szz_check"] for r in _rows], "o-", color="#0f766e")
+    _ax[0].plot(_el, [-r["szz_section"] for r in study], "o-", color="#0f766e")
     _ax[0].axhline(_ref0["sigma_check"], color="#c2410c", ls="--")
-    _ax[0].set(title="bending stress [MPa]", ylim=(0, 7))
-    _ax[1].plot(_el, [r["ux_load"] * 1000 for r in _rows], "o-", color="#0f766e")
+    _ax[0].set(title="bending stress [MPa], section clamped", ylim=(0, 5))
+    for _key, _lab, _col in (("ux_fit", "holder face and dowels", "#94a3b8"), ("ux_rigid", "holder face clamped", "#475569"),
+                             ("ux_section", "section clamped (as the beam)", "#0f766e")):
+        _ax[1].plot(_el, [r[_key] * 1000 for r in study], "o-", color=_col, label=_lab)
     _ax[1].axhline(_ref0["w_total"] * 1000, color="#c2410c", ls="--")
-    _ax[1].set(title="deflection [µm]", ylim=(0, 20))
-    _ax[2].plot(_el, [r["vm_peak"] for r in _rows], "o-", color="#0f766e")
-    _ax[2].set(title="peak von Mises [MPa], does not converge", ylim=(0, 25))
+    _ax[1].set(title="deflection [µm]", ylim=(0, 10))
+    _ax[1].legend(frameon=False, fontsize=8, loc="upper left")
+    _ax[2].plot(_el, [r["vm_peak"] for r in study], "o-", color="#0f766e")
+    _ax[2].set(title="peak von Mises [MPa], does not converge", ylim=(0, 12))
     for _a in _ax:
         _a.set_xscale("log"); _a.set_xlabel("elements"); _a.grid(alpha=0.3)
     _fig.tight_layout()
-    _fig
+    _last = lambda k: f"{abs(study[-1][k] / study[-2][k] - 1) * 100:.1f} %"
+    mo.vstack([_fig, mo.md(f"The last refinement changes the stress by {_last('szz_section')} and the deflections by {_last('ux_fit')}, "
+                           f"{_last('ux_rigid')} and {_last('ux_section')} (same order as the legend). The peak sits on a sharp edge "
+                           "and keeps growing.")])
     return
 
 
