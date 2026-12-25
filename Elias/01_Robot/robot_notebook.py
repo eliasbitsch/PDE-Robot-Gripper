@@ -131,5 +131,15 @@ def _(DS, HERE, mo, os):
     return
 
 
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ---
+    **Next - chapter 6, Validation:** robot, placement and cycle time are set. Does the part stay in the jaws along this path,
+    and in an emergency stop?
+    """)
+    return
+
+
 if __name__ == "__main__":
     app.run()

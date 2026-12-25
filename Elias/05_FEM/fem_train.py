@@ -32,7 +32,7 @@ PAD_C = np.array([P.PAD_X0, 0.0, sum(P.PAD_Z) / 2])
 
 def mesh(lc):
     import gmsh
-    gmsh.initialize()
+    gmsh.initialize(interruptible=False)      # marimo run executes cells outside the main thread
     gmsh.option.setNumber("General.Terminal", 0)
     vols = gmsh.model.occ.importShapes(STEP)
     vols, _ = gmsh.model.occ.fragment(vols, [])              # shared contact faces -> conformal (bonded)

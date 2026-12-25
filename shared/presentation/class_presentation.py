@@ -667,5 +667,15 @@ def _(mo):
     return
 
 
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ---
+    **Next - chapter 4, Strength:** this page is the overview. The next pages show the proof of the jaw in detail, first by
+    hand, then by FEM.
+    """)
+    return
+
+
 if __name__ == "__main__":
     app.run()

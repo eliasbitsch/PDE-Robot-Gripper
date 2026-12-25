@@ -18,13 +18,13 @@ NOTEBOOKS = [  # (chapter, port, path, title, what) in the order of the story
     ("2 Sizing", 2743, "Viktoriia/02_Sizing/v2_sizing.py", "Sizing", "grip force, e-stop, gears, rail, bearings"),
     ("3 Design", 2741, "shared/presentation/class_presentation.py", "Gripper design", "body, T-jaw, 3D viewer, costs"),
     ("4 Strength", 2744, "Viktoriia/04_Analytical/v4_jaw.py", "Jaw by hand", "beam proof of the jaw"),
-    ("4 Strength", 2748, "Elias/05_FEM/fem_notebook.py", "Jaw FEM", "gmsh + CalculiX, convergence, vs hand calculation"),
-    ("4 Strength", 2749, "Elias/05_FEM/fem_train_notebook.py", "Drive train FEM", "slide + holder + T-jaw"),
+    ("4 Strength", 2748, "Elias/05_FEM/fem_notebook.py", "Strength by FEM", "jaw vs hand calculation, then slide + holder + T-jaw, convergence"),
     ("5 Robot and cell", 2750, "Elias/01_Robot/robot_notebook.py", "Robot and cell", "selection, payload, cycle time, placement"),
     ("6 Validation", 2747, "Elias/04_Simulation/validation_notebook.py", "Validation", "simulation vs hand calculation, robustness, e-stop"),
 ]
 
-RETIRED = [(None, 2745, None, "Review V2 / V4", None), (None, 2746, None, "Response", None)]   # stop old servers too
+RETIRED = [(None, 2745, None, "Review V2 / V4", None), (None, 2746, None, "Response", None),
+           (None, 2749, None, "Drive train FEM", None)]   # stop old servers too
 
 
 def listening(port):

@@ -309,5 +309,15 @@ def _(HERE, json, mo, os):
     return
 
 
+@app.cell
+def _(mo):
+    mo.md(r"""
+    ---
+    **End of the story:** the way led from the concept over sizing, design, strength and robot to this validation. The project
+    report brings the chapters together: `shared/report/Projektbericht_Gruppe10.pdf` (German).
+    """)
+    return
+
+
 if __name__ == "__main__":
     app.run()

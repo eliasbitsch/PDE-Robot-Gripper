@@ -47,7 +47,7 @@ TOL = 1e-3
 
 def mesh(lc):
     import gmsh
-    gmsh.initialize()
+    gmsh.initialize(interruptible=False)      # marimo run executes cells outside the main thread
     gmsh.option.setNumber("General.Terminal", 0)
     gmsh.model.add("jaw")
     vols = gmsh.model.occ.importShapes(STEP)
